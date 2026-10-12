@@ -1,4 +1,4 @@
-export { CanvasSurface, type CanvasSurfaceProps } from './CanvasSurface'
+export { CanvasSurface, type CanvasSurfaceHandle, type CanvasSurfaceProps } from './CanvasSurface'
 export { CanvasTools, type CanvasToolsProps } from './CanvasTools'
 export { inkCodec } from './codec'
 export * from './history'

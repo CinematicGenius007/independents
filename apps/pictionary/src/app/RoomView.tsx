@@ -11,6 +11,7 @@ import {
   undoHistoryBy,
   type CanvasHistory,
   type CanvasOp,
+  type CanvasSurfaceHandle,
   type ToolSettings,
 } from '../canvas'
 import type { Database } from '../db/types'
@@ -65,6 +66,7 @@ export function RoomView({ roomId, profile, database, onLeave }: RoomViewProps) 
   const turnIndexRef = useRef<number | null>(null)
   const partialStrokesRef = useRef(new Map<string, Extract<CanvasOp, { t: 'stroke' }>>())
   const resumedHostRef = useRef<string | null>(null)
+  const canvasHandleRef = useRef<CanvasSurfaceHandle | null>(null)
 
   const updateHistory = (update: SetStateAction<CanvasHistory>) => {
     setHistory((current) => {
@@ -92,6 +94,7 @@ export function RoomView({ roomId, profile, database, onLeave }: RoomViewProps) 
     // under a key that a later turn reuses — and an `append` arriving without
     // its `begin` would splice the old turn's points into the new stroke.
     partialStrokesRef.current.clear()
+    canvasHandleRef.current?.clearRemotePartials()
   }, [game?.turn?.index])
 
   useEffect(() => {
@@ -116,6 +119,7 @@ export function RoomView({ roomId, profile, database, onLeave }: RoomViewProps) 
         // The snapshot replaces the op log wholesale; strokes we were still
         // assembling belong to the log we just discarded.
         partialStrokesRef.current.clear()
+        canvasHandleRef.current?.clearRemotePartials()
       },
     })
     controllerRef.current = controller
@@ -189,7 +193,9 @@ export function RoomView({ roomId, profile, database, onLeave }: RoomViewProps) 
         if (frame.f === 'begin') {
           const stroke: Extract<CanvasOp, { t: 'stroke' }> = { t: 'stroke', id: frame.id, by: from, tool: frame.tool, color: frame.color, size: frame.size, pts: frame.pts }
           partialStrokesRef.current.set(key, stroke)
-          updateHistory((existing) => ({ ...existing, ops: [...existing.ops.filter((op) => !(op.by === from && op.id === frame.id)), stroke] }))
+          // Painted imperatively: React state commits once on `end` (below),
+          // so the game screen does not re-render for every stroke frame.
+          canvasHandleRef.current?.paintRemotePartial(stroke)
         }
         if (frame.f === 'append') {
           const partial = partialStrokesRef.current.get(key)
@@ -203,16 +209,20 @@ export function RoomView({ roomId, profile, database, onLeave }: RoomViewProps) 
             merged.set(frame.pts, partial.pts.length)
             const stroke = { ...partial, pts: merged }
             partialStrokesRef.current.set(key, stroke)
-            updateHistory((existing) => ({ ...existing, ops: [...existing.ops.filter((op) => !(op.by === from && op.id === frame.id)), stroke] }))
+            canvasHandleRef.current?.paintRemotePartial(stroke)
           }
         }
         if (frame.f === 'end') {
           const completed = partialStrokesRef.current.get(key)
           partialStrokesRef.current.delete(key)
+          canvasHandleRef.current?.dropRemotePartial(from, frame.id)
           if (completed) updateHistory((existing) => appendToHistory({ ...existing, ops: existing.ops.filter((op) => !(op.by === from && op.id === frame.id)) }, completed))
         }
         if (frame.f === 'op' && frame.op.by === from) updateHistory((existing) => appendToHistory({ ...existing, ops: existing.ops.filter((op) => !(op.id === frame.op.id && op.by === frame.op.by)) }, frame.op))
-        if (frame.f === 'undo') updateHistory((existing) => ({ ...existing, ops: existing.ops.filter((op) => !(op.by === from && op.id === frame.id)) }))
+        if (frame.f === 'undo') {
+          canvasHandleRef.current?.dropRemotePartial(from, frame.id)
+          updateHistory((existing) => ({ ...existing, ops: existing.ops.filter((op) => !(op.by === from && op.id === frame.id)) }))
+        }
       } catch {
         // Ignore malformed peer ink frames; control state remains usable.
       }
@@ -304,8 +314,10 @@ export function RoomView({ roomId, profile, database, onLeave }: RoomViewProps) 
 
   const drawer = game.turn ? game.players[game.turn.drawerId] : null
   const isDrawer = game.turn?.drawerId === game.selfId
+  // O(own ops) per render, but renders now happen on commits — never per frame.
+  const nextStrokeId = Math.max(0, ...ops.filter((op) => op.by === game.selfId).map((op) => op.id + 1))
   const canvas = <div className="flex h-full flex-col gap-3 p-3">
-    <CanvasSurface baseline={history.baseline} ops={ops} nextId={Math.max(0, ...ops.filter((op) => op.by === game.selfId).map((op) => op.id + 1))} authorId={game.selfId} settings={tools} disabled={!isDrawer} onCommit={commitOp} onFrame={(frame) => transportRef.current?.sendInk(inkCodec.encodeFrame(frame))} />
+    <CanvasSurface ref={canvasHandleRef} baseline={history.baseline} ops={ops} nextId={nextStrokeId} authorId={game.selfId} settings={tools} disabled={!isDrawer} onCommit={commitOp} onFrame={(frame) => transportRef.current?.sendInk(inkCodec.encodeFrame(frame))} />
     {isDrawer && <CanvasTools value={tools} onChange={setTools} onUndo={() => {
       const previous = [...ops].reverse().find((op) => op.by === game.selfId)
       updateHistory((current) => undoHistoryBy(current, game.selfId))

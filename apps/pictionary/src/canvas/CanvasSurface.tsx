@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react'
 import { applyOpToRaster, createRaster, type Raster } from './renderer'
 import { createIncrementalRenderer, type IncrementalRenderer } from './incremental'
 import { QUANT, type CanvasOp, type InkFrame, type ToolSettings } from './types'
@@ -26,6 +26,23 @@ export interface CanvasSurfaceProps {
   onCommit(op: CanvasOp): void
   onFrame?(frame: InkFrame): void
   className?: string
+}
+
+type RemoteStroke = Extract<CanvasOp, { t: 'stroke' }>
+
+/**
+ * Imperative handle for strokes arriving over the network.
+ *
+ * Remote `begin`/`append` frames arrive at up to ~60/s, and routing each one
+ * through React state re-rendered the whole game screen per frame. Instead
+ * the owner keeps partials in its own ref, paints them here imperatively, and
+ * commits them to `ops` once on `end` — the same split the local stroke
+ * already uses (preview raster vs `onCommit`).
+ */
+export interface CanvasSurfaceHandle {
+  paintRemotePartial(op: RemoteStroke): void
+  dropRemotePartial(by: string, id: number): void
+  clearRemotePartials(): void
 }
 
 /**
@@ -79,7 +96,7 @@ function pointerPoint(canvas: HTMLCanvasElement, clientX: number, clientY: numbe
   return [x, y]
 }
 
-export function CanvasSurface({
+export const CanvasSurface = forwardRef<CanvasSurfaceHandle, CanvasSurfaceProps>(function CanvasSurface({
   ops,
   baseline,
   nextId,
@@ -89,11 +106,12 @@ export function CanvasSurface({
   onCommit,
   onFrame,
   className = '',
-}: CanvasSurfaceProps) {
+}: CanvasSurfaceProps, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const activeRef = useRef<ActiveStroke | null>(null)
   const rendererRef = useRef<IncrementalRenderer | null>(null)
   if (rendererRef.current === null) rendererRef.current = createIncrementalRenderer()
+  const remoteRef = useRef(new Map<string, RemoteStroke>())
 
   // The op log rendered against a stable baseline, so the renderer can tell an
   // append from a rewrite. Without a baseline of its own the canvas starts blank.
@@ -115,6 +133,27 @@ export function CanvasSurface({
    * rather than the network.
    */
   const paintFrameRef = useRef<number | null>(null)
+  /**
+   * Paint the committed history plus every in-flight remote partial.
+   *
+   * The committed render is cached by the incremental renderer (the `ops`
+   * array only changes on commits now), so per-frame work is one pixel copy,
+   * one apply per remote partial, and one blit — no React render involved.
+   */
+  const paintAll = useCallback(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const committed = currentRaster()
+    const remotes = remoteRef.current
+    if (remotes.size === 0) {
+      paint(canvas, committed)
+      return
+    }
+    const preview: Raster = { ...committed, pixels: committed.pixels.slice() }
+    for (const partial of remotes.values()) applyOpToRaster(preview, partial)
+    paint(canvas, preview)
+  }, [currentRaster])
+
   const repaint = useCallback(() => {
     if (paintFrameRef.current !== null) return
     paintFrameRef.current = requestAnimationFrame(() => {
@@ -123,9 +162,22 @@ export function CanvasSurface({
       // committed history, so repainting the committed raster under it would
       // drop the part of the stroke that has not been committed yet.
       if (activeRef.current) return
-      if (canvasRef.current) paint(canvasRef.current, currentRaster())
+      paintAll()
     })
-  }, [currentRaster])
+  }, [paintAll])
+
+  useImperativeHandle(ref, () => ({
+    paintRemotePartial(op: RemoteStroke) {
+      remoteRef.current.set(`${op.by}:${op.id}`, op)
+      paintAll()
+    },
+    dropRemotePartial(by: string, id: number) {
+      remoteRef.current.delete(`${by}:${id}`)
+    },
+    clearRemotePartials() {
+      remoteRef.current.clear()
+    },
+  }), [paintAll])
 
   useEffect(() => {
     repaint()
@@ -262,4 +314,4 @@ export function CanvasSurface({
       style={{ touchAction: 'none' }}
     />
   )
-}
+})

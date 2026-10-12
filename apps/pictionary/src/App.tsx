@@ -114,7 +114,12 @@ export function App() {
   const [color, setColor] = useState(AVATAR_COLORS[0])
   const [roomCode, setRoomCode] = useState('')
 
+  const [bootSlow, setBootSlow] = useState(false)
+
   useEffect(() => {
+    // If boot neither resolves nor rejects (stalled wasm fetch, wedged IDB),
+    // say so and offer a retry instead of sitting on the splash forever.
+    const slowTimer = setTimeout(() => setBootSlow(true), 6000)
     void import('./db')
       .then(({ openDatabase }) => openDatabase())
       .then(async (db) => {
@@ -128,11 +133,13 @@ export function App() {
         }
       })
       .catch(() => setDatabaseError(true))
+      .finally(() => clearTimeout(slowTimer))
+    return () => clearTimeout(slowTimer)
   }, [])
 
   if (route.name === 'kit') return <Showcase />
   if (databaseError) return <main className="grid min-h-full place-items-center p-6 text-center"><div><h1 className="font-[family-name:var(--font-display)] text-3xl">The sketchbook would not open.</h1><p className="mt-3 text-ink-soft">Reload the page to try again. Your local data has not been changed.</p></div></main>
-  if (!database) return <main className="grid min-h-full place-items-center font-[family-name:var(--font-display)] text-2xl">Opening the sketchbook…</main>
+  if (!database) return <main className="grid min-h-full place-items-center p-6 text-center font-[family-name:var(--font-display)]"><div><p className="text-2xl">Opening the sketchbook…</p>{bootSlow && <button className="mt-4 rounded-lg border-2 border-ink bg-white px-4 py-2 text-base shadow-[3px_3px_0_var(--color-ink)]" onClick={() => window.location.reload()}>Taking a while — tap to reload</button>}</div></main>
 
   if (!profile || editingProfile) {
     return <OnboardingScreen
