@@ -159,6 +159,7 @@ export function applyGameEvent(log: GameLog, event: GameEvent): GameLog | null {
       return undoTo(asked, event.by, event.to)
     }
     case 'undo-accept': {
+      if (event.by !== 'X' && event.by !== 'O') return null
       const pending = log.pendingUndo
       if (!pending || pending.by === event.by || log.game.winner) return null
       if (log.undoBudget[pending.by] <= 0) return null
@@ -167,6 +168,7 @@ export function applyGameEvent(log: GameLog, event: GameEvent): GameLog | null {
       return undoTo(accepted, pending.by, pending.to)
     }
     case 'undo-decline': {
+      if (event.by !== 'X' && event.by !== 'O') return null
       const pending = log.pendingUndo
       if (!pending || pending.by === event.by) return null
       return { ...log, events: [...log.events, event], pendingUndo: null }
