@@ -9,10 +9,12 @@ import {
   reduceTable,
   replay,
   sideOf,
+  tableRecord,
   undoTarget,
   undoRequestMessage,
 } from './net/table'
 import type { Table, TableMessage } from './net/table'
+import { decodeRecord, encodeRecord, stateAt } from './record'
 import { undoLast } from './undo'
 
 const A = 'alice-client-01'
@@ -75,6 +77,13 @@ describe('undo', () => {
     // The ten move events are still in the log; the undo was appended.
     expect(table.events.filter(event => event.k === 'move')).toHaveLength(10)
     expect(table.events[table.events.length - 1]).toEqual({ k: 'undo-request', by: 'O', to: 9 })
+
+    const decoded = decodeRecord(encodeRecord(tableRecord(table)))
+    expect(decoded).not.toBeNull()
+    expect(decoded!.rules).toEqual(FREE)
+    expect(decoded!.moves).toEqual(table.moves)
+    expect(decoded!.events).toEqual(table.events)
+    expect(stateAt(decoded!, decoded!.moves.length)).toEqual(table.game)
   })
 
   it('holds a consent request until the rival accepts', () => {
