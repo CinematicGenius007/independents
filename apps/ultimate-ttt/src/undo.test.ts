@@ -235,6 +235,14 @@ describe('undo', () => {
     expect(undoLast(state, CAPTURE.slice(0, 2), 'O')).toBeNull()
   })
 
+  it('starts a local table with its rules already fixed', () => {
+    const table = emptyTable(FREE)
+    expect(table.rules).toEqual(FREE)
+    expect(table.rulesSet).toBe(true)
+    expect(table.undoBudget).toEqual({ X: 2, O: 2 })
+    expect(reduceTable(table, A, { k: 'rules', rules: CONSENT })).toBe(table)
+  })
+
   it('ignores undo in a classic table', () => {
     const classic = play(seated(), CAPTURE.slice(0, 2))
     expect(send(classic, 'X', { k: 'undo-request', to: 0 })).toBe(classic)
