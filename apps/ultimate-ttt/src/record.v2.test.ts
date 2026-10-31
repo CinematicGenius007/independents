@@ -96,6 +96,28 @@ describe('record v2', () => {
     expect(after.moves).toHaveLength(3)
   })
 
+  it('round-trips a pending request that a move auto-declines', () => {
+    const rules: Rules = { v: 1, undo: { mode: 'consent', budget: 2 } }
+    let log = newGameLog('X', rules)
+    const events: GameEvent[] = []
+    for (const move of CAPTURE.slice(0, 2)) {
+      const event: GameEvent = { k: 'move', ...move }
+      log = applyGameEvent(log, event)!
+      events.push(event)
+    }
+    const request: GameEvent = { k: 'undo-request', by: 'O', to: 1 }
+    log = applyGameEvent(log, request)!
+    events.push(request)
+    expect(log.pendingUndo).not.toBeNull()
+    const answer: GameEvent = { k: 'move', ...legalMoves(log.game)[0] }
+    log = applyGameEvent(log, answer)!
+    events.push(answer)
+    expect(log.pendingUndo).toBeNull()
+
+    const record: MatchRecord = { starter: 'X', moves: log.moves, rules, events }
+    expect(decodeRecord(encodeRecord(record))).toEqual(record)
+  })
+
   it('gives variant games their own match numbers', async () => {
     const rules: Rules = { v: 1, undo: { mode: 'free', budget: 2 } }
     const events = [...moveEvents(CAPTURE.slice(0, 6)), { k: 'undo-request' as const, by: 'O' as const, to: 5 }]
@@ -123,6 +145,14 @@ describe('record v2', () => {
     expect(decoded!.events).toBeUndefined()
     expect(stateAt(decoded!, 0).locks).toEqual(stateAt(record, 0).locks)
     expect(stateAt(decoded!, 0).locks).toHaveLength(4)
+  })
+
+  it('round-trips a variant with only moves and no undo history', () => {
+    const rules: Rules = { v: 1, locks: { capture: { plies: 2 } } }
+    const record: MatchRecord = { starter: 'X', moves: [{ board: 4, cell: 4 }, { board: 4, cell: 0 }], rules }
+    const decoded = decodeRecord(encodeRecord(record))
+    expect(decoded).toEqual(record)
+    expect(decoded!.events).toBeUndefined()
   })
 
   it('round-trips start locks and a capture lock together with an undo', () => {
