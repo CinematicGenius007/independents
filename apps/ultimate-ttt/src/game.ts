@@ -80,6 +80,9 @@ export function initialState(starter: Player = 'X', rules?: Rules): GameState {
 export function forcedBoard(state: GameState, locks: readonly Lock[] = state.locks): number | null {
   const active = state.activeBoard
   if (active === null) return null
+  // With no locks this is the classic answer exactly, even for hand-built
+  // positions that normal play can never produce.
+  if (locks.length === 0) return active
   // ApplyMove never leaves a decided board active, but keep the classic
   // answer for hand-built states.
   if (state.boardWinners[active] !== null) return active
