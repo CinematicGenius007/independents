@@ -238,7 +238,7 @@ export function canRespondToUndo(table: Table, side: Player): boolean {
 export function tableRecord(table: Table): MatchRecord {
   const record: MatchRecord = { starter: table.starter, moves: table.moves }
   if (table.rules) record.rules = table.rules
-  if (table.rules || table.events.some(event => event.k !== 'move')) record.events = table.events
+  if (table.events.some(event => event.k !== 'move')) record.events = table.events
   return record
 }
 

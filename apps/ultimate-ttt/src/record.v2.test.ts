@@ -117,9 +117,10 @@ describe('record v2', () => {
         capture: { plies: 2 },
       },
     }
-    const record: MatchRecord = { starter: 'X', moves: [], rules, events: [] }
+    const record: MatchRecord = { starter: 'X', moves: [], rules }
     const decoded = decodeRecord(encodeRecord(record))
     expect(decoded).toEqual(record)
+    expect(decoded!.events).toBeUndefined()
     expect(stateAt(decoded!, 0).locks).toEqual(stateAt(record, 0).locks)
     expect(stateAt(decoded!, 0).locks).toHaveLength(4)
   })

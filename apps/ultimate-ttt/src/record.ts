@@ -362,8 +362,9 @@ function decodeVariant(reader: BitReader, text: string): MatchRecord | null {
     events.push(event)
   }
 
-  const record: MatchRecord = { starter, moves: log.moves, events }
-  if (rules) record.rules = rules
+  const record: MatchRecord = { starter, moves: log.moves, rules }
+  // A move-only event line is the move line; keep the canonical shape lean.
+  if (events.some(event => event.k !== 'move')) record.events = events
   return encodeRecord(record) === text ? record : null
 }
 
