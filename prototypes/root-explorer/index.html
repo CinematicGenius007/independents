@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>independents — Root Explorer (prototype)</title>
+<meta name="description" content="Prototype of the Root Explorer: a Three.js workbench of the independents apps, driven by deterministic preview ports, with a lineage constellation.">
+<style>
+:root{
+  --bg:#0c0e12; --ink:#e9e6dc; --dim:#9a9a94; --faint:#5f625f;
+  --panel:rgba(15,17,22,.78); --line:rgba(233,230,220,.14); --accent:#f2b84b;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:12px;overflow:hidden}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit;cursor:pointer}
+kbd{font:inherit;font-size:10px;padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;color:var(--dim)}
+.panel{background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:6px}
+
+/* top bar */
+#top{position:fixed;left:16px;right:16px;top:12px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:5}
+#top>*{pointer-events:auto}
+#brand h1{margin:0;font:600 22px/1.1 var(--serif);letter-spacing:.01em}
+#brand h1 em{font-style:italic;color:var(--accent)}
+#brand p{margin:3px 0 0;color:var(--dim);font-size:11px;max-width:34ch}
+#chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);backdrop-filter:blur(10px);color:var(--dim);letter-spacing:.04em;text-transform:uppercase;font-size:10px;display:inline-flex;gap:6px;align-items:center}
+.chip.on{color:#111;background:var(--accent);border-color:var(--accent)}
+.chip.btn:hover{border-color:var(--ink);color:var(--ink)}
+.chip.btn.on:hover{color:#111}
+
+/* labels */
+#tags{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-50%);pointer-events:auto;white-space:nowrap;
+  background:rgba(12,14,18,.74);border:1px solid var(--line);color:var(--ink);padding:3px 7px 3px 6px;border-radius:3px;font-size:10px;letter-spacing:.03em;
+  display:flex;gap:5px;align-items:center;transition:opacity .25s,border-color .15s,background .15s;will-change:transform}
+.tag i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+.tag.prop{border-style:dashed;color:var(--dim)}
+.tag:hover,.tag.hov{border-color:var(--c);background:rgba(12,14,18,.92);color:#fff}
+.tag.hide{opacity:0;pointer-events:none}
+.tag.dim{opacity:.18}
+.rowtag{position:absolute;left:0;top:0;transform:translate(0,-50%);color:var(--c);font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-align:left;line-height:1.5;transition:opacity .3s;pointer-events:none;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.rowtag small{display:block;color:var(--dim);letter-spacing:.02em;text-transform:none;font-size:10px}
+
+/* inspector */
+#inspector{position:fixed;left:16px;bottom:16px;width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 120px);overflow:auto;padding:14px;z-index:6;transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+#inspector.show{transform:none;opacity:1;pointer-events:auto}
+#inspector h2{margin:0 0 2px;font:600 20px/1.15 var(--serif)}
+#inspector .fam{display:inline-flex;gap:6px;align-items:center;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+#inspector .fam i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+#inspector .badge{margin-left:8px;padding:1px 6px;border:1px solid var(--line);border-radius:3px;color:var(--dim);font-size:9px}
+#inspector .badge.prop{border-style:dashed;color:var(--accent)}
+#inspector p{margin:8px 0;color:#cfcbbd;line-height:1.5;font-size:12px}
+.ro{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:rgba(0,0,0,.25)}
+.ro dt{color:var(--faint)} .ro dd{margin:0;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.acts button{padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:rgba(255,255,255,.04);display:inline-flex;gap:7px;align-items:center}
+.acts button:hover{border-color:var(--c);background:rgba(255,255,255,.1)}
+.acts button:active{transform:translateY(1px)}
+.acts button[disabled]{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;padding:8px;border-radius:4px;border:1px solid var(--line);background:rgba(255,255,255,.05);letter-spacing:.04em}
+.row button.go{background:var(--c);border-color:var(--c);color:#0c0e12;font-weight:700}
+.row button:hover{filter:brightness(1.15)}
+#inspector pre{margin:8px 0 0;padding:8px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:4px;overflow:auto;max-height:200px;font-size:10.5px;line-height:1.45;color:#bdb9ab}
+#inspector summary{cursor:pointer;color:var(--dim);margin-top:8px}
+.hintline{color:var(--faint);font-size:10.5px;line-height:1.6;margin-top:6px}
+
+/* drawer */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);z-index:8;transform:translateX(102%);transition:transform .4s cubic-bezier(.2,.8,.2,1);border-radius:0;border-width:0 0 0 1px;display:flex;flex-direction:column;background:rgba(12,14,18,.94)}
+#drawer.show{transform:none}
+#drawer header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+#drawer header b{font:600 16px var(--serif)}
+#tabs{display:flex;gap:2px;padding:8px 12px 0;border-bottom:1px solid var(--line);overflow:auto}
+#tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:6px 9px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;font-size:10px;white-space:nowrap}
+#tabs button.on{color:var(--ink);border-color:var(--accent)}
+#dbody{padding:16px;overflow:auto;flex:1;line-height:1.6;color:#cfcbbd;font-size:12px}
+#dbody h3{margin:18px 0 6px;font:600 15px var(--serif);color:var(--ink)}
+#dbody h3:first-child{margin-top:0}
+#dbody p,#dbody li{margin:6px 0}
+#dbody ul,#dbody ol{padding-left:18px;margin:6px 0}
+#dbody code,#dbody pre{font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.07);padding:1px 4px;border-radius:3px}
+#dbody pre{display:block;padding:10px;overflow:auto;line-height:1.5;border:1px solid var(--line);background:rgba(0,0,0,.35)}
+#dbody table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11px}
+#dbody td,#dbody th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#dbody th{color:var(--faint);font-weight:400;letter-spacing:.05em;text-transform:uppercase;font-size:10px}
+#dbody .ok{color:#58e6a9} #dbody .bad{color:#ff6b5a}
+#dbody .edge{padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--c);border-radius:3px;margin:6px 0;cursor:pointer}
+#dbody .edge:hover{background:rgba(255,255,255,.05)}
+#dbody .edge b{color:var(--ink)} #dbody .edge span{color:var(--dim)}
+#dbody .edge.prop{border-left-style:dashed}
+
+/* hint, handoff */
+#hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);color:var(--dim);font-size:10.5px;z-index:4;display:flex;gap:12px;pointer-events:none;white-space:nowrap}
+#tip{position:fixed;z-index:9;pointer-events:none;background:rgba(10,12,16,.92);border:1px solid var(--line);padding:5px 8px;border-radius:3px;font-size:11px;transform:translate(14px,14px);opacity:0;transition:opacity .12s;max-width:280px;line-height:1.4}
+#tip.show{opacity:1}
+#handoff{position:fixed;inset:0;z-index:12;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s;
+  background:radial-gradient(circle at 50% 52%,#fff 0,#f4f1e6 18%,rgba(244,241,230,.0) 62%),rgba(12,14,18,.0)}
+#handoff.flash{opacity:1;pointer-events:auto}
+#handoff.done{background:radial-gradient(circle at 50% 52%,#ece8da 0,#0c0e12 120%)}
+#handoff .card{max-width:620px;width:calc(100vw - 32px);padding:20px;color:#111;opacity:0;transition:opacity .5s .2s}
+#handoff.done .card{opacity:1;color:var(--ink)}
+#handoff h2{margin:0 0 8px;font:600 22px var(--serif)}
+#handoff code{display:block;word-break:break-all;background:rgba(0,0,0,.45);padding:10px;border:1px solid var(--line);border-radius:4px;color:#f2b84b;line-height:1.5}
+#handoff p{color:#cfcbbd;line-height:1.55}
+#handoff .row button{max-width:200px}
+
+/* accessibility underlay + fallback */
+#atlas{position:fixed;left:16px;top:70px;z-index:20;padding:10px;max-height:70vh;overflow:auto;margin:0;list-style:none;display:none;width:260px}
+#atlas:focus-within,body.nogl #atlas{display:block}
+#atlas a{display:block;padding:4px 6px;color:var(--ink);text-decoration:none;border-radius:3px}
+#atlas a:focus,#atlas a:hover{outline:1px solid var(--accent)}
+#atlas li small{color:var(--faint)}
+#search{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9;display:none;padding:8px 10px;width:min(360px,80vw)}
+#search.show{display:block}
+#search input{width:100%;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:14px}
+#nogl{display:none;position:fixed;inset:auto 16px 16px auto;z-index:21;padding:12px;max-width:320px}
+body.nogl #nogl{display:block}
+@media (max-width:720px){#brand p{display:none}#hint{display:none}#inspector{bottom:8px;left:8px;width:calc(100vw - 16px);max-height:52vh}}
+@media (prefers-reduced-motion:reduce){.tag,#drawer,#inspector{transition:none}}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Interactive 3D workbench of the independents apps. A list of all apps is available by pressing Tab."></canvas>
+<div id="tags"></div>
+
+<header id="top">
+  <div id="brand">
+    <h1>independents <em>/ root explorer</em></h1>
+    <p>Prototype. Every moving thing on the table is a real deterministic session, not an animation.</p>
+  </div>
+  <div id="chips">
+    <span class="chip" id="chipState">Overhead</span>
+    <button class="chip btn" id="btnLineage" title="Space">Lineage <kbd>Space</kbd></button>
+    <button class="chip btn" id="btnSpec" title="D">Spec <kbd>D</kbd></button>
+  </div>
+</header>
+
+<aside id="inspector" class="panel" aria-live="polite"></aside>
+
+<aside id="drawer" class="panel" aria-label="Architecture spec">
+  <header><b>What the root site will do</b><button class="chip btn" id="btnCloseSpec">Close <kbd>Esc</kbd></button></header>
+  <div id="tabs" role="tablist"></div>
+  <div id="dbody"></div>
+</aside>
+
+<div id="hint"></div>
+<div id="tip"></div>
+<div id="search" class="panel"><input id="searchIn" placeholder="Find an independent…" autocomplete="off" aria-label="Find an independent"></div>
+
+<div id="handoff" aria-live="assertive">
+  <div class="card panel">
+    <h2 id="hoTitle">Handoff</h2>
+    <p>In the shipped Explorer this is a navigation. The prototype stops here so you can see what would cross the portal. The state is in the URL fragment, which no server ever receives.</p>
+    <code id="hoUrl"></code>
+    <p id="hoNote"></p>
+    <div class="row"><button id="hoBack">Back to the table <kbd>Esc</kbd></button><button id="hoCopy">Copy URL</button></div>
+  </div>
+</div>
+
+<ul id="atlas" class="panel" aria-label="All independents"></ul>
+<div id="nogl" class="panel"><b>WebGL is unavailable.</b><br>The list at the top left is the whole site: every game stays reachable. That is the progressive-enhancement rule from ARCHITECTURE.md.</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+
+/* =====================================================================
+   0. UTILITIES
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function h32(a, b) { let h = Math.imul(a ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(b + 0x7F4A7C15, 0xC2B2AE35); h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12; return h >>> 0; }
+
+// SHA-256 (constants derived from primes, checked against the "abc" test vector in the build notes)
+const SHA = (() => {
+  const primes = []; for (let n = 2; primes.length < 64; n++) if (primes.every(p => n % p)) primes.push(n);
+  const fr = x => Math.floor((x - Math.floor(x)) * 2 ** 32) >>> 0;
+  const H0 = primes.slice(0, 8).map(p => fr(Math.sqrt(p))), K = primes.map(p => fr(Math.cbrt(p)));
+  const rr = (v, s) => (v >>> s) | (v << (32 - s));
+  return function sha256(str) {
+    const m = new TextEncoder().encode(str), l = m.length, n = ((l + 9 + 63) >> 6) << 4, w = new Uint32Array(n);
+    for (let i = 0; i < l; i++) w[i >> 2] |= m[i] << (24 - 8 * (i & 3));
+    w[l >> 2] |= 0x80 << (24 - 8 * (l & 3)); w[n - 1] = l * 8;
+    const h = H0.slice(), x = new Uint32Array(64);
+    for (let o = 0; o < n; o += 16) {
+      for (let i = 0; i < 16; i++) x[i] = w[o + i];
+      for (let i = 16; i < 64; i++) { const a = rr(x[i - 15], 7) ^ rr(x[i - 15], 18) ^ (x[i - 15] >>> 3), b = rr(x[i - 2], 17) ^ rr(x[i - 2], 19) ^ (x[i - 2] >>> 10); x[i] = (x[i - 16] + a + x[i - 7] + b) >>> 0; }
+      let [a, b, c, d, e, f, g, hh] = h;
+      for (let i = 0; i < 64; i++) {
+        const t1 = (hh + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + x[i]) >>> 0, t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      [a, b, c, d, e, f, g, hh].forEach((v, i) => h[i] = (h[i] + v) >>> 0);
+    }
+    return h.map(v => v.toString(16).padStart(8, '0')).join('');
+  };
+})();
+const hash8 = o => SHA(JSON.stringify(o)).slice(0, 8);
+const b64u = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+/* springs: semi-implicit Euler with small substeps, so interrupted moves re-aim smoothly */
+class Spring {
+  constructor(v = 0, k = 90, zeta = .85) { this.x = v; this.v = 0; this.t = v; this.set(k, zeta); }
+  set(k, zeta) { this.k = REDUCED ? k * 2.5 : k; this.c = 2 * Math.sqrt(this.k) * (REDUCED ? 1 : zeta); return this; }
+  step(dt) { const n = Math.max(1, Math.ceil(dt / .008)), h = dt / n; for (let i = 0; i < n; i++) { this.v += (-this.k * (this.x - this.t) - this.c * this.v) * h; this.x += this.v * h; } return this.x; }
+  get energy() { return Math.abs(this.v) + Math.abs(this.x - this.t); }
+}
+class SpringV3 {
+  constructor(v, k, z) { this.s = [new Spring(v.x, k, z), new Spring(v.y, k, z), new Spring(v.z, k, z)]; }
+  to(v) { this.s[0].t = v.x; this.s[1].t = v.y; this.s[2].t = v.z; return this; }
+  snap(v) { this.s.forEach((s, i) => { s.x = s.t = [v.x, v.y, v.z][i]; s.v = 0; }); return this; }
+  set(k, z) { this.s.forEach(s => s.set(k, z)); return this; }
+  step(dt) { this.s.forEach(s => s.step(dt)); return this; }
+  write(o) { o.set(this.s[0].x, this.s[1].x, this.s[2].x); return o; }
+  get energy() { return this.s[0].energy + this.s[1].energy + this.s[2].energy; }
+}
+
+/* =====================================================================
+   1. REGISTRY — in the shipped site this is built from independents.manifest.json files
+   ===================================================================== */
+const FAM = {
+  seal:     { name: 'Commit-Reveal Crypto',  short: 'SEAL',     sub: 'commit · reveal',      color: '#35c9e0' },
+  p2p:      { name: 'WebRTC P2P',            short: 'P2P',      sub: 'data channels',        color: '#ff6b5a' },
+  automata: { name: 'Automata / Grammars',   short: 'GRAMMAR',  sub: 'automata · rewriting', color: '#f2b84b' },
+  lockstep: { name: '60 Hz Fixed-Point Sim', short: 'LOCKSTEP', sub: 'integers at 60 Hz',    color: '#a58bff' },
+  cellular: { name: 'Cellular / Emergent',   short: 'CELLULAR', sub: 'local rule, global',   color: '#58e6a9' },
+};
+const FAMS = Object.keys(FAM);
+
+const REG = [
+  // ---- existing -------------------------------------------------------------
+  { slug: 'sealed-orders', name: 'Sealed Orders', family: 'seal', status: 'shipped', dir: 'apps/sealed-orders', network: 'link', projection: 'sequence', adapter: 'sealed', skin: 'sealed', seed: 5,
+    tagline: 'Program three secret steps. The seal is a hash in the link; nothing is stored anywhere.', formal: [['Hash commitment', 'commit-reveal']], tags: ['commitment', 'simultaneous-moves'], look: '#35c9e0' },
+  { slug: 'hushword', name: 'Hushword', family: 'seal', status: 'shipped', dir: 'apps/hushword', network: 'link', projection: 'grid', adapter: 'hush', skin: 'hush', seed: 2,
+    tagline: 'Wordle where every link carries its own colour contract and its own redacted cells.', formal: [['Selective disclosure', 'link-carried contract']], tags: ['contract', 'redaction'], look: '#d9a521' },
+  { slug: 'pictionary', name: 'Scribble Club', family: 'p2p', status: 'shipped', dir: 'apps/pictionary', network: 'webrtc', projection: 'sequence', adapter: 'scribble', skin: 'scribble', seed: 3,
+    tagline: 'Multiplayer drawing and guessing over WebRTC data channels, on a hand-drawn paper interface.', formal: [['Ordered data channels', 'Trystero over WebRTC']], tags: ['rooms', 'stroke-stream'], look: '#f4efe3' },
+  { slug: 'azul', name: 'Azulejo', family: 'p2p', status: 'shipped', dir: 'apps/azul', network: 'webrtc', projection: 'grid', adapter: 'azul', skin: 'azul', seed: 11,
+    tagline: 'The tile-laying game Azul for two to four, replicated peer to peer.', formal: [['Replicated state machine', 'actions as the only wire format']], tags: ['rooms', 'replication'], look: '#c8372d' },
+  { slug: 'fogwalk', name: 'Fogwalk', family: 'automata', status: 'shipped', dir: 'apps/fogwalk', network: 'none', projection: 'grid', adapter: 'fog', skin: 'fog', seed: 7,
+    tagline: 'A maze where you do not know where you are: every possible you moves at once.', formal: [['Synchronizing word', 'Černý 1964']], tags: ['belief-set', 'bfs-certified'], look: '#7fe0d0' },
+  { slug: 'bloomwright', name: 'Bloomwright', family: 'automata', status: 'shipped', dir: 'apps/bloomwright', network: 'none', projection: 'graph', adapter: 'bloom', skin: 'bloom', seed: 1,
+    tagline: 'You never draw. You write the rewrite rules a plant grows by.', formal: [['L-system', 'Lindenmayer 1968']], tags: ['rewriting', 'box-counting'], look: '#a8794a' },
+  { slug: 'tonguecracker', name: 'Tonguecracker', family: 'automata', status: 'shipped', dir: 'apps/tonguecracker', network: 'none', projection: 'sequence', adapter: 'tongue', skin: 'tongue', seed: 4,
+    tagline: 'A language invented fresh each round, inferred from examples, then spoken.', formal: [['Generated grammar', 'word order, agreement, affixes']], tags: ['inference', 'generator-graded'], look: '#8fc4e8' },
+  // ---- incoming -------------------------------------------------------------
+  { slug: 'longhaul', name: 'Long Haul / Ballast', family: 'lockstep', status: 'incoming', dir: 'apps/long-haul (not on main yet)', network: 'none', projection: 'field', adapter: 'haul', skin: 'haul', seed: 9,
+    tagline: 'A hull, a cargo plan and ballast, simulated in integers at 60 Hz. Port written from the brief; swap for the real engine.', formal: [['Fixed-point lockstep', 'Q16.16, 1/60 s step']], tags: ['fixed-point', 'replay'], look: '#a58bff' },
+  { slug: 'boards', name: 'Sudoku / Ultimate TTT', family: 'cellular', status: 'shipped', dir: 'apps/sudoku-solver + apps/ultimate-ttt', network: 'none', projection: 'grid', adapter: 'boards', skin: 'boards', seed: 6,
+    tagline: 'One grid with a solver, one grid inside a grid. Two apps, one two-faced artifact.', formal: [['Constraint propagation', 'candidate sets'], ['Nested game tree', 'last move picks the next board']], tags: ['cell-local-rules', 'nesting'], look: '#58e6a9' },
+  // ---- ten proposals (bays) ---------------------------------------------------
+  { slug: 'dead-drop', name: 'Dead Drop', family: 'seal', status: 'proposal', geo: 'octa', tagline: 'Publish the Merkle root of a hidden hand. Reveal one card with its proof; bluff the rest.', formal: [['Merkle inclusion proof', 'Merkle 1979']], port: ['commit(hand)', 'reveal(i)', 'verify(i, path)'] },
+  { slug: 'cold-deck', name: 'Cold Deck', family: 'seal', status: 'proposal', geo: 'box', tagline: 'Shuffle and deal a card deck with no dealer, by passing links back and forth.', formal: [['Mental poker', 'Shamir–Rivest–Adleman 1979']], port: ['encrypt(deck)', 'shuffle()', 'decrypt(card)'] },
+  { slug: 'relay-choir', name: 'Relay Choir', family: 'p2p', status: 'proposal', geo: 'torus', tagline: 'Peers hold a note in time. The score is how well their clocks were synchronised.', formal: [['Offset estimation over RTT', 'Cristian 1989']], port: ['ping(peer)', 'note(t)', 'offsets()'] },
+  { slug: 'rumor-mill', name: 'Rumor Mill', family: 'p2p', status: 'proposal', geo: 'ico', tagline: 'Host-less social deduction. Truth leaks through gossip; there is no dealer to trust.', formal: [['Gossip protocol, CRDT', 'Demers et al. 1987']], port: ['whisper(peer, claim)', 'merge(state)', 'accuse(peer)'] },
+  { slug: 'acceptor', name: 'Acceptor', family: 'automata', status: 'proposal', geo: 'cone', tagline: 'Draw the DFA that accepts the good strings and rejects the bad. A peer hunts for a counterexample.', formal: [['DFA minimisation', 'Myhill–Nerode']], port: ['addState()', 'setEdge(a, sym, b)', 'counterexample()'] },
+  { slug: 'parsewright', name: 'Parsewright', family: 'automata', status: 'proposal', geo: 'dodeca', tagline: 'Make an ambiguous grammar unambiguous. Graded by counting parse trees.', formal: [['CFG ambiguity', 'Earley / CYK counting']], port: ['editRule(i, rhs)', 'countParses(w)', 'witness()'] },
+  { slug: 'tether', name: 'Tether', family: 'lockstep', status: 'proposal', geo: 'capsule', tagline: 'Two bodies on a spring, cooperative, deterministic physics, rollback netcode.', formal: [['Rollback netcode', 'GGPO']], port: ['input(peer, bits)', 'tick()', 'rollback(to)'] },
+  { slug: 'marble-tape', name: 'Marble Tape', family: 'lockstep', status: 'proposal', geo: 'sphere', tagline: 'A marble run whose solution is an input tape in the URL. Anyone can re-simulate it.', formal: [['Deterministic replay', 'tape + final-state hash']], port: ['drop(t, x)', 'tick()', 'verify(tape, hash)'] },
+  { slug: 'quorum-moss', name: 'Quorum Moss', family: 'cellular', status: 'proposal', geo: 'torusknot', tagline: 'Place seeds under a budget. A cellular automaton decides territory after N steps.', formal: [['Outer-totalistic CA', 'Life-like rules']], port: ['seed(x, y)', 'step(n)', 'territory()'] },
+  { slug: 'sandpile', name: 'Sandpile', family: 'cellular', status: 'proposal', geo: 'tetra', tagline: 'Drop grains to reach a target pattern. Avalanches cascade; order never matters.', formal: [['Abelian sandpile', 'Bak–Tang–Wiesenfeld 1987']], port: ['drop(x, y)', 'topple()', 'matches(target)'] },
+];
+
+// Edges: [from, to, via, note, proposed]. Declared on the source side in the real manifests.
+const EDGES = [
+  ['fogwalk', 'tonguecracker', 'automata', 'A belief set collapses under evidence. Tonguecracker enumerates rival grammars the same way.'],
+  ['bloomwright', 'tonguecracker', 'automata', 'Both are generative grammars, sampled and certified by the generator that made them.'],
+  ['fogwalk', 'bloomwright', 'automata', 'A word acting on a state: moves on a belief set, symbols on a turtle.'],
+  ['fogwalk', 'boards', 'automata', 'Candidate sets narrow like the fog. A naked single is a synchronised cell.'],
+  ['sealed-orders', 'hushword', 'seal', 'The whole game travels in the link. Nothing else is stored.'],
+  ['sealed-orders', 'longhaul', 'lockstep', 'Two committed programs resolve through one deterministic step function.'],
+  ['pictionary', 'azul', 'p2p', 'Same room-code join over Trystero data channels.'],
+  ['azul', 'longhaul', 'lockstep', 'Replicated state machine: exchange inputs, agree on a state hash.'],
+  ['sealed-orders', 'azul', 'seal', 'Trust contrast: Azulejo trusts a dealer, Sealed Orders removes the dealer.'],
+  ['hushword', 'dead-drop', 'seal', 'Redacted cells are hidden leaves; Dead Drop proves one with a Merkle path.', 1],
+  ['sealed-orders', 'cold-deck', 'seal', 'Commit generalises to commutative encryption of a whole deck.', 1],
+  ['azul', 'rumor-mill', 'p2p', 'Host-less replication taken to its end: no dealer, no authority.', 1],
+  ['pictionary', 'relay-choir', 'p2p', 'Data-channel clock offsets turn latency into the score.', 1],
+  ['relay-choir', 'tether', 'lockstep', 'A fixed timestep needs agreed clocks.', 1],
+  ['longhaul', 'tether', 'lockstep', 'Rollback netcode over the same Q16 step function.', 1],
+  ['longhaul', 'marble-tape', 'lockstep', 'Deterministic replay: tape plus hash is proof of the run.', 1],
+  ['sealed-orders', 'marble-tape', 'seal', 'A tape in a link is a commitment anyone can check by re-simulating.', 1],
+  ['fogwalk', 'acceptor', 'automata', 'Synchronising words are DFA words. Acceptor builds the DFA.', 1],
+  ['tonguecracker', 'parsewright', 'automata', 'Grammar inference turned around: repair a grammar instead of inferring one.', 1],
+  ['bloomwright', 'quorum-moss', 'cellular', 'Parallel rewriting is a cellular automaton in one dimension.', 1],
+  ['marble-tape', 'quorum-moss', 'lockstep', 'Both need bit-identical simulation so peers agree.', 1],
+  ['boards', 'sandpile', 'cellular', 'Local rule, global consequence.', 1],
+  ['quorum-moss', 'sandpile', 'cellular', 'Two ways to let a rule decide the board.', 1],
+];
+const bySlug = Object.fromEntries(REG.map(e => [e.slug, e]));
+
+/* =====================================================================
+   2. PREVIEW PORTS — deterministic, headless, no DOM/Date/Math.random.
+      Contract: create(seed) -> { rev, actions[], do(id,arg)->events, tick?(), snapshot(), view?(), hash(), readout(), fragment() }
+   ===================================================================== */
+const ADAPTERS = {};
+const finish = s => { s.view = s.view || s.snapshot; s.hash = () => hash8(s.snapshot()); s.fragment = s.fragment || (() => b64u(JSON.stringify(s.snapshot()))); return s; };
+
+/* ---- Fogwalk: belief-set sliding on a fixed 7x7 board ---- */
+const FOG = ['.......', '.#..#..', '...#...', '.#...#.', '...#...', '..#..#.', '.......'];
+const FN = 7, FD = [[0, -1], [0, 1], [-1, 0], [1, 0]], FDN = ['up', 'down', 'left', 'right'];
+const fOpen = (x, y) => x >= 0 && y >= 0 && x < FN && y < FN && FOG[y][x] === '.';
+const fSlide = (i, d) => { let x = i % FN, y = (i / FN) | 0; while (fOpen(x + FD[d][0], y + FD[d][1])) { x += FD[d][0]; y += FD[d][1]; } return y * FN + x; };
+const FCELLS = [...Array(FN * FN).keys()].filter(i => fOpen(i % FN, (i / FN) | 0));
+const FSOL = (() => { // breadth-first search over belief states: par and the mark are computed, not authored
+  const key = s => s.join(','); const seen = new Set([key(FCELLS)]); let q = [[FCELLS, []]];
+  while (q.length) { const nq = []; for (const [s, w] of q) for (let d = 0; d < 4; d++) { const n = [...new Set(s.map(i => fSlide(i, d)))].sort((a, b) => a - b), k = key(n); if (seen.has(k)) continue; seen.add(k); if (n.length === 1) return { cell: n[0], par: w.length + 1 }; nq.push([n, [...w, d]]); } q = nq; }
+  return { cell: 0, par: 0 };
+})();
+ADAPTERS.fog = seed => {
+  let poss = FCELLS.slice(), word = [], hist = [], rev = 0;
+  const s = {
+    get rev() { return rev; },
+    actions: [{ id: 'up', label: '↑', key: 'ArrowUp,w' }, { id: 'left', label: '←', key: 'ArrowLeft,a' }, { id: 'down', label: '↓', key: 'ArrowDown,s' }, { id: 'right', label: '→', key: 'ArrowRight,d' }, { id: 'undo', label: 'undo', key: 'z' }, { id: 'reset', label: 'reset', key: 'r' }],
+    do(id) {
+      const d = FDN.indexOf(id);
+      if (d >= 0) { const pairs = poss.map(i => [i, fSlide(i, d)]); if (pairs.every(p => p[0] === p[1])) return [{ type: 'bump' }]; hist.push(poss); poss = [...new Set(pairs.map(p => p[1]))].sort((a, b) => a - b); word.push(d); rev++; return [{ type: 'slide', pairs }]; }
+      if (id === 'undo') { if (!hist.length) return []; poss = hist.pop(); word.pop(); rev++; return [{ type: 'sync' }]; }
+      if (id === 'reset') { poss = FCELLS.slice(); word = []; hist = []; rev++; return [{ type: 'sync' }]; }
+      return [];
+    },
+    snapshot: () => ({ p: poss, w: word.join('') }),
+    view: () => ({ poss, mark: FSOL.cell, solved: poss.length === 1 && poss[0] === FSOL.cell }),
+    readout: () => [['possible selves', poss.length], ['moves / par', `${word.length} / ${FSOL.par}`], ['mark', poss.length === 1 && poss[0] === FSOL.cell ? 'collapsed onto it ✓' : 'not yet'], ['word', word.map(d => '↑↓←→'[d]).join('') || '—']],
+    fragment: () => b64u(JSON.stringify({ w: word.join('') })),
+  };
+  return finish(s);
+};
+
+/* ---- Bloomwright: real L-system expansion + turtle + box-counting dimension ---- */
+const BW = [
+  { name: 'A · bracket weed', axiom: 'X', rules: { X: 'F+[[X]-X]-F[-FX]+X', F: 'FF' }, angle: 25 },
+  { name: 'B · fern', axiom: 'F', rules: { F: 'F[+F]F[-F]F' }, angle: 25.7 },
+  { name: 'C · thicket', axiom: 'F', rules: { F: 'FF+[+F-F-F]-[-F+F+F]' }, angle: 22.5 },
+];
+const bwCache = new Map();
+function bwBuild(rule, gen, angle) {
+  const k = `${rule}|${gen}|${angle}`; if (bwCache.has(k)) return bwCache.get(k);
+  const R = BW[rule]; let str = R.axiom;
+  for (let g = 0; g < gen; g++) { let n = ''; for (const c of str) n += R.rules[c] ?? c; if (n.length > 60000) break; str = n; }
+  const seg = []; let x = 0, y = 0, a = Math.PI / 2, d = 0; const st = [], A = angle * Math.PI / 180;
+  for (const c of str) {
+    if (c === 'F' || c === 'G') { const nx = x + Math.cos(a), ny = y + Math.sin(a); if (c === 'F') seg.push([x, y, nx, ny, d]); x = nx; y = ny; }
+    else if (c === '+') a += A; else if (c === '-') a -= A;
+    else if (c === '[') { st.push([x, y, a]); d++; } else if (c === ']') { [x, y, a] = st.pop(); d--; }
+  }
+  // box-counting dimension on the normalised drawing
+  let mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9;
+  for (const q of seg) { mnx = Math.min(mnx, q[0], q[2]); mxx = Math.max(mxx, q[0], q[2]); mny = Math.min(mny, q[1], q[3]); mxy = Math.max(mxy, q[1], q[3]); }
+  const sc = Math.max(mxx - mnx, mxy - mny) || 1; const pts = [];
+  for (const q of seg) { const L = Math.hypot(q[2] - q[0], q[3] - q[1]) / sc, n = Math.min(40, Math.ceil(L * 128) + 1); for (let i = 0; i <= n; i++) { const t = i / n; pts.push([(lerp(q[0], q[2], t) - mnx) / sc, (lerp(q[1], q[3], t) - mny) / sc]); } }
+  const xs = [], ys = [];
+  for (const m of [4, 8, 16, 32, 64]) { const s = new Set(); for (const p of pts) s.add(Math.min(m - 1, p[0] * m | 0) * 1000 + Math.min(m - 1, p[1] * m | 0)); xs.push(Math.log(m)); ys.push(Math.log(s.size)); }
+  const mx = xs.reduce((a, b) => a + b) / 5, my = ys.reduce((a, b) => a + b) / 5; let num = 0, den = 0; xs.forEach((v, i) => { num += (v - mx) * (ys[i] - my); den += (v - mx) ** 2; });
+  const out = { seg, len: str.length, bbox: [mnx, mny, mxx, mxy], dim: seg.length > 1 ? num / den : 0 };
+  bwCache.set(k, out); return out;
+}
+ADAPTERS.bloom = seed => {
+  let rule = 1, gen = 3, angle = BW[1].angle, rev = 0;
+  const bump = () => { rev++; return [{ type: 'sync' }]; };
+  const s = {
+    get rev() { return rev; },
+    actions: [{ id: 'gen+', label: 'generation +', key: 'ArrowUp,w' }, { id: 'gen-', label: 'generation −', key: 'ArrowDown,s' }, { id: 'ang+', label: 'angle +', key: 'ArrowRight,d' }, { id: 'ang-', label: 'angle −', key: 'ArrowLeft,a' }, { id: 'rule', label: 'next specimen', key: 'n' }],
+    do(id) {
+      if (id === 'gen+') { gen = Math.min(5, gen + 1); return bump(); } if (id === 'gen-') { gen = Math.max(0, gen - 1); return bump(); }
+      if (id === 'ang+') { angle = Math.min(60, +(angle + 2.5).toFixed(1)); return bump(); } if (id === 'ang-') { angle = Math.max(5, +(angle - 2.5).toFixed(1)); return bump(); }
+      if (id === 'rule') { rule = (rule + 1) % BW.length; angle = BW[rule].angle; return bump(); }
+      return [];
+    },
+    snapshot: () => ({ rule, gen, angle }),
+    view: () => bwBuild(rule, gen, angle),
+    readout() { const v = bwBuild(rule, gen, angle); return [['specimen', BW[rule].name], ['generation / angle', `${gen} / ${angle}°`], ['string / segments', `${v.len} / ${v.seg.length}`], ['box-counting dim', v.dim.toFixed(2)], ['rule', Object.entries(BW[rule].rules).map(([k, r]) => `${k}→${r}`).join('  ').slice(0, 44)]]; },
+  };
+  return finish(s);
+};
+
+/* ---- Tonguecracker: a seeded language with order, affixes and agreement ---- */
+function tongueLang(seed) {
+  const r = mulberry32(seed * 7919 + 13), syl = ['ka', 'ti', 'mo', 'lu', 'sen', 'vo', 'ra', 'bi', 'nu', 'pe', 'zu', 'da', 'fo', 'gi', 'she', 'tho'];
+  const pick = a => a[(r() * a.length) | 0], word = () => pick(syl) + pick(syl);
+  return { nouns: [word(), word(), word()], adjs: [word(), word()], verbs: [word(), word()], plural: { kind: r() < .5 ? 'suffix' : 'prefix', morph: pick(['-ka', '-ni', '-es', '-oo', '-ti']).slice(1) }, adjOrder: r() < .5 ? 'pre' : 'post', verbPos: r() < .5 ? 'first' : 'last', agree: r() < .6 };
+}
+ADAPTERS.tongue = seed0 => {
+  let seed = seed0, scene = 0, gloss = false, lang = tongueLang(seed), rev = 0;
+  const sceneOf = () => { const r = mulberry32(seed * 31 + scene * 977 + 5); return { shape: (r() * 3) | 0, count: 1 + ((r() * 3) | 0), color: (r() * 2) | 0, verb: (r() * 2) | 0 }; };
+  const pl = (w, on) => !on ? w : lang.plural.kind === 'suffix' ? w + lang.plural.morph : lang.plural.morph + w;
+  const caption = () => { const sc = sceneOf(), P = sc.count > 1;
+    const n = { text: pl(lang.nouns[sc.shape], P), gloss: ['CUBE', 'SPHERE', 'CONE'][sc.shape] + (P ? '·PL' : '') };
+    const a = { text: pl(lang.adjs[sc.color], P && lang.agree), gloss: ['RED', 'BLUE'][sc.color] + (P && lang.agree ? '·PL(agree)' : '') };
+    const v = { text: lang.verbs[sc.verb], gloss: ['SPIN', 'BOUNCE'][sc.verb] };
+    const np = lang.adjOrder === 'pre' ? [a, n] : [n, a]; return { sc, tokens: lang.verbPos === 'first' ? [v, ...np] : [...np, v] }; };
+  const bump = () => { rev++; return [{ type: 'sync' }]; };
+  const s = {
+    get rev() { return rev; },
+    actions: [{ id: 'next', label: 'next scene', key: 'ArrowRight,d' }, { id: 'newlang', label: 'new language', key: 'n' }, { id: 'gloss', label: 'toggle gloss', key: 'g' }],
+    do(id) { if (id === 'next') { scene++; return bump(); } if (id === 'newlang') { seed++; scene = 0; lang = tongueLang(seed); return bump(); } if (id === 'gloss') { gloss = !gloss; return bump(); } return []; },
+    snapshot: () => ({ seed, scene, gloss }),
+    view: () => ({ ...caption(), gloss, lang }),
+    readout() { const c = caption(); return [['caption', c.tokens.map(t => t.text).join(' ')], ['order', `${lang.verbPos === 'first' ? 'V' : ''}${lang.adjOrder === 'pre' ? 'AN' : 'NA'}${lang.verbPos === 'last' ? 'V' : ''}`], ['plural', `${lang.plural.kind} “${lang.plural.morph}”${lang.agree ? ' + agreement' : ''}`], ['language seed', seed]]; },
+  };
+  return finish(s);
+};
+
+/* ---- Sealed Orders: a real SHA-256 commit, reveal and verification ---- */
+const DIRN = ['N', 'E', 'S', 'W'];
+ADAPTERS.sealed = seed => {
+  let resets = 0, orders = [0, 1, 2], phase = 'open', commit = '', verdict = null, rev = 0;
+  const nonce = () => SHA(`nonce:${seed}:${resets}`).slice(0, 12);
+  let nn = nonce();
+  const bump = ev => { rev++; return ev || [{ type: 'sync' }]; };
+  const s = {
+    get rev() { return rev; },
+    actions: [{ id: 'seal', label: 'seal orders', key: 'e' }, { id: 'tamper', label: 'cheat: swap an order', key: 't' }, { id: 'reveal', label: 'reveal & verify', key: 'v' }, { id: 'reset', label: 'new match', key: 'r' }, { id: 'set', label: 'cycle step (click a dial)', arg: 'int', ui: false }],
+    do(id, arg) {
+      if (id === 'set' && phase === 'open') { orders[arg] = (orders[arg] + 1) % 4; return bump(); }
+      if (id === 'seal' && phase === 'open') { commit = SHA(orders.join('') + ':' + nn); phase = 'sealed'; return bump([{ type: 'seal' }]); }
+      if (id === 'tamper' && phase === 'sealed') { orders[0] = (orders[0] + 1) % 4; return bump(); }
+      if (id === 'reveal' && phase === 'sealed') { verdict = SHA(orders.join('') + ':' + nn) === commit; phase = 'revealed'; return bump([{ type: 'reveal' }]); }
+      if (id === 'reset') { resets++; nn = nonce(); orders = [0, 1, 2]; phase = 'open'; commit = ''; verdict = null; return bump(); }
+      return [];
+    },
+    snapshot: () => ({ orders, phase, commit: commit.slice(0, 16), verdict }),
+    view: () => ({ orders, phase, commit, verdict }),
+    readout: () => [['phase', phase], ['orders', phase === 'sealed' ? '▒ ▒ ▒ (hidden)' : orders.map(o => DIRN[o]).join(' ')], ['commitment', commit ? commit.slice(0, 16) + '…' : '—'], ['verification', verdict === null ? '—' : verdict ? 'hash matches ✓' : 'MISMATCH ✗ — cheat caught']],
+    fragment: () => b64u(JSON.stringify({ c: commit, p: phase })),
+  };
+  return finish(s);
+};
+
+/* ---- Hushword: the two-pass feedback rule under a link-chosen colour contract ---- */
+const HW_SECRETS = ['CRANE', 'MOUSE', 'PLANT', 'SHARD', 'TIGER'], HW_GUESS = ['SLATE', 'ROAST', 'CRATE', 'TRAIN', 'GRAPE', 'PLANT'];
+const HW_PERMS = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [2, 1, 0], [1, 0, 2]];
+function hwFeedback(secret, guess) { // 0 in place, 1 shifted, 2 absent — repeated letters consume repeated letters
+  const res = Array(5).fill(2), left = {};
+  for (let i = 0; i < 5; i++) if (guess[i] === secret[i]) res[i] = 0; else left[secret[i]] = (left[secret[i]] || 0) + 1;
+  for (let i = 0; i < 5; i++) if (res[i] === 2 && left[guess[i]] > 0) { res[i] = 1; left[guess[i]]--; }
+  return res;
+}
+ADAPTERS.hush = seed => {
+  const secret = HW_SECRETS[seed % 5]; let rows = [], gi = 0, perm = 0, redact = -1, rev = 0;
+  const bump = () => { rev++; return [{ type: 'sync' }]; };
+  const s = {
+    get rev() { return rev; },
+    actions: [{ id: 'guess', label: 'next guess', key: 'g' }, { id: 'contract', label: 'rotate colour contract', key: 'c' }, { id: 'redact', label: 'redact a column', key: 'x' }, { id: 'reset', label: 'clear', key: 'r' }],
+    do(id) {
+      if (id === 'guess') { rows.push(HW_GUESS[gi++ % HW_GUESS.length]); if (rows.length > 4) rows.shift(); return bump(); }
+      if (id === 'contract') { perm = (perm + 1) % 6; return bump(); }
+      if (id === 'redact') { redact = redact >= 4 ? -1 : redact + 1; return bump(); }
+      if (id === 'reset') { rows = []; gi = 0; return bump(); }
+      return [];
+    },
+    snapshot: () => ({ secret, rows, perm, redact, gi }),
+    view: () => ({ secret, rows: rows.map(w => ({ w, fb: hwFeedback(secret, w) })), perm, map: HW_PERMS[perm], redact }),
+    readout: () => [['secret', 'hidden in the link'], ['contract', HW_PERMS[perm].map((c, m) => `${['amber', 'teal', 'violet'][c]}=${['in place', 'shifted', 'absent'][m]}`).join(' · ')], ['redacted column', redact < 0 ? 'none' : redact + 1], ['guesses', rows.join(' ') || '—']],
+    fragment: () => b64u(JSON.stringify({ p: perm, r: redact, g: rows })),
+  };
+  return finish(s);
+};
+
+/* ---- Long Haul / Ballast: Q16.16 integer physics at 1/60 s, with replay verification ---- */
+const Q = 65536, W0SQ = 646800, TWOZW = 49386, CAPSIZE = 39322;
+const idiv = (a, b) => Math.trunc(a / b);
+ADAPTERS.haul = seed => {
+  const r0 = mulberry32(seed); const cargo0 = Array.from({ length: 7 }, () => r0() < .45 ? 1 : 0);
+  let st, tape, verdict = null, rev = 0;
+  const moment = () => 2 * st.cargo.reduce((a, c, i) => a + c * (i - 3), 0) + 3 * (st.R - st.L);
+  function init() { st = { tick: 0, th: 0, om: 0, L: 2, R: 2, cargo: cargo0.slice(), cap: 0 }; st.th = moment() * 655; tape = []; verdict = null; }
+  init();
+  function apply(id, arg) {
+    if (id === 'bl') st.L = (st.L + 1) % 9; else if (id === 'br') st.R = (st.R + 1) % 9;
+    else if (id === 'cargo') st.cargo[arg] ^= 1; else if (id === 'waveL') st.om -= 58982; else if (id === 'waveR') st.om += 58982;
+  }
+  const s = {
+    get rev() { return rev; },
+    actions: [{ id: 'bl', label: 'ballast port', key: 'a' }, { id: 'br', label: 'ballast starboard', key: 'd' }, { id: 'waveL', label: 'wave ←', key: 'ArrowLeft' }, { id: 'waveR', label: 'wave →', key: 'ArrowRight' }, { id: 'verify', label: 'replay verify', key: 'v' }, { id: 'reset', label: 'reset', key: 'r' }, { id: 'cargo', label: 'toggle container', arg: 'int', ui: false }],
+    do(id, arg) {
+      if (id === 'reset') { init(); rev++; return [{ type: 'sync' }]; }
+      if (id === 'verify') { // re-simulate the entire input tape in a fresh session and compare hashes
+        const f = ADAPTERS.haul(seed); const sim = f._internal; sim.replay(tape, st.tick); verdict = sim.hash === s.hash() ? `✓ ${sim.hash}` : `✗ ${sim.hash} ≠ ${s.hash()}`; return [{ type: 'sync' }];
+      }
+      if (st.cap) return []; tape.push([st.tick, id, arg ?? null]); apply(id, arg); rev++; return [{ type: 'sync' }];
+    },
+    tick() {
+      if (st.cap) return; const eq = moment() * 655;
+      const acc = -idiv(W0SQ * (st.th - eq), Q) - idiv(TWOZW * st.om, Q);
+      st.om += idiv(acc, 60); st.th += idiv(st.om, 60); st.tick++;
+      if (Math.abs(st.th) > CAPSIZE) st.cap = 1; rev++;
+    },
+    snapshot: () => ({ ...st, cargo: st.cargo.join('') }),
+    view: () => ({ ...st, heel: st.th / Q, verdict, moment: moment() }),
+    readout: () => [['tick (60 Hz)', st.tick], ['heel', (st.th / Q * 57.2958).toFixed(2) + '°' + (st.cap ? '  CAPSIZED' : '')], ['th · ω (Q16)', `${st.th} · ${st.om}`], ['state hash', s.hash()], ['replay verify', verdict ?? '—']],
+    _internal: { replay(t, upto) { init(); const q = t.slice(); for (let k = 0; k < upto; k++) { while (q.length && q[0][0] === st.tick) { const [, id, arg] = q.shift(); apply(id, arg); } s.tick(); } while (q.length && q[0][0] === st.tick) { const [, id, arg] = q.shift(); apply(id, arg); } this.hash = s.hash(); }, hash: '' },
+  };
+  return finish(s);
+};
+
+/* ---- Azulejo: factory, pattern lines, wall scoring, floor penalties ---- */
+const AZ_PEN = [1, 1, 2, 2, 2, 3, 3];
+ADAPTERS.azul = seed => {
+  const rnd = mulberry32(seed); let bag = [], factory = [], center = [], hand = null, lines, wall, floor, score, round, log, rev = 0, last = '';
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const draw = () => { if (!bag.length) bag = shuffle(Array.from({ length: 100 }, (_, i) => i % 5)); return bag.pop(); };
+  const refill = () => { factory = [draw(), draw(), draw(), draw()]; };
+  const init = () => { bag = shuffle(Array.from({ length: 100 }, (_, i) => i % 5)); center = []; hand = null; lines = Array.from({ length: 5 }, () => ({ c: -1, n: 0 })); wall = Array.from({ length: 5 }, () => Array(5).fill(0)); floor = 0; score = 0; round = 1; log = 0; last = ''; refill(); };
+  init();
+  const run = (r, c, dr, dc) => { let n = 0, y = r + dr, x = c + dc; while (y >= 0 && y < 5 && x >= 0 && x < 5 && wall[y][x]) { n++; y += dr; x += dc; } return n; };
+  const bump = ev => { rev++; log++; return ev || [{ type: 'sync' }]; };
+  const s = {
+    get rev() { return rev; },
+    actions: [{ id: 'tile', label: 'tile the wall (end round)', key: 't' }, { id: 'reset', label: 'new bag', key: 'r' }, { id: 'take', label: 'take colour', arg: 'obj', ui: false }, { id: 'place', label: 'place', arg: 'int', ui: false }],
+    do(id, arg) {
+      if (id === 'reset') { init(); rev++; return [{ type: 'sync' }]; }
+      if (id === 'take') {
+        if (hand) { last = 'already holding tiles'; rev++; return [{ type: 'reject' }]; }
+        const src = arg.src === 'f' ? factory : center, n = src.filter(c => c === arg.c).length; if (!n) return [];
+        hand = { c: arg.c, n }; if (arg.src === 'f') { center = center.concat(factory.filter(c => c !== arg.c)); factory = []; } else center = center.filter(c => c !== arg.c);
+        if (!factory.length) refill(); last = ''; return bump();
+      }
+      if (id === 'place') {
+        if (!hand) { last = 'take tiles first'; rev++; return [{ type: 'reject' }]; }
+        if (arg === 5) { floor = Math.min(7, floor + hand.n); hand = null; last = ''; return bump(); }
+        const L = lines[arg], col = (hand.c + arg) % 5;
+        if ((L.n && L.c !== hand.c) || wall[arg][col]) { last = 'illegal row for that colour'; rev++; return [{ type: 'reject' }]; }
+        const put = Math.min(hand.n, arg + 1 - L.n); L.c = hand.c; L.n += put; floor = Math.min(7, floor + hand.n - put); hand = null; last = ''; return bump();
+      }
+      if (id === 'tile') {
+        if (hand) { last = 'place your tiles first'; rev++; return [{ type: 'reject' }]; }
+        let gain = 0; lines.forEach((L, r) => { if (L.n === r + 1) { const c = (L.c + r) % 5; wall[r][c] = 1; const h = 1 + run(r, c, 0, 1) + run(r, c, 0, -1), v = 1 + run(r, c, 1, 0) + run(r, c, -1, 0); gain += (h > 1 ? h : 0) + (v > 1 ? v : 0) || 1; L.c = -1; L.n = 0; } });
+        let pen = 0; for (let i = 0; i < floor; i++) pen += AZ_PEN[i]; score = Math.max(0, score + gain - pen); floor = 0; round++; last = `+${gain} −${pen}`; return bump([{ type: 'tile' }]);
+      }
+      return [];
+    },
+    snapshot: () => ({ factory, center, hand, lines, wall: wall.map(r => r.join('')), floor, score, round, log }),
+    view: () => ({ factory, center, hand, lines, wall, floor, score, round, last }),
+    readout: () => [['score / round', `${score} / ${round}`], ['holding', hand ? `${hand.n} × ${['blue', 'yellow', 'red', 'black', 'teal'][hand.c]}` : 'nothing'], ['floor', `${floor} tiles (−${AZ_PEN.slice(0, floor).reduce((a, b) => a + b, 0)})`], ['actions replicated', log], ['last', last || '—']],
+  };
+  return finish(s);
+};
+
+/* ---- Scribble Club: a stroke stream over a simulated data channel (latency, unreliable mode) ---- */
+ADAPTERS.scribble = seed => {
+  let you = [], peer = [], queue = [], tick = 0, lat = 12, lossy = 0, sent = 0, dropped = 0, nPk = 0, rev = 0, cur = null;
+  const s = {
+    get rev() { return rev; },
+    actions: [{ id: 'lat+', label: 'latency +100 ms', key: 'ArrowUp' }, { id: 'lat-', label: 'latency −100 ms', key: 'ArrowDown' }, { id: 'loss', label: 'unreliable mode', key: 'u' }, { id: 'clear', label: 'clear boards', key: 'c' }, { id: 'pt', label: 'draw on the left board', arg: 'uv', ui: false }],
+    do(id, arg) {
+      if (id === 'lat+') { lat = Math.min(60, lat + 6); rev++; return [{}]; } if (id === 'lat-') { lat = Math.max(0, lat - 6); rev++; return [{}]; }
+      if (id === 'loss') { lossy ^= 1; rev++; return [{}]; }
+      if (id === 'clear') { you = []; peer = []; queue = []; cur = null; rev++; return [{}]; }
+      if (id === 'pt') {
+        const { phase, x, y } = arg; if (phase === 'down') { cur = [[x, y]]; you.push(cur); } else if (cur) { if (phase === 'move') cur.push([x, y]); if (phase === 'up') cur = null; } else return [];
+        sent++; nPk++; if (lossy && phase === 'move' && (h32(seed, nPk) % 100) < 35) { dropped++; rev++; return [{}]; }
+        queue.push({ at: tick + lat, phase, x, y }); rev++; return [{}];
+      }
+      return [];
+    },
+    tick() { if (!queue.length) return; tick++; while (queue.length && queue[0].at <= tick) { const p = queue.shift(); if (p.phase === 'down') peer.push([[p.x, p.y]]); else if (peer.length) { if (p.phase === 'move') peer[peer.length - 1].push([p.x, p.y]); } } rev++; },
+    snapshot: () => ({ tick, lat, lossy, sent, dropped, you: you.map(a => a.length), peer: peer.map(a => a.length), q: queue.length }),
+    view: () => ({ you, peer, queue, tick, lat, lossy }),
+    readout: () => [['channel', lossy ? 'unreliable (35% of move packets lost)' : 'reliable, ordered'], ['one-way latency', Math.round(lat * 1000 / 60) + ' ms'], ['sent / dropped / in flight', `${sent} / ${dropped} / ${queue.length}`], ['strokes you / peer', `${you.length} / ${peer.length}`]],
+  };
+  return finish(s);
+};
+
+/* ---- Sudoku (4x4) / Ultimate Tic-Tac-Toe: one artifact, two faces ---- */
+const SU_GIVEN = [1, 0, 0, 4, 0, 4, 1, 0, 2, 0, 0, 3, 0, 3, 2, 0];
+const suPeers = i => { const r = (i / 4) | 0, c = i % 4, out = new Set(); for (let k = 0; k < 4; k++) { out.add(r * 4 + k); out.add(k * 4 + c); } const br = r & 2, bc = c & 2; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) out.add((br + a) * 4 + bc + b); out.delete(i); return [...out]; };
+const SU_PEERS = Array.from({ length: 16 }, (_, i) => suPeers(i));
+const UT_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+const utWin = a => { for (const [x, y, z] of UT_LINES) if (a[x] && a[x] === a[y] && a[y] === a[z] && a[x] < 3) return a[x]; return 0; };
+ADAPTERS.boards = seed => {
+  const rnd = mulberry32(seed); let face = 'sudoku', su = SU_GIVEN.slice(), cells, won, next, turn, winner, rev = 0, note = '';
+  const utInit = () => { cells = Array(81).fill(0); won = Array(9).fill(0); next = -1; turn = 1; winner = 0; };
+  utInit();
+  const cands = i => { if (su[i]) return 0; let m = 15; for (const p of SU_PEERS[i]) if (su[p]) m &= ~(1 << (su[p] - 1)); return m; };
+  const conflict = i => su[i] && SU_PEERS[i].some(p => su[p] === su[i]);
+  const legal = i => !winner && !cells[i] && !won[(i / 9) | 0] && (next < 0 || next === ((i / 9) | 0));
+  const play = i => { const b = (i / 9) | 0, c = i % 9; cells[i] = turn; const loc = cells.slice(b * 9, b * 9 + 9); won[b] = utWin(loc) || (loc.every(Boolean) ? 3 : 0); next = (won[c] || cells.slice(c * 9, c * 9 + 9).every(Boolean)) ? -1 : c; winner = utWin(won) || (won.every(Boolean) ? 3 : 0); turn = 3 - turn; };
+  const bump = () => { rev++; return [{ type: 'sync' }]; };
+  const s = {
+    get rev() { return rev; },
+    actions: [{ id: 'flip', label: 'flip the tile', key: 'f' }, { id: 'auto', label: 'hint / auto-move', key: 'h' }, { id: 'reset', label: 'reset face', key: 'r' }, { id: 'cell', label: 'cell', arg: 'int', ui: false }],
+    do(id, arg) {
+      if (id === 'flip') { face = face === 'sudoku' ? 'uttt' : 'sudoku'; return bump(); }
+      if (id === 'reset') { if (face === 'sudoku') su = SU_GIVEN.slice(); else utInit(); note = ''; return bump(); }
+      if (id === 'cell') {
+        if (face === 'sudoku') { if (SU_GIVEN[arg]) return []; su[arg] = (su[arg] + 1) % 5; return bump(); }
+        if (legal(arg)) { play(arg); return bump(); } note = 'not allowed: the last move sent you to another board'; rev++; return [{ type: 'reject' }];
+      }
+      if (id === 'auto') {
+        if (face === 'sudoku') { for (let i = 0; i < 16; i++) { const m = cands(i); if (m && (m & (m - 1)) === 0) { su[i] = Math.log2(m) + 1; note = `naked single at r${(i / 4 | 0) + 1}c${i % 4 + 1}`; return bump(); } } note = 'no naked single left'; return bump(); }
+        const moves = []; for (let i = 0; i < 81; i++) if (legal(i)) moves.push(i); if (!moves.length) return [];
+        const score = i => { const b = (i / 9) | 0, t = cells.slice(b * 9, b * 9 + 9); t[i % 9] = turn; let v = utWin(t) ? 10 : 0; const o = cells.slice(b * 9, b * 9 + 9); o[i % 9] = 3 - turn; if (utWin(o)) v += 6; if (i % 9 === 4) v += 2; return v + rnd(); };
+        play(moves.sort((a, b) => score(b) - score(a))[0]); return bump();
+      }
+      return [];
+    },
+    snapshot: () => ({ face, su, cells: cells.join(''), won, next, turn, winner }),
+    view: () => ({ face, su, cands: su.map((_, i) => cands(i)), conflict: su.map((_, i) => conflict(i) ? 1 : 0), cells, won, next, turn, winner, legal: Array.from({ length: 81 }, (_, i) => legal(i)), solved: su.every((v, i) => v && !conflict(i)) }),
+    readout: () => face === 'sudoku' ? [['face', 'Sudoku 4×4 (unique solution)'], ['filled', `${su.filter(Boolean).length} / 16`], ['conflicts', su.filter((_, i) => conflict(i)).length], ['status', su.every((v, i) => v && !conflict(i)) ? 'solved ✓' : 'open'], ['note', note || '—']]
+      : [['face', 'Ultimate Tic-Tac-Toe'], ['turn', winner ? (winner === 3 ? 'draw' : ['', 'X', 'O'][winner] + ' wins') : ['', 'X', 'O'][turn]], ['next board', next < 0 ? 'any' : next + 1], ['boards won X/O', `${won.filter(w => w === 1).length}/${won.filter(w => w === 2).length}`], ['note', note || '—']],
+  };
+  return finish(s);
+};
+
+/* determinism self-test: replay the same tape in two fresh sessions and compare state hashes */
+const SELF_TESTS = {
+  fog: [['up'], ['left'], ['down'], ['left'], ['up'], ['undo'], ['right']],
+  bloom: [['gen+'], ['ang+'], ['rule'], ['gen-'], ['ang-']],
+  tongue: [['next'], ['gloss'], ['newlang'], ['next']],
+  sealed: [['set', 0], ['set', 1], ['seal'], ['tamper'], ['reveal']],
+  hush: [['guess'], ['contract'], ['guess'], ['redact'], ['guess']],
+  haul: [['bl'], ['cargo', 2], ['waveR'], { tick: 90 }, ['br'], { tick: 200 }],
+  azul: [['take', { src: 'f', c: -1 }], ['place', 5], ['tile']],
+  scribble: [['pt', { phase: 'down', x: 20, y: 20 }], ['pt', { phase: 'move', x: 60, y: 80 }], ['loss'], ['pt', { phase: 'move', x: 90, y: 30 }], { tick: 40 }, ['pt', { phase: 'up', x: 90, y: 30 }]],
+  boards: [['auto'], ['flip'], ['cell', 40], ['auto'], ['cell', 4]],
+};
+function runTape(key, seed) {
+  const s = ADAPTERS[key](seed);
+  for (const step of SELF_TESTS[key]) {
+    if (step.tick) { for (let i = 0; i < step.tick; i++) s.tick?.(); continue; }
+    let [id, arg] = step; if (key === 'azul' && id === 'take') { const v = s.view(); arg = { src: 'f', c: v.factory[0] }; }
+    s.do(id, arg);
+  }
+  return s.hash();
+}
+const PORT_REPORT = REG.filter(e => e.adapter).map(e => {
+  let a, b, err = ''; try { a = runTape(e.adapter, e.seed); b = runTape(e.adapter, e.seed); } catch (x) { err = String(x); }
+  const s = ADAPTERS[e.adapter](e.seed);
+  return { slug: e.slug, name: e.name, ok: !err && a === b, hash: a || '—', actions: s.actions.length, tickful: !!s.tick, err };
+});
+
+/* =====================================================================
+   3. RENDERER, SCENE, TABLE
+   ===================================================================== */
+const canvas = $('#gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { document.body.classList.add('nogl'); }
+const scene = new THREE.Scene();
+const BG_TABLE = new THREE.Color(0x0e1014), BG_GRAPH = new THREE.Color(0x05060b);
+scene.background = BG_TABLE.clone();
+const camera = new THREE.PerspectiveCamera(38, 1, .1, 200);
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .5;
+}
+const keyLight = new THREE.DirectionalLight(0xfff0d8, 2.3); keyLight.position.set(7, 16, 9); keyLight.castShadow = true;
+Object.assign(keyLight.shadow.camera, { left: -14, right: 14, top: 12, bottom: -12, near: 1, far: 40 }); keyLight.shadow.mapSize.set(2048, 2048); keyLight.shadow.bias = -.0005; keyLight.shadow.normalBias = .02;
+const fill = new THREE.HemisphereLight(0xbfd2ff, 0x2a2018, .55);
+scene.add(keyLight, keyLight.target, fill);
+
+const SLOT_DX = 3.3, SLOT_DZ = 3.05, TABLE = { w: 19.4, d: 16.6, h: .5 };
+const tableGroup = new THREE.Group(); scene.add(tableGroup);
+function paperTexture() {
+  const PPU = 100, W = TABLE.w * PPU / 2, H = TABLE.d * PPU / 2; // half-res canvas, 50 px/unit
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), u = W / TABLE.w;
+  g.fillStyle = '#e6e0cd'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${90 + (i * 37) % 60},${80 + (i * 17) % 50},60,${.012 + (i % 5) * .004})`; g.fillRect((i * 97.3) % W, (i * 53.7) % H, 2, 2); }
+  FAMS.forEach((f, r) => { // row bands
+    const zc = (r - 2) * SLOT_DZ, y = (zc + TABLE.d / 2) * u; g.fillStyle = FAM[f].color + '22'; g.fillRect(.8 * u, y - 1.35 * u, W - 1.6 * u, 2.7 * u);
+    g.strokeStyle = FAM[f].color + '88'; g.lineWidth = 1.2; g.setLineDash([6, 5]); g.strokeRect(.8 * u, y - 1.35 * u, W - 1.6 * u, 2.7 * u); g.setLineDash([]);
+  });
+  for (let x = 0; x <= TABLE.w; x += .5) { g.strokeStyle = x % 2.5 === 0 ? 'rgba(70,110,160,.34)' : 'rgba(70,110,160,.14)'; g.lineWidth = x % 2.5 === 0 ? 1.1 : .6; g.beginPath(); g.moveTo(x * u, 0); g.lineTo(x * u, H); g.stroke(); }
+  for (let z = 0; z <= TABLE.d; z += .5) { g.strokeStyle = z % 2.5 === 0 ? 'rgba(70,110,160,.34)' : 'rgba(70,110,160,.14)'; g.lineWidth = z % 2.5 === 0 ? 1.1 : .6; g.beginPath(); g.moveTo(0, z * u); g.lineTo(W, z * u); g.stroke(); }
+  g.strokeStyle = 'rgba(30,50,80,.5)'; g.lineWidth = 2; g.strokeRect(.4 * u, .4 * u, W - .8 * u, H - .8 * u);
+  g.fillStyle = 'rgba(30,50,80,.55)'; g.font = `${.26 * u}px ui-monospace,Menlo,monospace`; g.fillText('INDEPENDENTS · SHEET 1 OF 1 · SCALE 1:1 · NO SERVER', 1.1 * u, H - .6 * u);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+if (renderer) {
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(TABLE.w, TABLE.d), new THREE.MeshStandardMaterial({ map: paperTexture(), roughness: .92, metalness: 0 }));
+  top.rotation.x = -Math.PI / 2; top.position.y = .002; top.receiveShadow = true; tableGroup.add(top);
+  const wood = new THREE.MeshStandardMaterial({ color: 0x5b3d26, roughness: .6, metalness: .05 });
+  const frame = (w, d, x, z) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, TABLE.h, d, 2, .06), wood); m.position.set(x, -TABLE.h / 2, z); m.castShadow = m.receiveShadow = true; tableGroup.add(m); };
+  frame(TABLE.w + .9, .45, 0, TABLE.d / 2 + .22); frame(TABLE.w + .9, .45, 0, -TABLE.d / 2 - .22); frame(.45, TABLE.d, TABLE.w / 2 + .22, 0); frame(.45, TABLE.d, -TABLE.w / 2 - .22, 0);
+  const under = new THREE.Mesh(new THREE.BoxGeometry(TABLE.w, .3, TABLE.d), new THREE.MeshStandardMaterial({ color: 0x3a2818, roughness: .8 })); under.position.y = -.22; tableGroup.add(under);
+  // drafting instruments: T-square along the top edge, a compass, a pencil (static props, honest about being decoration)
+  const brass = new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: .35, metalness: .85 });
+  const tsq = new THREE.Mesh(new RoundedBoxGeometry(TABLE.w * .86, .05, .22, 2, .02), new THREE.MeshStandardMaterial({ color: 0xd8cfb4, roughness: .5, transparent: true, opacity: .88 })); tsq.position.set(0, .08, -TABLE.d / 2 + .38); tsq.castShadow = true; tableGroup.add(tsq);
+  const pen = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, 1.5, 8), new THREE.MeshStandardMaterial({ color: 0xe0a23a, roughness: .5 })); pen.rotation.z = Math.PI / 2; pen.rotation.y = .4; pen.position.set(8.3, .06, 6.8); pen.castShadow = true; tableGroup.add(pen);
+  const cmp = new THREE.Group(); [-.2, .2].forEach(s => { const l = new THREE.Mesh(new THREE.BoxGeometry(.05, .04, 1.1), brass); l.position.set(s, 0, 0); l.rotation.y = -s * .8; cmp.add(l); }); cmp.position.set(-8.3, .06, 6.8); cmp.rotation.y = .5; cmp.children.forEach(c => c.castShadow = true); tableGroup.add(cmp);
+}
+// starfield used by the lineage mode
+const stars = (() => { const r = mulberry32(99), n = 700, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = r() * 6.283, b = Math.acos(2 * r() - 1), d = 38 + r() * 40; p[i * 3] = d * Math.sin(b) * Math.cos(a); p[i * 3 + 1] = d * Math.cos(b); p[i * 3 + 2] = d * Math.sin(b) * Math.sin(a); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fb0d8, size: .12, transparent: true, opacity: 0, depthWrite: false })); scene.add(m); return m; })();
+
+/* =====================================================================
+   4. 3D HELPERS
+   ===================================================================== */
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .6, metalness: 0, ...o });
+const MATS = { ivory: mat(0xe9e4d6, { roughness: .55 }), graphite: mat(0x2b2e35, { roughness: .4, metalness: .35 }), brass: mat(0xc9a24a, { roughness: .35, metalness: .85 }), chrome: mat(0xc3ccd2, { roughness: .22, metalness: .95 }), plinth: mat(0x20242b, { roughness: .5, metalness: .25 }) };
+const texCache = new Map();
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function labelTex(text, { w = 256, h = 96, fg = '#111', bg = null, font = '700 44px ui-monospace,Menlo,monospace', fresh = false } = {}) {
+  const k = `${text}|${w}|${h}|${fg}|${bg}|${font}`; if (!fresh && texCache.has(k)) return texCache.get(k);
+  const t = canvasTex(w, h, (g, W, H) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, W, H); } g.fillStyle = fg; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, H / 2 + 2); });
+  if (!fresh) texCache.set(k, t); return t;
+}
+function labelPlane(text, w, h, opts = {}) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: labelTex(text, opts), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; return m; }
+function rbox(w, h, d, material, x = 0, y = 0, z = 0, r = .02) { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001)), material); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; }
+function part(mesh, act, label, { act2, clone = true, hoverScale = false } = {}) {
+  if (clone) mesh.material = Array.isArray(mesh.material) ? mesh.material.map(m => m.clone()) : mesh.material.clone();
+  mesh.userData = { part: true, act, act2, label, hoverScale: hoverScale || Array.isArray(mesh.material) }; return mesh;
+}
+function ghost(w, h, d, x, y, z, act, label) { // invisible hit box that glows faintly on hover
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+  m.position.set(x, y, z); m.userData = { part: true, ghost: true, act, label }; return m;
+}
+function setHover(m, on) {
+  const u = m.userData; if (u.ghost) { m.material.opacity = on ? .2 : 0; return; }
+  if (u.hoverScale) { m.scale.setScalar(on ? 1.14 : 1); return; }
+  const mt = m.material; if (!mt.emissive) return; if (!u._e) u._e = { c: mt.emissive.getHex(), i: mt.emissiveIntensity };
+  if (on) { mt.emissive.setHex(u._e.c || 0x2a4a5a); mt.emissiveIntensity = u._e.c ? u._e.i * 1.8 + .3 : 1; } else { mt.emissive.setHex(u._e.c); mt.emissiveIntensity = u._e.i; }
+}
+function isShown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+function button(col, label, x, y, z, act, r = .13, h = .07) { // round labelled push button on a console
+  const b = part(new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.05, h, 28), mat(col, { roughness: .35, metalness: .2 })), act, label); b.position.set(x, y + h / 2, z); b.castShadow = true;
+  const l = labelPlane(label.toUpperCase().slice(0, 9), r * 3.6, r * 1.3, { w: 256, h: 80, fg: '#e9e6dc', bg: null, font: '700 34px ui-monospace,Menlo,monospace' }); l.position.set(x, y + .004, z + r + .13); return { b, l };
+}
+const FAMC = f => new THREE.Color(FAM[f].color);
+
+/* =====================================================================
+   5. SKINS — map a port's snapshot onto meshes. They never contain game rules.
+   ===================================================================== */
+const SKINS = {};
+
+/* ---- Fogwalk: chrome walls, luminous spheres ---- */
+SKINS.fog = art => {
+  const g = new THREE.Group(), parts = [], cs = .25, oz = -.1, top = .1;
+  g.add(rbox(1.95, top, 1.95, mat(0x0b141c, { roughness: .35, metalness: .5 }), 0, top / 2, oz, .03));
+  const cellPos = i => new THREE.Vector3((i % FN - 3) * cs, top + .085, ((i / FN | 0) - 3) * cs + oz);
+  const wallM = MATS.chrome.clone(); const floorM = mat(0x16313c, { roughness: .4, metalness: .3 });
+  for (let i = 0; i < 49; i++) { const x = i % FN, y = i / FN | 0, p = cellPos(i); if (FOG[y][x] === '#') { const w = rbox(cs * .94, .2, cs * .94, wallM, p.x, top + .1, p.z, .02); g.add(w); } else { const f = new THREE.Mesh(new THREE.PlaneGeometry(cs * .9, cs * .9), floorM); f.rotation.x = -Math.PI / 2; f.position.set(p.x, top + .003, p.z); g.add(f); } }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.1, .014, 10, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf2b84b, emissiveIntensity: 1.2 })); ring.rotation.x = -Math.PI / 2; const mp = cellPos(FSOL.cell); ring.position.set(mp.x, top + .02, mp.z); g.add(ring);
+  const sphG = new THREE.SphereGeometry(.085, 20, 14), spheres = FCELLS.map(() => { const m = new THREE.Mesh(sphG, new THREE.MeshStandardMaterial({ color: 0x9ff3e6, emissive: 0x4fd1bf, emissiveIntensity: 1.5, roughness: .2, transparent: true, opacity: .92 })); m.visible = false; g.add(m); return m; });
+  const dirs = [['up', 0, oz - 1.12, -Math.PI / 2, 'x'], ['down', 0, oz + 1.1, Math.PI / 2, 'x'], ['left', -1.14, oz, Math.PI / 2, 'z'], ['right', 1.14, oz, -Math.PI / 2, 'z']];
+  for (const [id, x, z, rot, ax] of dirs) { const c = part(new THREE.Mesh(new THREE.ConeGeometry(.12, .22, 4), mat(0x3a444d, { roughness: .3, metalness: .6 })), [id], `slide ${id}`); c.rotation[ax] = rot; c.position.set(x, top + .1, z); c.castShadow = true; if (ax === 'x') c.rotation.y = Math.PI / 4; g.add(c); parts.push(c); }
+  let lastRev = -1, anim = null, pulse = 0;
+  const sync = () => { const v = art.session.view(); spheres.forEach((m, k) => { const i = v.poss[k]; m.visible = i !== undefined; if (i !== undefined) m.position.copy(cellPos(i)); m.material.emissiveIntensity = v.solved ? 3 : 1.5; }); lastRev = art.session.rev; };
+  return {
+    group: g, parts,
+    onEvents(ev) { const e = ev[0]; if (e?.type === 'slide') anim = { t: 0, pairs: e.pairs }; },
+    update(dt, t) {
+      if (anim) { anim.t = Math.min(1, anim.t + dt / .32); const k = easeOut(anim.t); spheres.forEach((m, n) => { const p = anim.pairs[n]; m.visible = !!p; if (p) m.position.lerpVectors(cellPos(p[0]), cellPos(p[1]), k); }); if (anim.t >= 1) { anim = null; sync(); } }
+      else if (art.session.rev !== lastRev) sync();
+      const solved = art.session.view().solved; ring.material.emissiveIntensity = solved ? 2.5 + Math.sin(t * 6) : 1.2;
+    },
+  };
+};
+
+/* ---- Bloomwright: terracotta pot, instanced stems, dials and specimen cards ---- */
+SKINS.bloom = art => {
+  const g = new THREE.Group(), parts = [];
+  const pts = [[0, 0], [.34, 0], [.4, .05], [.46, .3], [.5, .34], [.5, .42], [.44, .42], [.43, .36], [0, .36]].map(p => new THREE.Vector2(p[0], p[1]));
+  const pot = new THREE.Mesh(new THREE.LatheGeometry(pts, 36), mat(0xb5653a, { roughness: .8 })); pot.position.set(-.15, 0, -.1); pot.castShadow = pot.receiveShadow = true; g.add(pot);
+  const soil = new THREE.Mesh(new THREE.CircleGeometry(.43, 28), mat(0x2b1c12, { roughness: 1 })); soil.rotation.x = -Math.PI / 2; soil.position.set(-.15, .37, -.1); g.add(soil);
+  const plant = new THREE.Group(); plant.position.set(-.15, .38, -.1); g.add(plant);
+  const mk = (dial, label, z, act, act2) => { const d = part(new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .12, 32), mat(0x3a3f47, { roughness: .35, metalness: .7 })), act, label, { act2 }); d.position.set(1.0, .06, z); d.castShadow = true; const mark = new THREE.Mesh(new THREE.BoxGeometry(.03, .02, .17), mat(0xf2b84b, { emissive: 0xf2b84b, emissiveIntensity: .6 })); mark.position.set(0, .07, -.08); d.add(mark); const lab = labelPlane(dial, .6, .22, { fg: '#e9e6dc', font: '700 34px ui-monospace,Menlo,monospace' }); lab.position.set(1.0, .003, z + .33); g.add(d, lab); parts.push(d); return d; };
+  const gd = mk('GEN', 'generation (shift-click: down)', -.45, ['gen+'], ['gen-']), ad = mk('ANGLE', 'angle (shift-click: down)', .25, ['ang+'], ['ang-']);
+  [0, 1, 2].forEach(i => { const c = part(new THREE.Mesh(new THREE.BoxGeometry(.3, .03, .4), new THREE.MeshStandardMaterial({ map: labelTex('ABC'[i], { w: 128, h: 160, fg: '#3a2a1a', bg: '#efe6cf', font: '700 90px Georgia,serif', fresh: false }), roughness: .9 })), ['rule', i], `specimen ${'ABC'[i]}`); c.position.set(-.55 + i * .38, .02, .92); c.rotation.x = -.0; c.castShadow = true; g.add(c); parts.push(c); });
+  let inst = null, lastRev = -1;
+  const rebuild = () => {
+    const v = art.session.view(), sn = art.session.snapshot(); lastRev = art.session.rev;
+    if (inst) { plant.remove(inst); inst.geometry.dispose(); inst.material.dispose(); inst = null; }
+    if (!v.seg.length) return;
+    const [mnx, mny, mxx, mxy] = v.bbox, w = mxx - mnx || 1, h = mxy - mny || 1, sc = Math.min(1.5 / h, 1.4 / w), cx = (mnx + mxx) / 2;
+    const maxD = Math.max(...v.seg.map(s => s[4]), 1);
+    inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .7 }), v.seg.length); inst.castShadow = true;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), thick = Math.max(.006, Math.min(.035, .05 / Math.sqrt(v.seg.length / 6)));
+    v.seg.forEach((s, i) => { const dx = s[2] - s[0], dy = s[3] - s[1], L = Math.hypot(dx, dy) * sc; q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(dy, dx) - Math.PI / 2); const th = thick * (1.25 - .7 * s[4] / maxD);
+      m.compose(new THREE.Vector3(((s[0] + s[2]) / 2 - cx) * sc, ((s[1] + s[3]) / 2 - mny) * sc, s[4] * .012), q, new THREE.Vector3(th, L, th)); inst.setMatrixAt(i, m); c.setHSL(lerp(.07, .28, s[4] / maxD), .5, lerp(.28, .42, s[4] / maxD)); inst.setColorAt(i, c); });
+    inst.instanceMatrix.needsUpdate = true; plant.add(inst);
+    gd.rotation.y = -sn.gen * .9; ad.rotation.y = -(sn.angle - 5) / 55 * 4.5;
+  };
+  return { group: g, parts, update() { if (art.session.rev !== lastRev) rebuild(); } };
+};
+
+/* ---- Tonguecracker: slate with a scene and word blocks ---- */
+SKINS.tongue = art => {
+  const g = new THREE.Group(), parts = [];
+  g.add(rbox(2.3, .1, 2.0, mat(0xcfe4f2, { roughness: .7 }), 0, .05, 0, .04));
+  const line = mat(0x111418, { roughness: .6 }), bar = new THREE.Mesh(new THREE.BoxGeometry(2.1, .012, .02), line); bar.position.set(0, .106, .0); g.add(bar);
+  const shapes = [0, 1, 2].map(i => { const grp = new THREE.Group(); const cube = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, .3), mat(0xff6b57, { roughness: .45 })), sph = new THREE.Mesh(new THREE.SphereGeometry(.18, 24, 16), cube.material), cone = new THREE.Mesh(new THREE.ConeGeometry(.19, .36, 24), cube.material); [cube, sph, cone].forEach(m => { m.castShadow = true; grp.add(m); }); grp.position.set(-.55 + i * .55, .3, -.55); g.add(grp); return { grp, kids: [cube, sph, cone] }; });
+  const blocks = [0, 1, 2].map(i => { const m = new THREE.Mesh(new RoundedBoxGeometry(.62, .12, .36, 2, .03), [mat(0xf6fbff), mat(0xf6fbff), new THREE.MeshStandardMaterial({ roughness: .6 }), mat(0xf6fbff), mat(0xf6fbff), mat(0xf6fbff)]); m.position.set(-.7 + i * .7, .15, .38); m.castShadow = true; g.add(m); const gl = new THREE.Mesh(new THREE.PlaneGeometry(.66, .2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })); gl.rotation.x = -Math.PI / 2; gl.position.set(m.position.x, .22, .12); g.add(gl); return { m, gl }; });
+  const b1 = button(0x2f5bff, 'scene', -.7, .1, .86, ['next']), b2 = button(0xff6b57, 'language', 0, .1, .86, ['newlang']), b3 = button(0x111418, 'gloss', .7, .1, .86, ['gloss']);
+  [b1, b2, b3].forEach(b => { g.add(b.b, b.l); parts.push(b.b); b.l.position.z += .0; });
+  let lastRev = -1, spin = 0;
+  const rebuild = () => { lastRev = art.session.rev; const v = art.session.view();
+    shapes.forEach((s, i) => { s.grp.visible = i < v.sc.count; s.kids.forEach((k, j) => k.visible = j === v.sc.shape); s.kids[0].material.color.set(v.sc.color ? 0x2f5bff : 0xff6b57); });
+    v.tokens.forEach((t, i) => { const b = blocks[i]; b.m.material[2].map = labelTex(t.text, { w: 256, h: 140, fg: '#111418', bg: '#f6fbff', font: '700 52px ui-monospace,Menlo,monospace', fresh: false }); b.m.material[2].needsUpdate = true; b.gl.visible = v.gloss; if (v.gloss) { b.gl.material.map = labelTex(t.gloss, { w: 256, h: 78, fg: '#2f5bff', font: '700 30px ui-monospace,Menlo,monospace' }); b.gl.material.needsUpdate = true; } }); };
+  return { group: g, parts, update(dt, t) { if (art.session.rev !== lastRev) rebuild(); const v = art.session.view(); shapes.forEach((s, i) => { if (!s.grp.visible) return; if (v.sc.verb === 0) { s.grp.rotation.y = t * 2.4 + i; s.grp.position.y = .3; } else { s.grp.rotation.y = 0; s.grp.position.y = .3 + Math.abs(Math.sin(t * 3 + i * .8)) * .22; } }); } };
+};
+
+/* ---- Sealed Orders: a lockbox with three dials, a wax seal, a cheat toggle ---- */
+SKINS.sealed = art => {
+  const g = new THREE.Group(), parts = [], cy = mat(0x35c9e0, { roughness: .8 }), ink = mat(0x14181d, { roughness: .6 });
+  g.add(rbox(1.7, .5, 1.1, cy, 0, .25, -.2, .04));
+  const hinge = new THREE.Group(); hinge.position.set(0, .5, -.75); g.add(hinge);
+  const lidTexP = labelTex('SEALED', { w: 512, h: 320, fg: '#14181d', bg: '#35c9e0' }); const lid = rbox(1.7, .08, 1.1, [cy, cy, new THREE.MeshStandardMaterial({ map: lidTexP, roughness: .8 }), cy, cy, cy].map(m => m), 0, .04, .55, .04); hinge.add(lid);
+  const seal = new THREE.Mesh(new THREE.CylinderGeometry(.16, .18, .05, 18), mat(0xe8453c, { roughness: .35 })); seal.position.set(0, .1, .9); hinge.add(seal);
+  const dials = [0, 1, 2].map(i => { const d = part(new THREE.Mesh(new THREE.CylinderGeometry(.19, .2, .1, 32), [mat(0xf2f0e8, { roughness: .4 }), new THREE.MeshStandardMaterial({ map: labelTex('▲', { w: 128, h: 128, fg: '#14181d', bg: '#f2f0e8', font: '700 88px sans-serif' }), roughness: .4 }), mat(0xf2f0e8)]), ['set', i], 'cycle this step'); d.position.set(-.5 + i * .5, .53, -.12); d.castShadow = true; g.add(d); parts.push(d); return d; });
+  const strip = rbox(1.7, .06, .42, ink, 0, .03, .95, .03); g.add(strip);
+  const bS = button(0x35c9e0, 'seal', -.55, .06, .95, ['seal']), bT = button(0xe8453c, 'cheat', -.1, .06, .95, ['tamper'], .09), bR = button(0xf2f0e8, 'reveal', .35, .06, .95, ['reveal']), bN = button(0x6b717a, 'new', .75, .06, .95, ['reset'], .09);
+  [bS, bT, bR, bN].forEach(b => { g.add(b.b, b.l); parts.push(b.b); b.l.position.z += .0; });
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 12), new THREE.MeshStandardMaterial({ color: 0x333333, emissive: 0x000000 })); lamp.position.set(.75, .6, -.6); g.add(lamp);
+  let lastRev = -1, lidA = new Spring(0, 70, .55);
+  const refresh = () => { lastRev = art.session.rev; const v = art.session.view(); lidA.t = v.phase === 'sealed' ? 0 : -1.85; seal.visible = v.phase === 'sealed';
+    lid.material[2].map = labelTex(v.phase === 'sealed' ? v.commit.slice(0, 8) : v.phase === 'revealed' ? (v.verdict ? 'VERIFIED' : 'FORGED') : 'SEALED', { w: 512, h: 320, fg: '#14181d', bg: v.phase === 'revealed' && !v.verdict ? '#e8453c' : '#35c9e0', font: '700 90px ui-monospace,Menlo,monospace' }); lid.material[2].needsUpdate = true;
+    dials.forEach((d, i) => { d.userData.target = -v.orders[i] * Math.PI / 2; });
+    lamp.material.emissive.setHex(v.verdict === null ? 0 : v.verdict ? 0x20ff90 : 0xff3030); lamp.material.color.setHex(v.verdict === null ? 0x333333 : v.verdict ? 0x20ff90 : 0xff3030); };
+  return { group: g, parts, update(dt) { if (art.session.rev !== lastRev) refresh(); hinge.rotation.x = lidA.step(dt); dials.forEach(d => { const tg = d.userData.target ?? 0; d.rotation.y += (tg - d.rotation.y) * Math.min(1, dt * 14); }); } };
+};
+
+/* ---- Hushword: tile rows under a colour contract ---- */
+SKINS.hush = art => {
+  const g = new THREE.Group(), parts = [], COLS = [0xe0a82e, 0x2fb6a8, 0x7a5cc7], ts = .34, gap = .045;
+  g.add(rbox(2.3, .08, 2.1, mat(0x1a1c22, { roughness: .5, metalness: .3 }), 0, .04, 0, .03));
+  const tiles = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const m = new THREE.Mesh(new RoundedBoxGeometry(ts, .08, ts, 2, .04), [0, 1, 2, 3, 4, 5].map(() => mat(0x3a3d46, { roughness: .5 }))); m.position.set((c - 2) * (ts + gap), .12, (r - 1.5) * (ts + gap) - .2); m.castShadow = true; g.add(m); tiles.push(m); }
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(ts + .04, .02, 4 * (ts + gap) + .04), mat(0x0c0e12, { roughness: .4 })); bar.position.y = .2; bar.visible = false; g.add(bar);
+  const leg = [0, 1, 2].map(m => { const c = new THREE.Mesh(new RoundedBoxGeometry(.28, .06, .22, 2, .02), mat(0x555555, { roughness: .5 })); c.position.set(-.55 + m * .3, .11, .93); c.castShadow = true; g.add(c); const l = new THREE.Mesh(new THREE.PlaneGeometry(.26, .2), new THREE.MeshBasicMaterial({ map: labelTex(['●', '◐', '○'][m], { w: 96, h: 80, fg: '#fff', font: '700 56px sans-serif' }), transparent: true })); l.rotation.x = -Math.PI / 2; l.position.set(c.position.x, .15, .93); g.add(l); return c; });
+  const dial = part(new THREE.Mesh(new THREE.CylinderGeometry(.17, .19, .1, 28), MATS.graphite.clone()), ['contract'], 'rotate the colour contract'); dial.position.set(.55, .13, .93); const mk = new THREE.Mesh(new THREE.BoxGeometry(.03, .02, .14), mat(0xf2b84b, { emissive: 0xf2b84b, emissiveIntensity: .6 })); mk.position.set(0, .06, -.06); dial.add(mk); g.add(dial); parts.push(dial);
+  const bx = button(0xc9a24a, 'redact', .96, .08, .93, ['redact'], .11), bg = button(0xe9e4d6, 'guess', -.98, .08, .93, ['guess'], .11);
+  [bx, bg].forEach(b => { g.add(b.b, b.l); parts.push(b.b); });
+  const glyph = (ch, bg, fg) => labelTex(ch, { w: 128, h: 128, fg, bg, font: '700 84px Georgia,serif' });
+  let lastRev = -1; const target = Array.from({ length: 20 }, () => new THREE.Color(0x3a3d46)), cur = target.map(c => c.clone()), face = Array(20).fill(null);
+  const refresh = () => { lastRev = art.session.rev; const v = art.session.view(); target.forEach(c => c.set(0x2c2f37)); face.fill(null);
+    v.rows.forEach((row, r) => { for (let c = 0; c < 5; c++) { const i = r * 5 + c, red = v.redact === c; face[i] = red ? ['▒', '#16181d', '#444'] : [row.w[c], null, '#14161a']; target[i].set(red ? 0x16181d : COLS[v.map[row.fb[c]]]); } });
+    tiles.forEach((m, i) => { const f = face[i]; m.material[2].map = f ? glyph(f[0], f[1] || '#' + target[i].getHexString(), f[2]) : null; m.material[2].color.set(f ? 0xffffff : 0x2c2f37); m.material[2].needsUpdate = true; });
+    leg.forEach((c, m) => c.material.color.set(COLS[v.map[m]])); dial.rotation.y = -art.session.snapshot().perm * Math.PI / 3; bar.visible = v.redact >= 0; if (v.redact >= 0) bar.position.set((v.redact - 2) * (ts + gap), .2, -.2); };
+  return { group: g, parts, update(dt) { if (art.session.rev !== lastRev) refresh(); tiles.forEach((m, i) => { cur[i].lerp(target[i], Math.min(1, dt * 12)); if (face[i]) m.material.forEach((q, k) => { if (k !== 2) q.color.copy(cur[i]); }); else m.material.forEach(q => q.color.copy(cur[i])); }); } };
+};
+
+/* ---- Long Haul / Ballast: a hull rocking from integer state, ticked at 60 Hz ---- */
+SKINS.haul = art => {
+  const g = new THREE.Group(), parts = [];
+  const water = new THREE.Mesh(new THREE.BoxGeometry(2.3, .3, 1.9), new THREE.MeshStandardMaterial({ color: 0x1d6a86, roughness: .15, metalness: .1, transparent: true, opacity: .8 })); water.position.y = .15; g.add(water);
+  const horizon = new THREE.Mesh(new THREE.BoxGeometry(2.2, .015, .03), mat(0xf2b84b, { emissive: 0xf2b84b, emissiveIntensity: .6 })); horizon.position.set(0, .42, -.9); g.add(horizon);
+  const pivot = new THREE.Group(); pivot.position.set(0, .48, 0); g.add(pivot);
+  const sh = new THREE.Shape(); sh.moveTo(-.85, .3); sh.lineTo(.85, .3); sh.lineTo(.6, -.22); sh.lineTo(-.6, -.22); sh.closePath();
+  const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .7, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }), mat(0x2c3138, { roughness: .45, metalness: .5 })); hull.position.z = -.35; hull.castShadow = true; pivot.add(hull);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.5, .05, .72), mat(0xa58bff, { roughness: .4 })); stripe.position.set(0, .12, 0); pivot.add(stripe);
+  const slots = Array.from({ length: 7 }, (_, i) => { const x = (i - 3) * .23; const box = part(new THREE.Mesh(new THREE.BoxGeometry(.19, .2, .4), mat(0xe8744a, { roughness: .5 })), ['cargo', i], 'toggle container'); box.position.set(x, .43, 0); box.castShadow = true; pivot.add(box); parts.push(box); const gh = ghost(.21, .22, .42, x, .43, 0, ['cargo', i], 'place container'); pivot.add(gh); parts.push(gh); box.userData.twin = gh; const ol = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.19, .2, .4)), new THREE.LineBasicMaterial({ color: 0x8a7fc0 })); ol.position.copy(box.position); pivot.add(ol); return { box, gh, ol }; });
+  const tanks = [['bl', -.55, 'ballast port'], ['br', .55, 'ballast starboard']].map(([id, x, label]) => { const f = new THREE.Mesh(new THREE.BoxGeometry(.3, .4, .06), new THREE.MeshStandardMaterial({ color: 0x9fe8ff, transparent: true, opacity: .25, roughness: .1 })); f.position.set(x, .02, .4); const wl = new THREE.Mesh(new THREE.BoxGeometry(.26, .36, .05), new THREE.MeshStandardMaterial({ color: 0x35c9e0, emissive: 0x1a8fa0, emissiveIntensity: .8 })); wl.position.set(x, .02, .4); pivot.add(wl); const p = part(f, [id], label); pivot.add(p); parts.push(p); return wl; });
+  const buoys = [[-1.0, 'waveL'], [1.0, 'waveR']].map(([x, id]) => { const b = part(new THREE.Mesh(new THREE.SphereGeometry(.1, 16, 12), mat(0xff6b3a, { emissive: 0x401400, emissiveIntensity: .6 })), [id], id === 'waveL' ? 'kick a wave from port' : 'kick a wave from starboard'); b.position.set(x, .36, .6); b.castShadow = true; g.add(b); parts.push(b); return b; });
+  const bv = button(0xa58bff, 'verify', -.5, .06, 1.0, ['verify'], .1), bres = button(0x6b717a, 'reset', .5, .06, 1.0, ['reset'], .1); [bv, bres].forEach(b => { g.add(b.b, b.l); parts.push(b.b); });
+  const arc = new THREE.Mesh(new THREE.TorusGeometry(.32, .012, 6, 40, Math.PI), mat(0xf2b84b)); arc.position.set(0, .3, -.88); g.add(arc); const needle = new THREE.Mesh(new THREE.BoxGeometry(.012, .34, .012), mat(0xff6b5a, { emissive: 0xff3a2a, emissiveIntensity: 1 })); needle.geometry.translate(0, .17, 0); needle.position.set(0, .3, -.88); g.add(needle);
+  return { group: g, parts, update() { const v = art.session.view(); pivot.rotation.z = -v.heel; needle.rotation.z = -v.heel * 1.0; pivot.position.y = .48 - Math.min(.1, Math.abs(v.heel) * .1);
+    slots.forEach((s, i) => { const on = !!v.cargo[i]; s.box.visible = on; s.ol.visible = !on; s.box.userData.act = ['cargo', i]; });
+    tanks.forEach((t, i) => { const n = i ? v.R : v.L; t.scale.y = Math.max(.02, n / 8); t.position.y = .02 - .18 + .18 * Math.max(.02, n / 8); }); stripe.material.emissive.setHex(v.cap ? 0xff3030 : 0); } };
+};
+
+/* ---- Azulejo: factory, pattern lines, wall ---- */
+const AZC = [0x2a5db0, 0xd9a521, 0xc8372d, 0x23262c, 0x2a9d9a];
+function azTex(c) {
+  return canvasTex(96, 96, (g, W, H) => { g.fillStyle = '#' + AZC[c].toString(16).padStart(6, '0'); g.fillRect(0, 0, W, H); g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath();
+    if (c === 0) { [[34, 34], [62, 34], [34, 62], [62, 62]].forEach(([x, y]) => { g.moveTo(x + 14, y); g.arc(x, y, 14, 0, 7); }); }
+    if (c === 1) { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.moveTo(48, 48); g.lineTo(48 + Math.cos(a) * 30, 48 + Math.sin(a) * 30); } }
+    if (c === 2) { g.moveTo(48, 16); g.lineTo(78, 48); g.lineTo(48, 80); g.lineTo(18, 48); g.closePath(); }
+    if (c === 3) { for (let k = 0; k < 3; k++) { g.moveTo(20, 34 + k * 18); g.lineTo(48, 18 + k * 18); g.lineTo(76, 34 + k * 18); } }
+    if (c === 4) { for (let k = 0; k < 3; k++) { g.moveTo(14, 30 + k * 18); for (let x = 0; x <= 68; x += 4) g.lineTo(14 + x, 30 + k * 18 + Math.sin(x / 8) * 5); } }
+    g.stroke(); });
+}
+SKINS.azul = art => {
+  const g = new THREE.Group(), parts = [], T = .17, STEP = .195;
+  g.add(rbox(2.5, .08, 2.3, mat(0xeeeae0, { roughness: .8 }), 0, .04, 0, .03));
+  const tmat = [0, 1, 2, 3, 4].map(c => new THREE.MeshStandardMaterial({ map: azTex(c), roughness: .35 })), hint = [0, 1, 2, 3, 4].map(c => new THREE.MeshBasicMaterial({ map: azTex(c), transparent: true, opacity: .22 }));
+  const tg = new RoundedBoxGeometry(T, .05, T, 2, .02), pg = new THREE.PlaneGeometry(T, T);
+  const tile = (c, x, y, z) => { const m = new THREE.Mesh(tg, tmat[c]); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  const lineSlot = (r, j) => [-.28 - j * STEP, .11, -.9 + r * STEP], wallPos = (r, c) => [.0 + c * STEP, .11, -.9 + r * STEP], floorPos = i => [-.95 + i * STEP, .11, .22];
+  const lineT = [], wallT = [], wallHint = [], floorT = [], facT = [], cenT = [], handT = [];
+  for (let r = 0; r < 5; r++) for (let j = 0; j <= r; j++) { const m = tile(0, ...lineSlot(r, j)); m.visible = false; lineT.push({ m, r, j }); const s = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: 0xcfc9b8 })); s.rotation.x = -Math.PI / 2; s.position.set(lineSlot(r, j)[0], .086, lineSlot(r, j)[2]); g.add(s); }
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) { const col = ((c - r) % 5 + 5) % 5, p = wallPos(r, c); const h = new THREE.Mesh(pg, hint[col]); h.rotation.x = -Math.PI / 2; h.position.set(p[0], .088, p[2]); g.add(h); wallHint.push(h); const m = tile(col, ...p); m.visible = false; wallT.push({ m, r, c, col }); }
+  for (let i = 0; i < 7; i++) { const s = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: labelTex('−' + AZ_PEN[i], { w: 64, h: 64, fg: '#c8372d', bg: '#e6dfcf', font: '700 30px ui-monospace,monospace' }) })); s.rotation.x = -Math.PI / 2; s.position.set(floorPos(i)[0], .088, floorPos(i)[2]); g.add(s); const m = tile(0, ...floorPos(i)); m.visible = false; floorT.push(m); }
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(.42, .44, .04, 36), mat(0xd9d2bf, { roughness: .6 })); disc.position.set(.65, .1, .7); disc.castShadow = true; g.add(disc);
+  for (let i = 0; i < 4; i++) { const m = tile(0, .65 + (i % 2 - .5) * .2, .15, .7 + ((i >> 1) - .5) * .2); m.userData = { part: true, hoverScale: true, label: 'take this colour from the factory' }; facT.push(m); parts.push(m); }
+  for (let i = 0; i < 10; i++) { const m = tile(0, -.95 + i * .2 + (i > 4 ? -1 : 0), .115, .72 + (i > 4 ? .2 : 0)); m.position.x = -.95 + (i % 5) * .2; m.position.z = .66 + (i > 4 ? .2 : 0); m.visible = false; m.userData = { part: true, hoverScale: true, label: 'take this colour from the centre' }; cenT.push(m); parts.push(m); }
+  for (let i = 0; i < 5; i++) { const m = tile(0, -.3 + i * .0, .45 + i * .06, 1.08 + 0); m.visible = false; handT.push(m); }
+  for (let r = 0; r < 5; r++) { const w = (r + 1) * STEP; const gh = ghost(w, .08, STEP - .01, -.28 - (r * STEP) / 2, .11, -.9 + r * STEP, ['place', r], `place in row ${r + 1}`); g.add(gh); parts.push(gh); }
+  const fl = ghost(7 * STEP, .08, STEP, -.95 + 3 * STEP, .11, .22, ['place', 5], 'drop on the floor line'); g.add(fl); parts.push(fl);
+  const bt = button(0xc8372d, 'tile', 1.05, .06, -.5, ['tile'], .12), br = button(0x6b717a, 'bag', 1.05, .06, .1, ['reset'], .09); [bt, br].forEach(b => { g.add(b.b, b.l); parts.push(b.b); });
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(.9, .22), new THREE.MeshBasicMaterial({ transparent: true })); board.rotation.x = -Math.PI / 2; board.position.set(.35, .09, 1.02); g.add(board);
+  let lastRev = -1;
+  const sync = () => { lastRev = art.session.rev; const v = art.session.view();
+    lineT.forEach(t => { const L = v.lines[t.r]; t.m.visible = t.j < L.n; if (t.m.visible) t.m.material = tmat[L.c]; });
+    wallT.forEach(t => { t.m.visible = !!v.wall[t.r][t.c]; });
+    floorT.forEach((m, i) => { m.visible = i < v.floor; m.material = tmat[(i + 2) % 5]; });
+    facT.forEach((m, i) => { const c = v.factory[i]; m.visible = c !== undefined; if (m.visible) { m.material = tmat[c]; m.userData.act = ['take', { src: 'f', c }]; } });
+    cenT.forEach((m, i) => { const c = v.center[i]; m.visible = c !== undefined; if (m.visible) { m.material = tmat[c]; m.userData.act = ['take', { src: 'c', c }]; } });
+    handT.forEach((m, i) => { m.visible = !!v.hand && i < v.hand.n; if (m.visible) { m.material = tmat[v.hand.c]; m.position.x = -.3 + i * .2; } });
+    board.material.map = labelTex(`score ${v.score} · round ${v.round}${v.last ? ' · ' + v.last : ''}`, { w: 640, h: 160, fg: '#23262c', bg: null, font: '700 52px ui-monospace,monospace' }); board.material.needsUpdate = true; };
+  return { group: g, parts, update(dt, t) { if (art.session.rev !== lastRev) sync(); handT.forEach((m, i) => { if (m.visible) m.position.y = .45 + Math.sin(t * 3 + i) * .02; }); } };
+};
+
+/* ---- Scribble Club: two paper boards joined by a simulated data channel ---- */
+SKINS.scribble = art => {
+  const g = new THREE.Group(), parts = [], CW = 400, CH = 300;
+  const mkBoard = x => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; const ctx = c.getContext('2d'); const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(1.05, .78), new THREE.MeshStandardMaterial({ map: tex, roughness: .9 })); board.position.set(x, .62, -.1); board.rotation.x = -.62; board.castShadow = true; board.receiveShadow = true; g.add(board);
+    const frame = rbox(1.14, .86, .05, mat(0x3a2c20, { roughness: .7 }), x, .62, -.13, .02); frame.rotation.x = -.62; g.add(frame);
+    [-.4, .4].forEach(dx => { const leg = rbox(.05, .7, .05, mat(0x3a2c20), x + dx, .33, -.34, .01); leg.rotation.x = .28; g.add(leg); });
+    return { c, ctx, tex, board, done: new Map() }; };
+  const A = mkBoard(-.62), B = mkBoard(.62);
+  const clearB = b => { b.ctx.fillStyle = '#f4efe3'; b.ctx.fillRect(0, 0, CW, CH); b.ctx.strokeStyle = 'rgba(120,100,70,.18)'; for (let y = 30; y < CH; y += 30) { b.ctx.beginPath(); b.ctx.moveTo(0, y); b.ctx.lineTo(CW, y); b.ctx.stroke(); } b.done.clear(); };
+  clearB(A); clearB(B);
+  part(A.board, ['pt'], 'draw here: strokes cross the simulated channel', { clone: false }); A.board.userData.surface = true;
+  const lab = (t, x) => { const m = labelPlane(t, 1.0, .22, { w: 384, h: 84, fg: '#e9e6dc', font: '700 30px ui-monospace,monospace' }); m.position.set(x, .06, .45); g.add(m); };
+  lab('YOU', -.62); lab('PEER · DATA CHANNEL', .62);
+  const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.15, .95, -.1), new THREE.Vector3(0, 1.45, -.1), new THREE.Vector3(.15, .95, -.1));
+  const wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, .012, 6), mat(0xff6b5a, { emissive: 0xff6b5a, emissiveIntensity: .8 })); g.add(wire);
+  const dots = Array.from({ length: 24 }, () => { const d = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd0c8 })); d.visible = false; g.add(d); return d; });
+  const bL = button(0xff6b5a, 'latency', -.6, .06, .93, ['lat+'], .1), bD = button(0x6b717a, 'faster', -.2, .06, .93, ['lat-'], .09), bU = button(0xf2b84b, 'lossy', .22, .06, .93, ['loss'], .1), bC = button(0xe9e4d6, 'clear', .62, .06, .93, ['clear'], .1);
+  [bL, bD, bU, bC].forEach(b => { g.add(b.b, b.l); parts.push(b.b); }); parts.push(A.board);
+  const draw = (b, strokes) => strokes.forEach((s, si) => { const n = b.done.get(si) ?? 0; if (n >= s.length) return; b.ctx.strokeStyle = '#14161a'; b.ctx.lineWidth = 4; b.ctx.lineCap = b.ctx.lineJoin = 'round'; b.ctx.beginPath(); const st = Math.max(0, n - 1); b.ctx.moveTo(s[st][0] * CW / 255, s[st][1] * CH / 255); if (s.length === 1) b.ctx.lineTo(s[0][0] * CW / 255 + .1, s[0][1] * CH / 255); for (let i = st + 1; i < s.length; i++) b.ctx.lineTo(s[i][0] * CW / 255, s[i][1] * CH / 255); b.ctx.stroke(); b.done.set(si, s.length); b.tex.needsUpdate = true; });
+  let lastRev = -1, lastClear = '';
+  return { group: g, parts, pointer(type, hit) { if (!hit?.uv) return; art.act('pt', { phase: type, x: Math.round(clamp(hit.uv.x, 0, 1) * 255), y: Math.round(clamp(1 - hit.uv.y, 0, 1) * 255) }); },
+    update() { const v = art.session.view(); if (art.session.rev === lastRev) return; lastRev = art.session.rev;
+      if (!v.you.length && !v.peer.length && A.done.size + B.done.size) { clearB(A); clearB(B); A.tex.needsUpdate = B.tex.needsUpdate = true; }
+      if (v.peer.length < B.done.size) { clearB(B); }
+      draw(A, v.you); draw(B, v.peer);
+      dots.forEach((d, i) => { const p = v.queue[i]; d.visible = !!p; if (p) { const k = v.lat ? clamp(1 - (p.at - v.tick) / v.lat, 0, 1) : 1; d.position.copy(curve.getPoint(k)); } });
+      wire.material.emissive.setHex(v.lossy ? 0xf2b84b : 0xff6b5a); } };
+};
+
+/* ---- Sudoku / Ultimate TTT: a two-faced tile that flips ---- */
+SKINS.boards = art => {
+  const g = new THREE.Group(), parts = [], flipper = new THREE.Group(), slab = rbox(2.1, .16, 2.1, mat(0x1c2a26, { roughness: .4, metalness: .3 }), 0, 0, 0, .05); flipper.add(slab); g.add(flipper);
+  const front = new THREE.Group(); front.position.y = .08; flipper.add(front);
+  const back = new THREE.Group(); back.position.y = -.08; back.rotation.x = Math.PI; flipper.add(back);
+  const cell = .44, cells = [], digitMat = new Map();
+  const dmat = (val, cand, given, bad) => { const k = `${val}|${cand}|${given}|${bad}`; if (digitMat.has(k)) return digitMat.get(k); const t = canvasTex(128, 128, (c, W, H) => { c.fillStyle = bad ? '#7a1f1f' : given ? '#cfd8d3' : '#2a3a35'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; if (val) { c.fillStyle = bad ? '#ffd0d0' : given ? '#12201b' : '#58e6a9'; c.font = '700 84px Georgia,serif'; c.fillText(val, 64, 70); } else { c.fillStyle = '#7fa89b'; c.font = '700 30px ui-monospace,monospace'; for (let d = 1; d <= 4; d++) if (cand & (1 << (d - 1))) c.fillText(d, 36 + ((d - 1) % 2) * 56, 40 + ((d - 1) >> 1) * 50); } }); const m = new THREE.MeshStandardMaterial({ map: t, roughness: .5 }); digitMat.set(k, m); return m; };
+  for (let i = 0; i < 16; i++) { const c = part(new THREE.Mesh(new RoundedBoxGeometry(cell - .03, .05, cell - .03, 2, .02), mat(0x2a3a35)), ['cell', i], 'cycle this cell', { clone: false }); c.userData.hoverScale = true; c.position.set(((i % 4) - 1.5) * cell, .025, ((i / 4 | 0) - 1.5) * cell); front.add(c); cells.push(c); parts.push(c); }
+  const sepA = new THREE.Mesh(new THREE.BoxGeometry(1.84, .03, .025), mat(0x58e6a9, { emissive: 0x58e6a9, emissiveIntensity: .5 })), sepB = sepA.clone(); sepB.rotation.y = Math.PI / 2; sepA.position.y = sepB.position.y = .05; front.add(sepA, sepB);
+  const cs = .2, bs = .66, uc = [], plates = [], overlays = [];
+  const XO = [null, labelTex('X', { w: 64, h: 64, fg: '#ff6b5a', bg: '#1a2220', font: '700 52px sans-serif' }), labelTex('O', { w: 64, h: 64, fg: '#58e6a9', bg: '#1a2220', font: '700 52px sans-serif' })];
+  const emptyM = mat(0x1a2220, { roughness: .6 }), xM = new THREE.MeshStandardMaterial({ map: XO[1], roughness: .6 }), oM = new THREE.MeshStandardMaterial({ map: XO[2], roughness: .6 });
+  for (let b = 0; b < 9; b++) { const bx = ((b % 3) - 1) * (bs + .02), bz = ((b / 3 | 0) - 1) * (bs + .02); const pl = new THREE.Mesh(new THREE.BoxGeometry(bs, .03, bs), mat(0x23352f, { roughness: .6 })); pl.position.set(bx, .015, bz); back.add(pl); plates.push(pl);
+    const ov = new THREE.Mesh(new THREE.PlaneGeometry(bs * .9, bs * .9), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })); ov.rotation.x = -Math.PI / 2; ov.position.set(bx, .12, bz); ov.visible = false; back.add(ov); overlays.push(ov);
+    for (let c = 0; c < 9; c++) { const i = b * 9 + c; const m = part(new THREE.Mesh(new THREE.BoxGeometry(cs - .015, .035, cs - .015), emptyM), ['cell', i], 'play here', { clone: false }); m.userData.hoverScale = true; m.position.set(bx + ((c % 3) - 1) * cs, .045, bz + ((c / 3 | 0) - 1) * cs); back.add(m); uc[i] = m; parts.push(m); } }
+  const b1 = button(0x58e6a9, 'flip', -.5, .06, 1.14, ['flip'], .1), b2 = button(0xf2b84b, 'hint', 0, .06, 1.14, ['auto'], .1), b3 = button(0x6b717a, 'reset', .5, .06, 1.14, ['reset'], .1); [b1, b2, b3].forEach(b => { b.b.position.y += 0; g.add(b.b, b.l); parts.push(b.b); });
+  const FLIP = new Spring(0, 60, .7); let lastRev = -1, faceUp = 'sudoku';
+  const sync = () => { lastRev = art.session.rev; const v = art.session.view(); FLIP.t = v.face === 'sudoku' ? 0 : Math.PI; faceUp = v.face;
+    cells.forEach((c, i) => { c.material = dmat(v.su[i], v.cands[i], !!SU_GIVEN[i], v.conflict[i]); });
+    uc.forEach((m, i) => { const q = v.cells[i]; m.material = q === 1 ? xM : q === 2 ? oM : emptyM; });
+    plates.forEach((p, b) => { const live = !v.winner && !v.won[b] && (v.next < 0 || v.next === b); p.material.emissive.setHex(live ? 0x1d6b4f : 0); p.material.emissiveIntensity = live ? 1 : 0; });
+    overlays.forEach((o, b) => { const w = v.won[b]; o.visible = !!w; if (w) { o.material.map = labelTex(w === 3 ? '–' : w === 1 ? 'X' : 'O', { w: 128, h: 128, fg: w === 1 ? '#ff6b5a' : '#58e6a9', font: '700 120px sans-serif' }); o.material.opacity = .9; o.material.needsUpdate = true; } }); };
+  return { group: g, parts, update(dt) { if (art.session.rev !== lastRev) sync(); const a = FLIP.step(dt); flipper.rotation.x = a; flipper.position.y = .3 + Math.sin(clamp(a / Math.PI, 0, 1) * Math.PI) * 1.0;
+    front.visible = Math.cos(a) > -.05; back.visible = Math.cos(a) < .05; } };
+};
+
+/* ---- Bay: a dormant, still wireframe. Stillness means "no port yet". ---- */
+SKINS.bay = art => {
+  const g = new THREE.Group(), e = art.e, col = FAMC(e.family);
+  const geos = { octa: new THREE.OctahedronGeometry(.6), box: new THREE.BoxGeometry(.8, .8, .8), torus: new THREE.TorusGeometry(.5, .17, 10, 28), ico: new THREE.IcosahedronGeometry(.6), cone: new THREE.ConeGeometry(.5, 1, 6), dodeca: new THREE.DodecahedronGeometry(.6), capsule: new THREE.CapsuleGeometry(.3, .6, 4, 10), sphere: new THREE.SphereGeometry(.55, 12, 8), torusknot: new THREE.TorusKnotGeometry(.4, .12, 56, 8), tetra: new THREE.TetrahedronGeometry(.7) };
+  const m = new THREE.Mesh(geos[e.geo] || geos.box, new THREE.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: .75 })); m.position.y = .85; m.rotation.set(.3 + e.slug.length * .1, .5, 0); g.add(m);
+  const base = new THREE.Mesh(new THREE.RingGeometry(.75, .8, 4, 1, Math.PI / 4), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .5, side: THREE.DoubleSide })); base.rotation.x = -Math.PI / 2; base.position.y = .02; g.add(base);
+  const l = labelPlane('NO PORT YET', 1.5, .3, { w: 384, h: 76, fg: '#' + col.getHexString(), font: '700 34px ui-monospace,monospace' }); l.position.set(0, .03, .85); g.add(l);
+  const hit = part(new THREE.Mesh(new THREE.SphereGeometry(.9, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })), ['spin'], 'drag to turn the wireframe by hand', { clone: false }); hit.position.y = .85; g.add(hit);
+  return { group: g, parts: [hit], rotate(dx, dy) { m.rotation.y += dx; m.rotation.x += dy; }, update() {} };
+};
+
+/* =====================================================================
+   6. ARTIFACTS on the table
+   ===================================================================== */
+const arts = [], artBySlug = {};
+const pickables = [];
+class Artifact {
+  constructor(e, row, col) {
+    this.e = e; this.row = row; this.col = col; this.fam = FAM[e.family];
+    this.slot = new THREE.Vector3(-5.9 + col * SLOT_DX, 0, (row - 2) * SLOT_DZ);
+    this.graph = new THREE.Vector3();
+    this.root = new THREE.Group(); scene.add(this.root);
+    this.pos = new SpringV3(this.slot, 60, .8).snap(this.slot);
+    this.sc = new Spring(1, 70, .8); this.lift = new Spring(0, 160, .7);
+    this.proposal = e.status === 'proposal';
+    const accent = FAMC(e.family);
+    const plinth = rbox(2.5, .12, 2.3, this.proposal ? mat(0x181b20, { roughness: .6, transparent: true, opacity: .85 }) : MATS.plinth, 0, .06, 0, .04); this.root.add(plinth);
+    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.5, .12, 2.3)), new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: this.proposal ? .4 : .9 })); edge.position.y = .06; this.root.add(edge); this.edge = edge;
+    this.body = new THREE.Group(); this.body.position.y = .12; this.root.add(this.body);
+    this.session = e.adapter ? ADAPTERS[e.adapter](e.seed) : null;
+    this.skin = SKINS[this.session ? e.skin : 'bay'](this); this.body.add(this.skin.group); this.parts = this.skin.parts || [];
+    this.hit = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.4, 2.3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); this.hit.position.y = .7; this.hit.userData.art = this; this.root.add(this.hit); pickables.push(this.hit);
+    this.portal = new THREE.Group(); this.portal.position.set(0, .34, 1.28);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.14, .024, 12, 40), new THREE.MeshBasicMaterial({ color: accent })); const disc = new THREE.Mesh(new THREE.CircleGeometry(.12, 28), new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: .3, side: THREE.DoubleSide }));
+    ring.userData = { part: true, act: ['__dive'], label: 'portal: dive into the app (Enter)', portal: true }; this.portal.add(ring, disc); this.portalRing = ring; this.portalDisc = disc; this.portal.scale.setScalar(.001); this.root.add(this.portal);
+    this.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: accent, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); this.glow.scale.set(5, 5, 1); this.glow.position.y = .6; this.root.add(this.glow);
+    arts.push(this); artBySlug[e.slug] = this;
+  }
+  act(id, arg) { if (!this.session) return; const ev = this.session.do(id, arg); this.skin.onEvents?.(ev || []); }
+  update(dt, t, mode) {
+    this.pos.step(dt).write(this.root.position); this.root.position.y += this.lift.step(dt);
+    const s = this.sc.step(dt); this.root.scale.setScalar(Math.max(.001, s));
+    this.skin.update(dt, t); this.glow.material.opacity = lineage.k * (this.hov ? .75 : .45);
+    const showPortal = mode === 'inspect' && inspect.art === this && this.session; this.portal.scale.setScalar(lerp(this.portal.scale.x, showPortal ? 1 : .001, Math.min(1, dt * 10)));
+    this.portalDisc.material.opacity = .25 + .15 * Math.sin(t * 4); this.portal.rotation.z = t * .4;
+  }
+}
+function glowTex() { if (glowTex.t) return glowTex.t; glowTex.t = canvasTex(128, 128, (g, W) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(.25, 'rgba(255,255,255,.28)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, W, W); }); return glowTex.t; }
+
+const lineage = { on: false, k: 0 }; // k eases 0..1
+const inspect = { art: null };
+if (renderer) {
+  const counters = {}; REG.forEach(e => { const c = counters[e.family] = (counters[e.family] ?? -1) + 1; new Artifact(e, FAMS.indexOf(e.family), c); });
+}
+
+/* =====================================================================
+   7. LINEAGE GRAPH — deterministic force layout + glowing filaments
+   ===================================================================== */
+function layoutGraph() {
+  const r = mulberry32(2024), N = arts.length, P = arts.map(() => new THREE.Vector3()), V = arts.map(() => new THREE.Vector3());
+  const att = FAMS.map((f, i) => new THREE.Vector3(Math.cos(i / 5 * 6.2832 + .4) * 5.2, Math.sin(i * 2.1) * 1.8, Math.sin(i / 5 * 6.2832 + .4) * 5.2));
+  arts.forEach((a, i) => P[i].copy(att[FAMS.indexOf(a.e.family)]).add(new THREE.Vector3((r() - .5) * 2.4, (r() - .5) * 2.4, (r() - .5) * 2.4)));
+  const idx = Object.fromEntries(arts.map((a, i) => [a.e.slug, i])), tmp = new THREE.Vector3();
+  for (let it = 0; it < 420; it++) {
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { tmp.subVectors(P[i], P[j]); const d = Math.max(.4, tmp.length()); tmp.multiplyScalar(2.2 / (d * d * d)); V[i].add(tmp); V[j].sub(tmp); }
+    for (const [a, b, via] of EDGES) { const i = idx[a], j = idx[b]; tmp.subVectors(P[j], P[i]); const d = tmp.length(), rest = arts[i].e.family === arts[j].e.family ? 2.4 : 4.4; tmp.multiplyScalar((d - rest) * .02 / Math.max(d, .01)); V[i].add(tmp); V[j].sub(tmp); }
+    for (let i = 0; i < N; i++) { tmp.subVectors(att[FAMS.indexOf(arts[i].e.family)], P[i]).multiplyScalar(.012); V[i].add(tmp); P[i].add(V[i].multiplyScalar(.8)); V[i].multiplyScalar(.6); }
+  }
+  const c = P.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / N);
+  const R = Math.max(...P.map(p => p.clone().sub(c).length())) || 1, S = 7.6 / R; // normalise the layout into a fixed-size volume
+  arts.forEach((a, i) => a.graph.copy(P[i]).sub(c).multiplyScalar(S).add(new THREE.Vector3(0, 4.4, 0)));
+}
+const fil = []; const filGroup = new THREE.Group(); scene.add(filGroup);
+function buildFilaments() {
+  for (const [a, b, via, note, prop] of EDGES) {
+    const A = artBySlug[a], B = artBySlug[b]; if (!A || !B) continue; const col = FAMC(via);
+    const mk = (w, o, dashed) => { const m = new LineMaterial({ color: col.getHex(), linewidth: w, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, dashed: !!dashed, dashSize: .22, gapSize: .16, worldUnits: false }); return m; };
+    const core = new Line2(new LineGeometry(), mk(2.2, .95, prop)), halo = new Line2(new LineGeometry(), mk(9, .16, false));
+    core.frustumCulled = halo.frustumCulled = false; core.visible = halo.visible = false; filGroup.add(halo, core);
+    const pulse = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); pulse.scale.set(.55, .55, 1); filGroup.add(pulse);
+    fil.push({ a: A, b: B, via, note, prop: !!prop, core, halo, pulse, curve: new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()), pts: [], off: (fil.length * .137) % 1, hov: false });
+  }
+}
+function updateFilaments(t) {
+  const k = lineage.k; filGroup.visible = k > .01; if (!filGroup.visible) return;
+  const hovArt = lineage.hovArt, hovEdge = lineage.hovEdge, up = new THREE.Vector3(0, 1, 0), mid = new THREE.Vector3(), dir = new THREE.Vector3(), side = new THREE.Vector3();
+  for (const f of fil) {
+    const p0 = f.a.root.position, p2 = f.b.root.position; mid.addVectors(p0, p2).multiplyScalar(.5); dir.subVectors(p2, p0); side.crossVectors(dir, up).normalize().multiplyScalar(dir.length() * .16); mid.add(side).y += dir.length() * .06;
+    f.curve.v0.copy(p0).y += .5 * f.a.root.scale.x; f.curve.v2.copy(p2).y += .5 * f.b.root.scale.x; f.curve.v1.copy(mid);
+    f.pts = f.curve.getPoints(30); const arr = new Float32Array(f.pts.length * 3); f.pts.forEach((p, i) => { arr[i * 3] = p.x; arr[i * 3 + 1] = p.y; arr[i * 3 + 2] = p.z; });
+    f.core.geometry.setPositions(arr); f.halo.geometry.setPositions(arr); if (f.prop) f.core.computeLineDistances();
+    const focus = hovArt ? (f.a === hovArt || f.b === hovArt) : hovEdge ? hovEdge === f : true, boost = hovEdge === f ? 1.5 : 1;
+    const cross = f.a.e.family !== f.b.e.family ? 1 : .7, op = k * (focus ? 1 : .08) * cross;
+    f.core.material.opacity = Math.min(1, .95 * op * boost); f.halo.material.opacity = .16 * op * boost; f.core.visible = f.halo.visible = k > .02;
+    const tt = REDUCED ? .5 : (t * .22 + f.off) % 1; f.pulse.position.copy(f.curve.getPoint(tt)); f.pulse.material.opacity = REDUCED ? 0 : (focus ? .95 : .1) * k * Math.sin(tt * Math.PI);
+  }
+}
+function setFilamentRes() { const s = new THREE.Vector2(); renderer.getSize(s); fil.forEach(f => { f.core.material.resolution.copy(s); f.halo.material.resolution.copy(s); }); }
+
+/* =====================================================================
+   8. CAMERA DIRECTOR
+   ===================================================================== */
+const cam = { pos: new SpringV3(new THREE.Vector3(0, 20, 14), 40, .95), look: new SpringV3(new THREE.Vector3(0, 0, .3), 46, .95), fov: new Spring(38, 40, 1), state: 'overhead', diveT0: 0, az: .5, el: .42, rad: 21, dragging: false };
+const PITCH = 58 * Math.PI / 180;
+const M = { x: 0, y: 0 };
+function overheadPose() {
+  const a = innerWidth / innerHeight, vf = 38 * Math.PI / 180, tv = Math.tan(vf / 2);
+  const dV = TABLE.d * .5 * 1.12 * Math.sin(PITCH) / tv, dH = TABLE.w * .5 * 1.04 / (tv * a); const D = Math.max(dV, dH) * 1.02;
+  const look = new THREE.Vector3(0, 0, .4); return { look, pos: look.clone().add(new THREE.Vector3(0, D * Math.sin(PITCH), D * Math.cos(PITCH))) };
+}
+function setSprings(kp, zp, kl, zl, kf) { cam.pos.set(kp, zp); cam.look.set(kl, zp); cam.fov.set(kf, 1); }
+function aimOverhead() { const p = overheadPose(); setSprings(40, .95, 46, .95, 40); cam.pos.to(p.pos); cam.look.to(p.look); cam.fov.t = 38; }
+function aimInspect(art) {
+  const a = innerWidth / innerHeight, b = Math.max(1, 1.45 / Math.min(a, 1.45)), look = art.slot.clone().add(new THREE.Vector3(a > 1.3 ? -.55 : 0, .45, .1));
+  setSprings(110, .78, 120, .8, 70); cam.pos.to(look.clone().add(new THREE.Vector3(0, 3.1 * b, 4.1 * b))); cam.look.to(look); cam.fov.t = 38;
+}
+function aimDive(art) {
+  const p = art.portal.getWorldPosition(new THREE.Vector3()); setSprings(30, 1.05, 34, 1.05, 22);
+  cam.pos.to(p.clone().add(new THREE.Vector3(0, .02, .1))); cam.look.to(p.clone().add(new THREE.Vector3(0, .0, -2))); cam.fov.t = 96;
+}
+function aimLineage() { cam.fov.t = 40; setSprings(26, .95, 30, .95, 30); }
+function lineagePose() { const c = new THREE.Vector3(0, 4.4, 0), r = cam.rad * (innerWidth / innerHeight < 1.2 ? 1.5 : 1); return { pos: new THREE.Vector3(c.x + r * Math.cos(cam.el) * Math.sin(cam.az), c.y + r * Math.sin(cam.el) + 1.2, c.z + r * Math.cos(cam.el) * Math.cos(cam.az)), look: c.clone() }; }
+
+/* =====================================================================
+   9. STATE MACHINE + UI
+   ===================================================================== */
+const ui = { chipState: $('#chipState'), insp: $('#inspector'), drawer: $('#drawer'), hint: $('#hint'), tip: $('#tip'), tags: $('#tags') };
+function hintFor() {
+  const k = s => `<span><kbd>${s}</kbd></span>`;
+  if (lineage.on) return `${k('drag')} orbit ${k('hover')} node or filament ${k('Space')} / ${k('Esc')} back to the table`;
+  if (cam.state === 'overhead') return `${k('click')} an artifact ${k('[')} ${k(']')} step ${k('/')} find ${k('Space')} lineage ${k('D')} spec`;
+  if (cam.state === 'inspect') return `${k('click')} parts or buttons ${k('Enter')} dive in ${k('[')} ${k(']')} neighbour ${k('Esc')} back`;
+  return `${k('Esc')} cancel`;
+}
+function setState(s) { cam.state = s; ui.chipState.textContent = lineage.on ? 'Lineage' : ({ overhead: 'Overhead', inspect: 'Inspection', dive: 'Portal dive' })[s]; ui.hint.innerHTML = hintFor(); $('#btnLineage').classList.toggle('on', lineage.on); }
+const famStyle = f => `--c:${FAM[f].color}`;
+function hashSet(slug) { try { history.replaceState(null, '', slug ? `#a=${slug}` : location.pathname + location.search); } catch (e) { } }
+
+function enterInspect(art) {
+  if (lineage.on) leaveLineage(true);
+  if (cam.state === 'dive') return;
+  if (inspect.art && inspect.art !== art) { inspect.art.lift.t = 0; }
+  inspect.art = art; art.lift.t = .0; aimInspect(art); setState('inspect'); renderInspector(art); hashSet(art.e.slug);
+}
+function leaveInspect() { if (!inspect.art) return; inspect.art = null; aimOverhead(); setState('overhead'); ui.insp.classList.remove('show'); hashSet(null); hoverPart = null; ui.tip.classList.remove('show'); }
+function enterDive() {
+  const art = inspect.art; if (!art || !art.session) return;
+  cam.diveT0 = performance.now(); aimDive(art); setState('dive'); ui.insp.classList.remove('show'); const ho = $('#handoff'); ho.classList.add('flash'); ho.classList.remove('done');
+  const e = art.e, url = `/${e.dir.split(' ')[0]}/#from=root&v=1&s=${art.session.fragment()}&h=${art.session.hash()}`;
+  $('#hoTitle').textContent = `Entering ${e.name}`; $('#hoUrl').textContent = url;
+  $('#hoNote').textContent = `Payload is the port's own fragment() output, ${art.session.fragment().length} chars, verified by hash ${art.session.hash()}. A game that lists "handoff.accepts" in its manifest restores it; otherwise it simply opens.`;
+  cam.handoffTimer = setTimeout(() => { if (cam.state === 'dive') ho.classList.add('done'); }, 1150);
+}
+function cancelDive() { clearTimeout(cam.handoffTimer); const ho = $('#handoff'); ho.classList.remove('flash', 'done'); if (inspect.art) { aimInspect(inspect.art); setState('inspect'); ui.insp.classList.add('show'); } }
+function enterLineage() {
+  if (cam.state === 'inspect') leaveInspect(); if (cam.state === 'dive') return;
+  lineage.on = true; aimLineage(); arts.forEach(a => { a.pos.set(36, .9); a.pos.to(a.graph); a.sc.set(60, .8); a.sc.t = .42; }); setState('overhead'); ui.insp.classList.remove('show'); renderLineageSide();
+}
+function leaveLineage(silent) { lineage.on = false; lineage.hovArt = lineage.hovEdge = null; arts.forEach(a => { a.pos.set(60, .8); a.pos.to(a.slot); a.sc.set(70, .8); a.sc.t = 1; }); if (!silent) { aimOverhead(); } setState('overhead'); ui.tip.classList.remove('show'); }
+function toggleLineage() { if (cam.state === 'dive') return; lineage.on ? leaveLineage() : enterLineage(); }
+function stepArt(d) { if (cam.state !== 'inspect' || !inspect.art) return; const i = arts.indexOf(inspect.art); const n = arts[(i + d + arts.length) % arts.length]; leaveInspectQuiet(); enterInspect(n); }
+function leaveInspectQuiet() { if (inspect.art) { inspect.art = null; } }
+
+/* ---- inspector panel ---- */
+let roCache = '';
+function renderInspector(art) {
+  const e = art.e, f = FAM[e.family], s = art.session, edges = EDGES.filter(x => x[0] === e.slug || x[1] === e.slug);
+  const edgeHtml = edges.map(x => { const o = bySlug[x[0] === e.slug ? x[1] : x[0]]; return `<div class="hintline" style="color:${FAM[x[2]].color}">${x[0] === e.slug ? '→' : '←'} ${esc(o.name)} <span style="color:var(--faint)">· ${esc(x[3])}</span></div>`; }).join('');
+  let html = `<div class="fam" style="${famStyle(e.family)}"><i></i>${f.name}<span class="badge ${art.proposal ? 'prop' : ''}">${e.status.toUpperCase()}</span></div><h2>${esc(e.name)}</h2><p>${esc(e.tagline)}</p>`;
+  if (s) {
+    html += `<dl class="ro" id="ro"></dl><div class="acts" id="acts">${s.actions.filter(a => a.ui !== false).map(a => `<button data-act="${a.id}" title="${esc(a.key || '')}">${esc(a.label)}${a.key ? `<kbd>${esc(a.key.split(',')[0].replace('Arrow', '').replace('Enter', '↵'))}</kbd>` : ''}</button>`).join('')}</div>`;
+    const hints = { fog: 'Arrow keys / WASD slide every possible you. Collapse them onto the amber ring.', bloom: 'Click the dials (shift-click to go down) and the specimen cards.', tongue: 'Spot where the verb sits, which side the adjective takes and how plural is marked.', sealed: 'Click the three dials, seal, then try the red CHEAT toggle before revealing.', hush: 'Rotate the contract and redact a column: the same guesses now mean something else.', haul: 'Click container slots and tanks, kick a wave, then run replay verify.', azul: 'Click a tile in the factory, then click a pattern row. Press TILE to score the wall.', scribble: 'Drag on the left board. Raise the latency or go lossy and watch the peer board.', boards: 'Click a cell. Flip the tile to play Ultimate TTT.' };
+    html += `<div class="hintline">${esc(hints[e.adapter] || '')}</div>`;
+  } else {
+    html += `<div class="hintline" style="color:var(--accent)">Dormant on purpose. Nothing here moves because there is no port to drive it. Drag the wireframe to turn it by hand.</div>
+    <dl class="ro"><dt>formal basis</dt><dd>${e.formal.map(x => esc(x.join(' · '))).join('<br>')}</dd><dt>needs a port with</dt><dd>${e.port.map(esc).join('<br>')}</dd></dl>`;
+  }
+  html += `<div class="hintline"><b style="color:var(--ink)">Lineage</b></div>${edgeHtml || '<div class="hintline">none declared</div>'}`;
+  html += `<details><summary>independents.manifest.json</summary><pre>${esc(manifestJson(art))}</pre></details>`;
+  html += `<div class="row">${s ? '<button class="go" id="goDive" style="--c:' + f.color + '">Dive in ↵</button>' : ''}<button id="goBack">Back <kbd>Esc</kbd></button></div>`;
+  ui.insp.style.cssText = famStyle(e.family); ui.insp.innerHTML = html; ui.insp.classList.add('show'); roCache = '';
+  $('#goBack').onclick = leaveInspect; if ($('#goDive')) $('#goDive').onclick = enterDive;
+  ui.insp.querySelectorAll('[data-act]').forEach(b => b.onclick = () => art.act(b.dataset.act));
+}
+function updateReadout() {
+  if (cam.state !== 'inspect' || !inspect.art?.session) return; const ro = $('#ro'); if (!ro) return;
+  const rows = inspect.art.session.readout(), key = JSON.stringify(rows); if (key === roCache) return; roCache = key;
+  ro.innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + `<dt>state hash</dt><dd>${inspect.art.session.hash()}</dd>`;
+}
+function manifestJson(art) {
+  const e = art.e, o = { manifest: 1, slug: e.slug, name: e.name, tagline: e.tagline, status: e.status, entry: '/' + (e.dir || 'proposals/' + e.slug).split(' ')[0] + '/', mechanism: { primary: e.family, tags: e.tags || [] }, network: e.network || 'none', formal: e.formal.map(([name, cite]) => ({ name, cite })), look: { accent: e.look || FAM[e.family].color, projection: e.projection || 'n/a' } };
+  if (art.session) { o.preview = { module: './independents.preview.js', protocol: 1, seed: e.seed, actions: art.session.actions.map(a => a.id) }; o.handoff = { param: 's', accepts: ['state'] }; } else o.proposal = { port: e.port };
+  o.lineage = EDGES.filter(x => x[0] === e.slug).map(x => ({ to: x[1], via: x[2], note: x[3] })); return JSON.stringify(o, null, 2);
+}
+
+/* ---- labels over the 3D scene ---- */
+const tagEl = {}, rowEls = [];
+function buildTags() {
+  arts.forEach(a => { const b = document.createElement('button'); b.className = 'tag' + (a.proposal ? ' prop' : ''); b.style.setProperty('--c', a.fam.color); b.innerHTML = `<i></i>${esc(a.e.name)}${a.proposal ? '' : a.e.status === 'incoming' ? ' <span style="color:var(--faint)">· incoming</span>' : ''}`; b.setAttribute('aria-label', 'Inspect ' + a.e.name);
+    b.onclick = () => enterInspect(a); b.onmouseenter = () => { a.hov = true; }; b.onmouseleave = () => { a.hov = false; }; ui.tags.appendChild(b); tagEl[a.e.slug] = b; });
+  FAMS.forEach(f => { const d = document.createElement('div'); d.className = 'rowtag'; d.style.setProperty('--c', FAM[f].color); d.innerHTML = `${FAM[f].short}<small>${FAM[f].sub}</small>`; ui.tags.appendChild(d); rowEls.push(d); });
+  const ul = $('#atlas'); ul.innerHTML = REG.map(e => `<li><a href="#a=${e.slug}" data-slug="${e.slug}">${esc(e.name)} <small>${e.status}</small></a></li>`).join('');
+  ul.querySelectorAll('a').forEach(a => a.onclick = ev => { ev.preventDefault(); enterInspect(artBySlug[a.dataset.slug]); a.blur(); });
+}
+const _v = new THREE.Vector3();
+function placeTag(el, world, dy, w, h, show) { _v.copy(world); _v.y += dy; _v.project(camera); const vis = show && _v.z < 1; el.style.transform = `translate(${(_v.x * .5 + .5) * w}px,${(-_v.y * .5 + .5) * h}px) translate(-50%,-50%)`; el.classList.toggle('hide', !vis); }
+function updateTags(w, h) {
+  const q = ($('#searchIn').value || '').toLowerCase(), inInsp = cam.state === 'inspect';
+  arts.forEach(a => { const el = tagEl[a.e.slug], show = cam.state !== 'dive' && (lineage.on || !inInsp || inspect.art === a);
+    const anchor = lineage.on ? _a.copy(a.root.position).add(_b.set(0, 1.0 * a.root.scale.x + .35, 0)) : _a.copy(a.root.position).add(_b.set(0, .1, 1.55));
+    placeTag(el, anchor, 0, w, h, show);
+    const match = !q || a.e.name.toLowerCase().includes(q) || a.e.slug.includes(q) || a.fam.short.toLowerCase().includes(q);
+    const related = !lineage.on || !lineage.hovArt || lineage.hovArt === a || fil.some(f => (f.a === lineage.hovArt && f.b === a) || (f.b === lineage.hovArt && f.a === a));
+    el.classList.toggle('dim', !match || (inInsp && inspect.art !== a) || !related); el.classList.toggle('hov', !!a.hov && !inInsp); });
+  rowEls.forEach((el, r) => { _v.set(-TABLE.w / 2 + .25, .02, (r - 2) * SLOT_DZ - .1); _v.project(camera); el.style.transform = `translate(${(_v.x * .5 + .5) * w}px,${(-_v.y * .5 + .5) * h}px) translate(0,-50%)`; el.style.opacity = (!lineage.on && cam.state === 'overhead') ? 1 : 0; });
+}
+const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+
+/* =====================================================================
+   10. INPUT
+   ===================================================================== */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let hoverPart = null, hoverArt = null, drawing = null, dragRot = null;
+function setPtr(ev) { const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); M.x = ptr.x; M.y = ptr.y; ray.setFromCamera(ptr, camera); }
+function partHit() { const a = inspect.art; if (!a) return null; const list = [...a.parts, a.portalRing].filter(p => isShown(p) && (p !== a.portalRing || a.portal.scale.x > .5)); const h = ray.intersectObjects(list, false); return h[0] || null; }
+function pickEdge(ev) { const r = canvas.getBoundingClientRect(); let best = null, bd = 14; const p = new THREE.Vector3(); for (const f of fil) { if (!f.core.visible) continue; for (let i = 0; i < f.pts.length; i += 2) { p.copy(f.pts[i]).project(camera); const x = (p.x * .5 + .5) * r.width + r.left, y = (-p.y * .5 + .5) * r.height + r.top, d = Math.hypot(x - ev.clientX, y - ev.clientY); if (d < bd) { bd = d; best = f; } } } return best; }
+function showTip(ev, html) { ui.tip.innerHTML = html; ui.tip.style.left = ev.clientX + 'px'; ui.tip.style.top = ev.clientY + 'px'; ui.tip.classList.add('show'); }
+canvas.addEventListener('pointermove', ev => {
+  setPtr(ev);
+  if (cam.dragging && lineage.on) { cam.moved += Math.abs(ev.movementX) + Math.abs(ev.movementY); cam.az -= ev.movementX * .006; cam.el = clamp(cam.el + ev.movementY * .004, -.2, 1.2); return; }
+  if (dragRot) { dragRot.skin.rotate(ev.movementX * .01, ev.movementY * .01); return; }
+  if (drawing) { const h = ray.intersectObject(drawing.part, false)[0]; if (h) drawing.art.skin.pointer('move', h); return; }
+  if (lineage.on) { const hit = ray.intersectObjects(pickables, false)[0]; const a = hit?.object.userData.art || null; let e = null; if (!a) e = pickEdge(ev); lineage.hovArt = a; lineage.hovEdge = e; arts.forEach(x => x.hov = x === a);
+    canvas.style.cursor = a || e ? 'pointer' : cam.dragging ? 'grabbing' : 'grab';
+    if (a) { const ed = EDGES.filter(x => x[0] === a.e.slug || x[1] === a.e.slug); showTip(ev, `<b>${esc(a.e.name)}</b> · ${a.fam.short}<br>${ed.length} filament${ed.length === 1 ? '' : 's'}`); } else if (e) showTip(ev, `<b style="color:${FAM[e.via].color}">${esc(e.a.e.name)} → ${esc(e.b.e.name)}</b><br>${esc(e.note)}<br><span style="color:var(--faint)">via ${FAM[e.via].name}${e.prop ? ' · proposed' : ''}</span>`); else ui.tip.classList.remove('show'); return; }
+  if (cam.state === 'inspect') { const h = partHit(); const np = h?.object || null; if (np !== hoverPart) { if (hoverPart) setHover(hoverPart, false); hoverPart = np; if (np) setHover(np, true); }
+    canvas.style.cursor = np ? 'pointer' : 'default'; if (np) showTip(ev, esc(np.userData.label || '')); else ui.tip.classList.remove('show'); return; }
+  if (cam.state === 'overhead') { const hit = ray.intersectObjects(pickables, false)[0]; hoverArt?.lift && (hoverArt.lift.t = 0); hoverArt = hit?.object.userData.art || null; arts.forEach(a => a.hov = a === hoverArt); if (hoverArt) hoverArt.lift.t = .12; canvas.style.cursor = hoverArt ? 'pointer' : 'default'; }
+});
+canvas.addEventListener('pointerdown', ev => {
+  canvas.setPointerCapture(ev.pointerId); setPtr(ev); canvas.focus();
+  if (lineage.on) { cam.dragging = true; cam.moved = 0; return; }
+  if (cam.state === 'inspect') { const h = partHit(); if (!h) { cam.downEmpty = true; return; } const o = h.object, u = o.userData;
+    if (u.portal) return enterDive(); if (u.surface) { drawing = { part: o, art: inspect.art }; inspect.art.skin.pointer('down', h); return; }
+    if (u.act?.[0] === 'spin') { dragRot = inspect.art.skin; return; }
+    const a = ev.shiftKey && u.act2 ? u.act2 : u.act; inspect.art.act(a[0], a[1]); }
+});
+canvas.addEventListener('pointerup', ev => {
+  if (drawing) { const h = ray.intersectObject(drawing.part, false)[0]; drawing.art.skin.pointer('up', h || { uv: new THREE.Vector2(.5, .5) }); drawing = null; }
+  dragRot = null; if (lineage.on) { cam.dragging = false; return; }
+  if (cam.state === 'overhead') { setPtr(ev); const hit = ray.intersectObjects(pickables, false)[0]; if (hit) enterInspect(hit.object.userData.art); }
+  else if (cam.state === 'inspect' && cam.downEmpty) { cam.downEmpty = false; setPtr(ev); const hit = ray.intersectObjects(pickables, false)[0]; if (!hit || hit.object.userData.art !== inspect.art) { if (hit) enterInspect(hit.object.userData.art); else leaveInspect(); } }
+});
+canvas.addEventListener('pointerleave', () => { ui.tip.classList.remove('show'); });
+canvas.addEventListener('click', ev => { if (lineage.on) { setPtr(ev); const hit = ray.intersectObjects(pickables, false)[0]; if (hit && cam.moved < 5) { leaveLineage(true); enterInspect(hit.object.userData.art); } } });
+addEventListener('keydown', ev => {
+  if (ev.target.tagName === 'INPUT') { if (ev.key === 'Escape') closeSearch(); if (ev.key === 'Enter') { const q = ev.target.value.toLowerCase(), a = arts.find(x => x.e.name.toLowerCase().includes(q)); closeSearch(); if (a) enterInspect(a); } return; }
+  if (ev.metaKey || ev.ctrlKey || ev.altKey) return; const k = ev.key;
+  if (k === 'Escape') { if ($('#handoff').classList.contains('flash')) return cancelDive(); if (ui.drawer.classList.contains('show')) return toggleDrawer(false); if (lineage.on) return leaveLineage(); if (cam.state === 'inspect') return leaveInspect(); return; }
+  if (k === ' ') { ev.preventDefault(); return toggleLineage(); }
+  if (k === 'd' || k === 'D') { if (cam.state === 'inspect' && inspect.art?.session?.actions.some(a => a.key?.split(',').includes('d'))) { /* port owns the key */ } else return toggleDrawer(); }
+  if (k === '/') { ev.preventDefault(); return openSearch(); }
+  if (k === '[') return stepArt(-1); if (k === ']') return stepArt(1);
+  if (k === 'Enter' && cam.state === 'inspect') return enterDive();
+  if (cam.state === 'inspect' && inspect.art?.session) { const a = inspect.art.session.actions.find(x => x.key && x.key.split(',').some(q => q === k || q === k.toLowerCase())); if (a && a.ui !== false) { ev.preventDefault(); inspect.art.act(a.id); } }
+});
+$('#hoBack').onclick = cancelDive; $('#hoCopy').onclick = () => navigator.clipboard?.writeText($('#hoUrl').textContent);
+$('#btnLineage').onclick = toggleLineage; $('#btnSpec').onclick = () => toggleDrawer(); $('#btnCloseSpec').onclick = () => toggleDrawer(false);
+function openSearch() { $('#search').classList.add('show'); $('#searchIn').focus(); } function closeSearch() { $('#search').classList.remove('show'); $('#searchIn').value = ''; $('#searchIn').blur(); }
+
+/* =====================================================================
+   11. SPEC DRAWER
+   ===================================================================== */
+const TABS = {
+  why: ['Why', () => `
+    <h3>The root site, in one paragraph</h3>
+    <p>The page at <code>/</code> becomes the front door of the whole repository: a drafting table with one artifact per independent, laid out by the formal mechanism it demonstrates. It is a viewer. Every fact on it comes from a small file each app publishes, and every moving thing on it is that app's own engine running headless.</p>
+    <h3>What it does</h3>
+    <ul>
+      <li><b>Lists every app as a real link</b> first (see the focusable list on Tab). 3D is an enhancement, never a gate.</li>
+      <li><b>Lets you play a sliver of each game</b> on the table: the inspected artifact responds to clicks and keys through its preview <i>port</i>.</li>
+      <li><b>Hands your state across the portal</b> when you dive in, in the URL fragment. No server, no storage.</li>
+      <li><b>Draws the lineage</b> between apps from their manifests, with a note and evidence per edge, linted in CI.</li>
+      <li><b>Shows what is missing</b> as still bays: ten proposals here, each wired into the graph.</li>
+    </ul>
+    <h3>What it refuses to do</h3>
+    <ul><li>Import from any app, or be imported by one.</li><li>Fake motion: a bay with no port stays still.</li><li>Add a build step, a root <code>package.json</code>, or a backend.</li></ul>
+    <p style="color:var(--faint)">Full write-up: <code>prototypes/root-explorer/ARCHITECTURE.md</code>.</p>`],
+  contract: ['Contract', () => { const a = inspect.art || artBySlug['fogwalk']; return `
+    <h3>Manifest · Port · Handoff</h3>
+    <p>Currently showing <b style="color:${a.fam.color}">${esc(a.e.name)}</b>. In the prototype this JSON is generated from the in-file registry; in the real site it is the file the app publishes.</p>
+    <pre>${esc(manifestJson(a))}</pre>
+    <h3>The port interface</h3>
+    <pre>export const protocol = 1;
+export function create(seed): Session;
+
+Session {
+  actions: { id, label, key?, arg? }[]
+  do(id, arg?): Event[]      // pure transition
+  tick?(): void              // lockstep only, 1/60 s
+  snapshot(): Json           // canonical state
+  hash(): string             // sha256(json)[0..8]
+  readout(): [label, value][]
+  fragment(): string         // handoff payload
+}</pre>
+    <p>The HUD buttons on the left are drawn from <code>actions</code>. Skins turn <code>snapshot()</code> into meshes and contain no game rules.</p>`; }],
+  cameras: ['Cameras', () => `
+    <h3>Three states, one overlay</h3>
+    <table><tr><th>State</th><th>Camera</th><th>Input</th></tr>
+    <tr><td><b>Overhead</b></td><td>58° pitch, fitted to table, parallax</td><td>hover, click, <kbd>[</kbd><kbd>]</kbd>, <kbd>/</kbd></td></tr>
+    <tr><td><b>Inspection</b></td><td>3.5 u above, 4.5 u in front; k=110 ζ=.78</td><td>parts, HUD, port keys, <kbd>Esc</kbd></td></tr>
+    <tr><td><b>Portal dive</b></td><td>into the ring, FOV 38→96</td><td><kbd>Esc</kbd> until the iris closes</td></tr></table>
+    <p>Everything is driven by springs with 8 ms substeps, so interrupting a move re-aims instead of snapping. Try: click an artifact and click another before the camera arrives.</p>
+    <h3>Lineage (<kbd>Space</kbd>)</h3>
+    <p>The table sinks, artifacts lift off and fly to their force-layout position at 0.42 scale, still alive. Filaments carry the colour of the mechanism they share. Dashed means proposed. Pulses run from the idea's source to its reuse.</p>`],
+  lineage: ['Lineage', () => `
+    <h3>${EDGES.length} edges, declared on the source side</h3>
+    <p>Click one to enter the constellation with that edge highlighted.</p>
+    ${EDGES.map((e, i) => `<div class="edge ${e[4] ? 'prop' : ''}" data-edge="${i}" style="--c:${FAM[e[2]].color}"><b>${esc(bySlug[e[0]].name)} → ${esc(bySlug[e[1]].name)}</b><br><span>${esc(e[3])}</span><br><span style="color:${FAM[e[2]].color}">${FAM[e[2]].name}${e[4] ? ' · proposed' : ''}</span></div>`).join('')}`],
+  ports: ['Ports', () => `
+    <h3>Determinism self-test</h3>
+    <p>At load, each port runs a recorded action tape twice in fresh sessions and compares state hashes. This is the check CI would run on every <code>independents.preview.js</code>.</p>
+    <table><tr><th>Port</th><th>Actions</th><th>Ticks</th><th>Tape hash</th><th></th></tr>
+    ${PORT_REPORT.map(r => `<tr><td>${esc(r.name)}</td><td>${r.actions}</td><td>${r.tickful ? '60 Hz' : '—'}</td><td>${r.hash}</td><td class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓' : '✗ ' + esc(r.err)}</td></tr>`).join('')}</table>
+    <p>Long Haul / Ballast's port is written from the brief because the app is not on this branch. All nine ports here live in this file; the real ones are built by each app's own build and loaded lazily in a Worker.</p>`],
+};
+let curTab = 'why';
+function renderTabs() {
+  $('#tabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button role="tab" data-t="${k}" class="${k === curTab ? 'on' : ''}">${v[0]}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { curTab = b.dataset.t; renderTabs(); });
+  $('#dbody').innerHTML = TABS[curTab][1](); $('#dbody').querySelectorAll('.edge').forEach(el => el.onclick = () => { const e = EDGES[+el.dataset.edge]; toggleDrawer(false); if (!lineage.on) enterLineage(); setTimeout(() => { lineage.hovEdge = fil.find(f => f.a.e.slug === e[0] && f.b.e.slug === e[1]); }, 900); });
+}
+function toggleDrawer(force) { const on = force ?? !ui.drawer.classList.contains('show'); ui.drawer.classList.toggle('show', on); $('#btnSpec').classList.toggle('on', on); if (on) renderTabs(); }
+function renderLineageSide() { /* hint + drawer tab are the lineage UI; kept for future use */ }
+
+/* =====================================================================
+   12. MAIN LOOP
+   ===================================================================== */
+let W = innerWidth, H = innerHeight;
+function resize() { W = innerWidth; H = innerHeight; if (!renderer) return; renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); if (fil.length) setFilamentRes(); if (cam.state === 'overhead' && !lineage.on) aimOverhead(); if (cam.state === 'inspect' && inspect.art) aimInspect(inspect.art); }
+addEventListener('resize', resize);
+const clock = new THREE.Clock(); let acc = 0, tAll = 0; const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, clock.getDelta()); tAll += dt;
+  // 60 Hz lockstep accumulator for ports that tick
+  acc = Math.min(acc + dt, .25); while (acc >= 1 / 60) { acc -= 1 / 60; for (const a of arts) a.session?.tick?.(); }
+  lineage.k += ((lineage.on ? 1 : 0) - lineage.k) * Math.min(1, dt * (REDUCED ? 30 : 3.2));
+  arts.forEach(a => a.update(dt, tAll, cam.state));
+  // camera
+  if (lineage.on) { if (!cam.dragging && !REDUCED) cam.az += dt * .035; const p = lineagePose(); cam.pos.to(p.pos); cam.look.to(p.look); }
+  else if (cam.state === 'overhead') { const p = overheadPose(); const px = REDUCED ? 0 : M.x * .6, pz = REDUCED ? 0 : -M.y * .35; cam.pos.to(p.pos.add(new THREE.Vector3(px, 0, pz))); cam.look.to(p.look.add(new THREE.Vector3(px * .4, 0, 0))); }
+  cam.pos.step(dt).write(camPos); cam.look.step(dt).write(camLook); camera.position.copy(camPos); camera.lookAt(camLook);
+  const f = cam.fov.step(dt); if (Math.abs(f - camera.fov) > .01) { camera.fov = f; camera.updateProjectionMatrix(); }
+  if (cam.state === 'dive' && performance.now() - cam.diveT0 > 1150 && !$('#handoff').classList.contains('done')) $('#handoff').classList.add('done');
+  // environment follows the lineage factor
+  const k = lineage.k; scene.background.copy(BG_TABLE).lerp(BG_GRAPH, k); keyLight.intensity = lerp(2.3, .35, k); fill.intensity = lerp(.55, .12, k); scene.environmentIntensity = lerp(.5, .16, k);
+  tableGroup.position.y = -k * 14; tableGroup.visible = k < .98; stars.material.opacity = k * .8;
+  updateFilaments(tAll); updateTags(W, H); updateReadout();
+  renderer.render(scene, camera);
+}
+
+/* =====================================================================
+   13. BOOT
+   ===================================================================== */
+buildTags(); renderTabs(); ui.hint.innerHTML = hintFor();
+if (renderer) {
+  layoutGraph(); buildFilaments(); resize(); aimOverhead(); cam.pos.snap(overheadPose().pos); cam.look.snap(overheadPose().look); camera.position.copy(overheadPose().pos);
+  const slug = (location.hash.match(/a=([\w-]+)/) || [])[1]; if (slug && artBySlug[slug]) setTimeout(() => enterInspect(artBySlug[slug]), 250);
+  if (location.hash === '#lineage') setTimeout(enterLineage, 300);
+  frame();
+}
+addEventListener('hashchange', () => { if (location.hash === '#lineage') { if (!lineage.on) enterLineage(); return; } const s = (location.hash.match(/a=([\w-]+)/) || [])[1]; if (s && artBySlug[s] && inspect.art?.e.slug !== s) enterInspect(artBySlug[s]); });
+// debugging / test handle
+window.__independents = { REG, EDGES, ADAPTERS, PORT_REPORT, arts, artBySlug, cam, lineage, inspect, enterInspect, leaveInspect, enterLineage, leaveLineage, enterDive, THREE, SHA, FSOL };
+</script>
+</body>
+</html>
