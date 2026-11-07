@@ -66,3 +66,9 @@
 .t-zine .verdict { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) rotate(-7deg); z-index: 7; border: 6px solid var(--red); color: var(--red); background: rgba(228,226,220,.92); padding: 6px 20px; font: 700 clamp(26px, 6vw, 56px)/1 inherit; font-family: inherit; text-transform: uppercase; letter-spacing: .05em; animation: zn-st .3s cubic-bezier(.2,1.6,.4,1); text-align: center; }
 @keyframes zn-st { from { transform: translate(-50%, -50%) rotate(-7deg) scale(1.8); opacity: 0; } }
 @media (max-width: 980px) { .t-zine .layout { grid-template-columns: 1fr; } .t-zine .lessons { grid-template-columns: 1fr; } .t-zine .sheet { transform: none; } .t-zine .anno { display: none; } }
+
+/* ── shear: ink the Censor could cut off ── */
+.t-zine .z.o1.loose { outline: 2px dashed var(--red); outline-offset: -4px; }
+.t-zine .z.o1.tear { background: repeating-linear-gradient(135deg, var(--red) 0 5px, var(--blk) 5px 10px); color: #fff; }
+.t-zine .legend { font-size: 11px; color: #444; display: inline-flex; align-items: center; gap: 4px; }
+.t-zine .loose-key { display: inline-block; width: 11px; height: 11px; background: var(--blk); outline: 2px dashed var(--red); outline-offset: -3px; }

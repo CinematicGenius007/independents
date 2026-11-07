@@ -36,7 +36,8 @@
   const stage = document.getElementById('stage')
 
   /* ───────── router ───────── */
-  const TABS = [['overview', 'Overview'], ['cartel', 'Cartel of Cartographers'], ['bidding', 'Shadow Bidding'], ['lexicon', 'Lexicon Quarantine']]
+  const TABS = [['overview', 'Overview'], ['cartel', 'Cartel of Cartographers'], ['shadow', 'Shadow Bidding'], ['lexicon', 'Lexicon Quarantine']]
+  const ALIAS = { bidding: 'shadow', sb: 'shadow', cc: 'cartel', lq: 'lexicon', home: 'overview' } // old and short names still land
   const nav = document.querySelector('.tabs')
   const views = {}
   function go(name, focus) {
@@ -47,7 +48,21 @@
     window.scrollTo(0, 0); if (focus) stage.focus()
   }
   for (const [k, label] of TABS) nav.append(h('button', { role: 'tab', 'data-t': k, 'aria-selected': 'false', onclick: () => go(k, true) }, label))
-  addEventListener('hashchange', () => { const k = location.hash.slice(1); if (views[k] && document.body.dataset.table !== k) go(k) })
+  /* #cartel · #shadow · #lexicon pick a table. #sb1/… is a sealed link: it opens Shadow Bidding with the link desk
+     already reading it. (The fragment is never sent to a server, which is why the protocol lives there.) */
+  function route() {
+    const raw = location.hash.slice(1)
+    if (raw.startsWith(SB.LINK_TAG)) {
+      if (document.body.dataset.table !== 'shadow') go('shadow')
+      history.replaceState(null, '', '#shadow')
+      if (sb.deskOpen) sb.deskOpen('#' + raw)
+      return
+    }
+    const k = ALIAS[raw] || raw
+    if (views[k] && document.body.dataset.table !== k) go(k)
+    else if (!views[k] && raw && document.body.dataset.table === 'overview') history.replaceState(null, '', '#overview')
+  }
+  addEventListener('hashchange', route)
 
   /* ═══════════════════════ OVERVIEW ═══════════════════════ */
   function lineage(parents, child, caption) {
@@ -67,9 +82,9 @@
     return s
   }
   const MEASURED = {
-    cartel: [['hostile mergers per game (greedy ×3)', '7.8'], ['directors unseated, no treaties → with', '8.6 → 0.0'], ['score spread, no treaties → with', '2.8 → 1.9'], ['covenant deadlocks (discarding is never blocked)', 'impossible']],
-    bidding: [['Economist vs Greedy', '100 – 0'], ['Economist vs All-in', '66 – 35'], ['coins actually paid, Economist mirror', '3.4 / game'], ['tie coin lands on White', '48 %']],
-    lexicon: [['Poet wins, v1 rules (no anchor, no air rule)', '92 %'], ['Poet wins, final rules vs Denier', '50 %'], ['ink quarantined per game, v1 → final', '0.1 → 1.7'], ['games won by crossing the page (of 50 % won)', '38 %']],
+    cartel: [['average final score, first draft → now', '1.2 → 5.9'], ['hostile mergers per game (greedy ×3)', '7.4'], ['directors unseated, no treaties → all-diplomat table', '7.6 → 0.0'], ['third seat wins vs two diplomats, no buy-in → buy-in', '50 % → 40 %']],
+    bidding: [['Economist vs Greedy', '100 – 0'], ['Economist vs All-in', '66 – 35'], ['turns where going first is worth ≥ ½ a pawn', '≈ 35 %'], ['equilibrium bid on those turns (fictitious play)', '4.3 coins']],
+    lexicon: [['Poet wins vs the Denier, rotation removed → rotation that cuts', '78 % → 43 %'], ['ink quarantined per game, v1 → final', '0.1 → 3.5'], ['cells a turn severs from the poem per game', '3.9'], ['games won by crossing the page (of 43 % won)', '25 %']],
   }
   views.overview = () => {
     const card = (key, tag, title, body, parents, child, cap, facts, label) =>
@@ -77,15 +92,15 @@
         h('ul', { class: 'facts' }, facts.map(([a, b]) => h('li', {}, h('span', {}, a), h('b', {}, b)))), h('button', { class: 'go', onclick: () => go(key, true) }, label))
     return h('div', { class: 'ov' },
       h('h1', {}, 'Three games, each built from three old ones'),
-      h('p', { class: 'lede' }, 'Every table below runs the real rules engine in this page. There is no server, no account and no database: Cartel and Lexicon sync over WebRTC, and Shadow Bidding can be played entirely through links whose contents are sealed by a hash.'),
+      h('p', { class: 'lede' }, 'Every table below runs the real rules engine in this page. There is no server, no account and no database. Shadow Bidding can be played by two people entirely through pasted links whose contents are sealed by a hash (open the link desk on its table); Cartel and Lexicon are specified for WebRTC sync and played here against bots. Open #cartel, #shadow or #lexicon to land on a table.'),
       h('div', { class: 'ov-grid' },
         card('cartel', 'Three to four players · WebRTC', 'Cartel of Cartographers', 'A shared map where other people’s tiles feed your directors, a tile can start a hostile merger, and a promise you sign is enforced by deleting the moves that would break it.',
           [{ name: 'Carcassonne', keeps: 'shared tile map' }, { name: 'Tigris & Euphrates', keeps: 'hostile mergers' }, { name: 'Sidereal Confluence', keeps: 'binding promises' }], ['Covenants', 'a promise deletes moves', ''],
           'Each parent lends one rule. The new part is that the board itself enforces the promise.', MEASURED.cartel, 'Sit at the table'),
-        card('bidding', 'Two players · links or WebRTC', 'Shadow Bidding', 'Chess where both sides write a move and a sealed bid at once. The higher bid moves first, so the second move may find its piece gone. Tempo has a price, and the price is hidden.',
+        card('shadow', 'Two players · links or WebRTC', 'Shadow Bidding', 'Chess where both sides write a move and a sealed bid at once. The higher bid moves first, so the second move may find its piece gone. Tempo has a price, and the price is hidden.',
           [{ name: 'Chess', keeps: 'no luck, spatial tactics' }, { name: 'Modern Art', keeps: 'closed-fist bids' }, { name: 'Diplomacy', keeps: 'simultaneous orders' }], ['Sealed tempo', 'bid = who moves first', ''],
           'The bid does not buy a move. It buys the order in which two moves collide.', MEASURED.bidding, 'Open the ledger'),
-        card('lexicon', 'Two players · history in the link', 'Lexicon Quarantine', 'The Poet traces words through a 7×7 grid of letters and inks them. The Censor places stones and rotates blocks. Ink with one breath left is quarantined; stones with none are lifted.',
+        card('lexicon', 'Two players · history in the link', 'Lexicon Quarantine', 'The Poet traces words through a 7×7 grid of letters and inks them. The Censor places stones and rotates blocks. Ink with one breath left is quarantined; stones with none are lifted; and turning a 2×2 block cuts off any ink it separates from the poem’s body.',
           [{ name: 'Boggle', keeps: 'word-chain tracing' }, { name: 'Go', keeps: 'liberties and capture' }], ['Quarantine', 'a poem needs air', ''],
           'Boggle sets the Poet’s verb, Go sets the Censor’s. They meet on the same 49 cells.', MEASURED.lexicon, 'Pick up the typewriter')),
       h('h3', {}, 'How to read these numbers'),
@@ -139,6 +154,7 @@
         if (other === 0) { if (!cc.offers.some((o) => o.by === s)) cc.offers.push({ by: s, offer }) }
         else if (bots[other].accepts(st, other, offer)) { if (CC.sign(st, offer)) cc.log.push(`P${s + 1} & P${other + 1} sign: ${CC.describe(st, offer[0])}; ${CC.describe(st, offer[1])}.`) }
       }
+      for (const opt of bots[s].buyIns(st, s)) if (CC.buyIn(st, s, opt)) cc.log.push(`P${s + 1} buys into the treaty of P${opt.members[0] + 1} & P${opt.members[1] + 1} for one point.`)
       const { m, forced } = bots[s].move(st, s, HB.mulberry32(st.turn * 31 + 7))
       if (!m) { CC.skip(st); continue }
       ccPlay(s, m, forced)
@@ -157,7 +173,7 @@
       if (e.kind === 'tile') cc.log.push(`P${e.s + 1} lays ${c[e.c]} at ${'abcdefg'[e.x % 7]}${(e.x / 7 | 0) + 1}.`)
       if (e.kind === 'director') { cc.log.push(`P${e.s + 1} seats a ${c[e.c]} director.`); cc.flash.add(e.cell) }
       if (e.kind === 'score') cc.log.push(`  ${e.self ? 'P' + (e.owner + 1) + ' banks' : 'P' + (e.owner + 1) + ' is fed'} +1 ${c[e.c]}.`)
-      if (e.kind === 'merger') { cc.log.push(`MERGER (${c[e.k]}): realm of ${e.wn} beats ${e.ln}. P${e.loser + 1}'s director is unseated${e.spoil ? `, P${e.winner + 1} takes +1.` : '.'}`); cc.unseat.add(e.lose) }
+      if (e.kind === 'merger') { cc.log.push(`MERGER (${c[e.k]}): realm of ${e.wn} beats ${e.ln}. P${e.loser + 1}'s director is unseated${e.spoil ? `, P${e.winner + 1} takes +${st.o.spoil}.` : '.'}`); cc.unseat.add(e.lose) }
       if (e.kind === 'damages') cc.log.push('COVENANT BROKEN under duress: damages paid.')
       if (e.kind === 'fed') cc.log.push('Feed covenant honoured.')
       if (e.kind === 'expired') cc.log.push('A covenant expires.')
@@ -224,7 +240,7 @@
   function ccRegister(st) {
     const rows = [h('tr', {}, h('th', {}, 'Holder'), CC.COMM.map((n, k) => h('th', {}, h('span', { 'aria-hidden': 'true' }, CGLYPH[k] + ' '), n)), h('th', {}, 'Counts'))]
     for (let s = 0; s < 3; s++) {
-      const weak = st.score[s].map((v, k) => [v, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 2).map((x) => x[1])
+      const weak = st.score[s].map((v, k) => [v, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, st.o.count).map((x) => x[1])
       rows.push(h('tr', { class: s === 0 ? 'me' : '' }, h('td', {}, h('span', { class: 'who p' + s }), s === 0 ? 'You' : s === 1 ? 'P2 · greedy' : 'P3 · diplomat'),
         st.score[s].map((v, k) => h('td', { class: weak.includes(k) ? 'weak' : '' }, v)), h('td', { class: 'tot' }, CC.final(st, s))))
     }
@@ -250,7 +266,7 @@
                 h('button', { class: 'btn' + (cc.scenario === 'peace' ? ' on' : ''), onclick: () => { ccNew('lab', 'peace'); render() } }, 'Lab · same board, with a covenant')),
               h('p', { class: 'hint' }, status)),
             h('div', { class: 'side' },
-              h('section', { class: 'panel' }, h('h3', {}, 'Share register'), ccRegister(st), h('p', { class: 'hint' }, 'Only the ', h('b', {}, 'two weakest'), ' colours count (shaded). A director scores for its owner whenever ', h('b', {}, 'anyone'), ' lays its colour in the realm.')),
+              h('section', { class: 'panel' }, h('h3', {}, 'Share register'), ccRegister(st), h('p', { class: 'hint' }, 'Your ', h('b', {}, st.o.count === 3 ? 'three weakest' : 'two weakest'), ' colours count (shaded): you drop only your best. A director scores for its owner whenever ', h('b', {}, 'anyone'), ' lays its colour in the realm.')),
               h('section', { class: 'panel' }, h('h3', {}, 'Your hand'),
                 h('div', { class: 'hand' }, st.hands[0].map((c, i) => h('button', { class: 'tilebtn c' + c, 'aria-pressed': String(cc.sel === i), 'aria-label': CC.COMM[c] + ' tile', title: CC.COMM[c], disabled: !v.mine, onclick: () => { cc.sel = cc.sel === i ? null : i; render() } }, CGLYPH[c])),
                   h('span', { class: 'hint' }, `bag ${st.bag.length}`)),
@@ -263,8 +279,8 @@
               h('section', { class: 'panel' }, h('h3', {}, 'Ledger tape'), h('div', { class: 'tape', role: 'log' }, cc.log.slice(-40).reverse().map((l) => h('div', { class: /MERGER|BROKEN/.test(l) ? 'war' : '' }, l)))))),
           h('div', { class: 'lessons' },
             h('div', { class: 'less' }, h('b', {}, 'Carcassonne'), 'One shared map. Tiles that touch form a realm, and a lone tile founds a new one.'),
-            h('div', { class: 'less' }, h('b', {}, 'Tigris & Euphrates'), 'A tile that joins two realms holding the same colour of director starts a war. The bigger stock of that colour wins; the loser is unseated and the winner takes a point.'),
-            h('div', { class: 'less' }, h('b', {}, 'Sidereal Confluence'), 'A covenant is a signed promise the engine enforces. Break it? You cannot. The hatched squares are the promise.'))))
+            h('div', { class: 'less' }, h('b', {}, 'Tigris & Euphrates'), 'A tile that joins two realms holding the same colour of director starts a war. The bigger stock of that colour wins; the loser is unseated and the winner takes +2.'),
+            h('div', { class: 'less' }, h('b', {}, 'Sidereal Confluence'), 'A covenant is a signed promise the engine enforces. Break it? You cannot. The hatched squares are the promise. A third seat can buy into a treaty between two others for one point.'))))
     }
     function render() { cc.render() }
     render()
@@ -288,6 +304,14 @@
     }
     if (!st.cov.length && !cc.offers.length) wrap.append(h('p', { class: 'hint' }, 'None in force.'))
     st.cov.forEach((cv) => wrap.append(h('div', { class: 'cov' }, h('span', {}, CC.describe(st, cv)), h('i', {}, cv.left + (cv.left === 1 ? ' turn' : ' turns') + ' left'))))
+    // a treaty between two OTHER seats can be joined for one point: you promise each of them what they promised each other
+    const buy = st.mover === 0 && !st.over && !cc.busy ? CC.buyInOptions(st, 0) : []
+    for (const opt of buy) {
+      const kind = { nomerge: 'no-merge', embargo: 'embargo' }[opt.kind]
+      wrap.append(h('div', { class: 'cov buyin' }, h('span', {}, `P${opt.members[0] + 1} and P${opt.members[1] + 1} hold a ${kind} treaty for ${opt.left} more turn${opt.left === 1 ? '' : 's'}. Join it: they keep their word to you, you keep yours to them.`),
+        h('span', {}, h('button', { class: 'btn seal', onclick: () => { if (CC.buyIn(st, 0, opt)) { cc.log.push(`You buy into the treaty of P${opt.members[0] + 1} & P${opt.members[1] + 1} for one point.`); toast('Bought in. One point paid from your weakest colour.') } else toast('You cannot buy in now.'); render() } }, 'Buy in · 1 point'))))
+    }
+    if (!buy.length && st.cov.some((c) => c.from !== 0 && c.to !== 0) && st.o.buyIn) wrap.append(h('p', { class: 'hint' }, 'Treaty between the others: you can buy in for one point once you hold a point and both of them have room for another covenant.'))
     const sel = (opts, val, on) => h('select', { onchange: (e) => on(e.target.value) }, opts.map(([v, l]) => h('option', { value: v, selected: String(v) === String(val) }, l)))
     wrap.append(h('div', { class: 'row' },
       sel([['nomerge', 'will not merge'], ['embargo', 'will not build beside'], ['feed', 'will feed']], d.kind, (v) => { d.kind = v; render() }),
@@ -308,10 +332,10 @@
   }
 
   /* ═══════════════════════ 2. SHADOW BIDDING ═══════════════════════ */
-  const sb = { st: null, bot: 'economist', mode: 'ledger', from: null, to: null, bid: 0, log: [], last: null, lab: null, seed: 1, matchId: null, busy: false, scenario: null, auction: null }
+  const sb = { st: null, bot: 'economist', mode: 'ledger', from: null, to: null, bid: 0, log: [], last: null, lab: null, seed: 1, matchId: null, busy: false, scenario: null, auction: null, audit: null }
   const sqn = (i) => 'abcde'[i % 5] + (5 - ((i / 5) | 0))
   function sbNew(scenario) {
-    sb.st = SB.newGame({ mode: sb.mode }); sb.from = sb.to = null; sb.bid = 0; sb.log = []; sb.last = null; sb.lab = null; sb.auction = null; sb.scenario = scenario || null
+    sb.st = SB.newGame({ mode: sb.mode }); sb.from = sb.to = null; sb.bid = 0; sb.log = []; sb.last = null; sb.lab = null; sb.auction = null; sb.audit = null; sb.scenario = scenario || null
     sb.matchId = rnd16().slice(0, 4); sb.seed = (Math.random() * 1e9) | 0
     if (scenario === 'duel') {
       const b = Array(25).fill(null)
@@ -322,7 +346,7 @@
   }
   const isCap = (st, m) => !!st.b[m.t]
   function sbMyMoves() { return SB.movesFor(sb.st.b, 0) }
-  views.bidding = () => {
+  views.shadow = () => {
     if (!sb.st) sbNew()
     const root = h('div', { class: 'table t-bid' }), wrap = h('div', { class: 'wrap' }); root.append(wrap)
     sb.render = () => {
@@ -351,6 +375,7 @@
             h('div', { class: 'scn', style: { marginLeft: 0 } },
               h('button', { class: 'tbtn', onclick: () => { sbNew(); sb.render() } }, 'New game'),
               h('button', { class: 'tbtn' + (sb.scenario === 'duel' ? ' on' : ''), onclick: () => { sbNew('duel'); sb.render() } }, 'Sudden death'),
+              h('button', { class: 'tbtn desk-open', onclick: () => sb.deskOpen() }, '✉ Paste / inspect a sealed link'),
               h('span', { class: 'sub', style: { margin: 0 } }, 'Opponent:'),
               ['greedy', 'economist', 'allin'].map((k) => h('button', { class: 'tbtn' + (sb.bot === k ? ' on' : ''), onclick: () => { sb.bot = k; sb.render() } }, SB.bots[k].name)),
               h('span', { class: 'sub', style: { margin: 0 } }, 'Bids go to:'),
@@ -362,6 +387,7 @@
                 h('div', {}, h('span', { class: 'hd' }, `Dare · ${bot.name} (black)`), h('span', { class: 'big' }, foe), purse(foe, st.o.cap))),
               st.o.mode === 'pot' && h('p', { class: 'verdict' }, `Centre pot: ${st.pot} ducats, to whoever next captures.`)),
             sb.auction ? auctionView(sb.auction) : null,
+            sb.audit ? auditView(sb.audit) : null,
             !st.over && h('div', { class: 'order' },
               h('div', { class: 'lh' }, h('span', {}, 'Your sealed order'), h('span', {}, `vault limit ${st.o.cap}`)),
               h('div', { class: 'line' }, 'Move: ', h('b', {}, sb.from != null && sb.to != null ? `${st.b[sb.from] ? SB.GLYPH[st.b[sb.from]] : ''} ${sqn(sb.from)} → ${sqn(sb.to)}` : sb.from != null ? `${sqn(sb.from)} → pick a square` : 'pick a piece, then a square')),
@@ -376,6 +402,7 @@
           h('div', {}, h('b', {}, 'Modern Art'), 'The bid is a closed fist: you only learn what your rival paid after you paid yours. Coins are public; intent is not.'),
           h('div', {}, h('b', {}, 'Diplomacy'), 'Both orders are written before either is read, then resolved in a fixed order. The link protocol in this folio is what makes “before” checkable without a referee.'))))
     }
+    sb.dlg = deskDialog(); root.append(sb.dlg)
     sb.render()
     return root
   }
@@ -408,7 +435,7 @@
       seal: HB.b64u(SB.encodeLink({ matchId: sb.matchId, mode: st.o.mode, start: st.o.start, cap: st.o.cap, hist, pending: { kind: 'sealed', side: sealer, commit } })),
       open: HB.b64u(SB.encodeLink({ matchId: sb.matchId, mode: st.o.mode, start: st.o.start, cap: st.o.cap, hist, pending: { kind: 'opened', side: sealer, commit, order: order[1 - sealer] } })),
     }
-    const preBoard = st.b.slice()
+    const preBoard = st.b.slice(), pre = SB.clone(st)
     sb.auction = null; sb.render(); await sleep(150)
     const ev = SB.resolve(st, order, coin)
     links.reveal = HB.b64u(SB.encodeLink({ matchId: sb.matchId, mode: st.o.mode, start: st.o.start, cap: st.o.cap, hist: st.hist.slice(0, -1), pending: { kind: 'reveal', side: sealer, commit, order: order[sealer], nonce } }))
@@ -425,6 +452,7 @@
     lines.reverse().forEach((l) => sb.log.push(l)) // the journal is shown newest-first, so push in reverse
     sb.log.push({ n: turnNo + 1, text: `bids ${a.bids[0]}–${a.bids[1]}${a.tie ? ' (coin)' : ''}`, d: '', a: '' })
     sb.last = pieces
+    sb.audit = SB.analyseTurn(pre, order, 0) // a 1-ply payoff matrix solved by fictitious play: was the bid a read or a leak?
     const mover = first === 0 ? 'You' : SB.bots[sb.bot].name
     const fz = ev.filter((e) => e.kind === 'fizzle')
     sb.auction = { bids: a.bids, tie: a.tie, text: `${mover} move${first === 0 ? '' : 's'} first${a.pay ? `, paying ${a.pay}${st.o.mode === 'ledger' ? ' to the rival' : ' into the pot'}` : ''}.${fz.length ? ` ${fz[0].s === 0 ? 'Your' : 'Their'} move fizzled: the board had already changed.` : ''}` }
@@ -441,12 +469,194 @@
     const ok = HB.ctEqual(recomputed, L.commit)
     const short = (s) => (s.length > 70 ? s.slice(0, 54) + '…' + s.slice(-10) : s)
     box.append(
-      h('p', {}, h('span', { class: 'k' }, '1 · sealed by ' + sName), ` ${L.links.seal.length} chars. Carries only a hash:`), h('code', {}, hx(L.commit)),
-      h('p', {}, h('span', { class: 'k' }, '2 · opened by ' + oName), ` ${L.links.open.length} chars. Their order is plain: ${L.opener.f < 0 ? 'pass' : sqn(L.opener.f) + '→' + sqn(L.opener.t)}, bid ${L.opener.bid}.`),
-      h('p', {}, h('span', { class: 'k' }, '3 · revealed by ' + sName), ` ${L.links.reveal.length} chars. Adds the nonce:`), h('code', {}, short(hx(L.nonce)) + ' → ' + short(L.links.reveal)),
+      h('p', {}, h('span', { class: 'k' }, '1 · sealed by ' + sName), ` ${L.links.seal.length} chars. Carries only a hash:`, ' ', h('button', { class: 'tbtn mini', onclick: () => sb.deskOpen(L.links.seal) }, 'read in the desk')), h('code', {}, hx(L.commit)),
+      h('p', {}, h('span', { class: 'k' }, '2 · opened by ' + oName), ` ${L.links.open.length} chars. Their order is plain: ${L.opener.f < 0 ? 'pass' : sqn(L.opener.f) + '→' + sqn(L.opener.t)}, bid ${L.opener.bid}.`, ' ', h('button', { class: 'tbtn mini', onclick: () => sb.deskOpen(L.links.open) }, 'read in the desk')),
+      h('p', {}, h('span', { class: 'k' }, '3 · revealed by ' + sName), ` ${L.links.reveal.length} chars. Adds the nonce:`, ' ', h('button', { class: 'tbtn mini', onclick: () => sb.deskOpen(L.links.reveal) }, 'read in the desk')), h('code', {}, short(hx(L.nonce)) + ' → ' + short(L.links.reveal)),
       h('p', {}, h('span', { class: 'k' }, 'Check: '), `hash(match, turn, side, order${L.tampered ? ' with bid +1' : ''}, nonce) `, ok ? h('span', { class: 'good' }, '= the sealed hash ✓') : h('span', { class: 'bad' }, '≠ the sealed hash. SEAL BROKEN ✗')),
       h('div', { class: 'line' }, h('button', { class: 'tbtn', onclick: () => { L.tampered = !L.tampered; sb.render() } }, L.tampered ? 'Restore the bid' : 'Try to change the bid after sealing')))
     return box
+  }
+
+
+  /* ───────── audit: was the bid a sharp read or a leak? ───────── */
+  function auditView(an, title) {
+    const rows = []
+    an.eq.mix.forEach((p, k) => { if (p >= 0.01) rows.push(h('div', { class: 'mixrow' + (k === an.mine ? ' mine' : '') }, h('span', { class: 'k' }, k), h('span', { class: 'bar' }, h('i', { style: { width: Math.max(2, p * 100) + '%' } })), h('span', { class: 'p' }, Math.round(p * 100) + '%'), k === an.mine ? h('span', { class: 'you' }, '◂ your bid') : null)) })
+    const out = !(an.eq.mix[an.mine] >= 0.01)
+    return h('div', { class: 'audit ' + an.verdict },
+      h('div', { class: 'lh' }, h('span', {}, title || 'Audit · fictitious play'), h('span', {}, an.verdict)),
+      h('p', { class: 'verdict' }, SB.explainTurn(an)),
+      h('div', { class: 'mix', role: 'img', 'aria-label': 'Equilibrium bid mix: ' + an.eq.mix.map((p, k) => k + ' coins ' + Math.round(p * 100) + '%').filter((x, k) => an.eq.mix[k] >= 0.01).join(', ') },
+        h('div', { class: 'mixhead' }, 'equilibrium bid (coins) · share of the time'), rows, out && h('div', { class: 'mixrow mine' }, h('span', { class: 'k' }, an.mine), h('span', { class: 'bar' }), h('span', { class: 'p' }, '0%'), h('span', { class: 'you' }, '◂ your bid, outside the mix'))),
+      h('p', { class: 'fine' }, `Solved on a ${an.size[0]}×${an.size[1]} matrix of every move-and-bid pair, 1,500 rounds of fictitious play (the Sealed Orders technique). One coin is counted as ${an.coinValue} material: an assumption, not a measurement.`))
+  }
+
+  /* ───────── the sealed-link desk: paste a link, do the one thing it is waiting for ───────── */
+  const SECRETS = 'hb-sb1-secrets'
+  const vault = {
+    mem: {},
+    get(k) { try { const o = JSON.parse(localStorage.getItem(SECRETS) || '{}'); if (o[k]) return o[k] } catch (e) { /* storage may be blocked */ } return this.mem[k] },
+    set(k, v) { this.mem[k] = v; try { const o = JSON.parse(localStorage.getItem(SECRETS) || '{}'); o[k] = v; localStorage.setItem(SECRETS, JSON.stringify(o)) } catch (e) { /* kept in memory only */ } },
+  }
+  const dk = { text: '', link: null, role: null, err: '', pick: { from: null, to: null, bid: 0, pass: false }, out: null, done: null, openerText: '', openerOrder: null, body: null }
+  const baseUrl = () => location.href.split('#')[0]
+  const SIDE = ['White', 'Black']
+  const ROLE_TEXT = {
+    seal: 'Seal an order. You write a move and a bid, and send only a hash of them.',
+    respond: 'Answer in plain. The other side has sealed. You write your move and bid openly, and send them back.',
+    reveal: 'Reveal. They have answered. Open your seal by sending the order and the nonce you kept.',
+    verify: 'Verify. They opened their seal. Check the hash, then the turn plays.',
+    over: 'This match is over.',
+  }
+  function dkReset(keepText) { dk.link = null; dk.role = null; dk.err = ''; dk.out = null; dk.done = null; dk.openerText = ''; dk.openerOrder = null; dk.pick = { from: null, to: null, bid: 0, pass: false }; if (!keepText) dk.text = '' }
+  function dkRead(text) {
+    dkReset(true)
+    try { dk.link = SB.parseLink(text); dk.role = SB.deskRole(dk.link) } catch (e) { dk.err = e.message; dk.link = null }
+  }
+  function deskDialog() {
+    const dlg = h('dialog', { class: 'desk', 'aria-labelledby': 'desk-title' })
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close() })
+    dk.body = h('div', { class: 'deskbody' }); dlg.append(dk.body)
+    sb.deskOpen = (text) => {
+      if (text != null) { dk.text = text; dkRead(text) }
+      deskRender()
+      if (!dlg.open) { try { dlg.showModal() } catch (e) { dlg.setAttribute('open', '') } }
+    }
+    sb.deskClose = () => { try { dlg.close() } catch (e) { dlg.removeAttribute('open') } }
+    return dlg
+  }
+  function miniBoard(b, side, pick, onSquare) {
+    const order = [0, 1, 2, 3, 4]; if (side === 1) order.reverse()
+    const targets = pick && pick.from != null ? SB.movesFor(b, side).filter((m) => m.f === pick.from).map((m) => m.t) : []
+    const el = h('div', { class: 'mboard', role: onSquare ? 'grid' : 'img', 'aria-label': 'Board seen from ' + SIDE[side] })
+    for (const r of order) for (const c of order) {
+      const i = r * 5 + c, pc = b[i], cls = ['msq']
+      if ((r + c) % 2) cls.push('dk')
+      if (pick && pick.from === i) cls.push('sel'); if (pick && pick.to === i) cls.push('chosen'); if (targets.includes(i)) cls.push('tgt')
+      el.append(h(onSquare ? 'button' : 'div', { class: cls.join(' '), 'aria-label': sqn(i) + (pc ? ' ' + pc : ''), onclick: onSquare ? () => onSquare(i) : null }, pc && h('span', { class: 'pc ' + (pc === pc.toUpperCase() ? 'w' : 'b') }, SB.GLYPH[pc])))
+    }
+    return el
+  }
+  function orderPicker(st, side) {
+    const pk = dk.pick, max = Math.min(15, st.tr[side]), moves = SB.movesFor(st.b, side)
+    pk.bid = Math.min(pk.bid, max)
+    const click = (i) => {
+      const pc = st.b[i], mine = pc && (pc === pc.toUpperCase()) === (side === 0)
+      if (pk.from != null && moves.some((m) => m.f === pk.from && m.t === i)) { pk.to = i; pk.pass = false } else if (mine) { pk.from = pk.from === i ? null : i; pk.to = null } else toast('Pick one of your pieces, then a square it can reach.')
+      deskRender()
+    }
+    return {
+      ready: pk.pass || pk.to != null,
+      el: h('div', { class: 'picker' },
+        miniBoard(st.b, side, pk.pass ? null : pk, click),
+        h('div', { class: 'pickside' },
+          h('div', { class: 'line' }, 'Move: ', h('b', {}, pk.pass ? 'pass' : pk.from != null && pk.to != null ? `${SB.GLYPH[st.b[pk.from]]} ${sqn(pk.from)} → ${sqn(pk.to)}` : pk.from != null ? `${sqn(pk.from)} → pick a square` : 'pick a piece')),
+          h('div', { class: 'line' }, 'Bid: ', h('span', { class: 'step' }, h('button', { 'aria-label': 'lower bid', disabled: pk.bid <= 0, onclick: () => { pk.bid--; deskRender() } }, '−'), h('output', {}, pk.bid), h('button', { 'aria-label': 'raise bid', disabled: pk.bid >= max, onclick: () => { pk.bid++; deskRender() } }, '+')), h('span', { class: 'sub' }, `purse ${st.tr[side]} · only the first mover pays`)),
+          h('label', { class: 'line passbox' }, h('input', { type: 'checkbox', checked: pk.pass, onchange: (e) => { pk.pass = e.target.checked; deskRender() } }), ' pass instead of moving'))),
+      order: () => (pk.pass ? { f: -1, t: -1, bid: pk.bid } : { f: pk.from, t: pk.to, bid: pk.bid }),
+    }
+  }
+  function linkBox(out) {
+    const inp = h('input', { class: 'linkout', readonly: true, value: out.text, 'aria-label': out.label, onfocus: (e) => e.target.select() })
+    return h('div', { class: 'outbox' }, h('div', { class: 'lh' }, h('span', {}, out.label), h('span', {}, out.text.length + ' chars')), inp,
+      h('div', { class: 'row' }, h('button', { class: 'tbtn', onclick: async () => { try { await navigator.clipboard.writeText(out.text); toast('Copied. Send it to ' + out.to + '.') } catch (e) { inp.focus(); inp.select(); toast('Select and copy the link.') } } }, 'Copy link'),
+        h('span', { class: 'sub' }, out.tip)))
+  }
+  function turnResult(res, side) {
+    const a = res.ev[0], who = (s) => (s === side ? 'You' : SIDE[s])
+    const lines = [h('p', {}, h('b', {}, 'Auction: '), `bids ${a.bids[0]}–${a.bids[1]}${a.tie ? ` (tie, the coin chose ${SIDE[a.first]})` : ''}. ${SIDE[a.first]} moves first${a.pay ? `, paying ${a.pay}` : ''}.`)]
+    res.ev.slice(1).forEach((e) => {
+      if (e.kind === 'move') lines.push(h('p', { class: 'ev' }, `${who(e.s)}: ${SB.GLYPH[e.piece]} ${sqn(e.m.f)}${e.cap ? '×' : '–'}${sqn(e.m.t)}${e.promo ? '=Q' : ''}`))
+      if (e.kind === 'fizzle') lines.push(h('p', { class: 'ev fz' }, `${who(e.s)}: ${sqn(e.m.f)}→${sqn(e.m.t)} fizzled, the board had already changed`))
+      if (e.kind === 'pass') lines.push(h('p', { class: 'ev' }, `${who(e.s)}: passed`))
+      if (e.kind === 'pot') lines.push(h('p', { class: 'ev' }, `${who(e.s)} take${e.s === side ? '' : 's'} the pot, ${e.amt}`))
+    })
+    if (res.st.over) lines.push(h('p', { class: 'ev', style: { color: 'var(--wax)', fontWeight: 700 } }, res.st.over.winner < 0 ? 'Drawn.' : `${SIDE[res.st.over.winner]} takes the match (${res.st.over.reason}).`))
+    return h('div', { class: 'result' }, h('div', { class: 'lh' }, h('span', {}, 'Turn ' + (res.pre.turn + 1) + ' resolved'), h('span', {}, 'purses ' + res.st.tr.join(' · '))),
+      h('div', { class: 'resrow' }, miniBoard(res.st.b, side, null, null), h('div', {}, lines)),
+      auditView(SB.analyseTurn(res.pre, res.orders, side), 'Audit · this turn, for ' + SIDE[side]))
+  }
+  function deskRender() {
+    const body = dk.body; clear(body)
+    const L = dk.link, R = dk.role
+    const ta = h('textarea', { rows: 3, placeholder: 'Paste a link here: the whole address, the part after #sb1/, or just the code', 'aria-label': 'Sealed link', spellcheck: 'false', oninput: (e) => { dk.text = e.target.value } }, dk.text)
+    add(body, [
+      h('div', { class: 'deskhead' }, h('h3', { id: 'desk-title' }, 'Sealed-link desk'), h('button', { class: 'tbtn', 'aria-label': 'Close', onclick: () => sb.deskClose() }, '✕')),
+      h('p', { class: 'sub' }, 'Three links settle a turn, with no server between you: ', h('b', {}, '1 sealed'), ' (a hash of a move and a bid) → ', h('b', {}, '2 answered'), ' (the other side plays in plain) → ', h('b', {}, '3 revealed'), ' (the seal opens, the hash is checked, the turn plays). Paste whichever link you were sent and the desk does the next step.'),
+      ta,
+      h('div', { class: 'row' },
+        h('button', { class: 'wax small', onclick: () => { dkRead(ta.value); dk.text = ta.value; deskRender() } }, 'Inspect link'),
+        h('button', { class: 'tbtn', onclick: () => { dkReset(false); const l = SB.deskBegin(rnd16().slice(0, 4), { mode: sb.mode }); dk.link = l; dk.role = SB.deskRole(l); deskRender() } }, 'Start a new match as White'),
+        h('button', { class: 'tbtn', onclick: () => { dkReset(false); deskRender() } }, 'Clear')),
+      dk.err && h('p', { class: 'deskerr', role: 'alert' }, dk.err),
+    ])
+    if (!L) return
+    const st = R.st, mySide = R.side, p = L.pending
+    const pendingName = !p ? 'none (start of a turn)' : { sealed: 'link 1 · sealed', opened: 'link 2 · answered', reveal: 'link 3 · revealed' }[p.kind]
+    add(body, [
+      h('div', { class: 'facts' },
+        h('div', {}, h('span', {}, 'match'), h('b', {}, HB.hex(L.matchId))), h('div', {}, h('span', {}, 'turn'), h('b', {}, R.kind === 'over' ? 'over' : R.turn + 1)),
+        h('div', {}, h('span', {}, 'bids go to'), h('b', {}, L.mode === 'pot' ? 'centre pot' : 'rival’s purse')),
+        h('div', {}, h('span', {}, 'purses W · B'), h('b', {}, st.tr.join(' · '))),
+        h('div', {}, h('span', {}, 'history'), h('b', {}, L.hist.length + ' turns · chain ✓')),
+        h('div', {}, h('span', {}, 'this link'), h('b', {}, pendingName))),
+    ])
+    if (R.kind === 'over') {
+      add(body, [h('p', { class: 'verdict' }, st.over.winner < 0 ? 'Drawn.' : `${SIDE[st.over.winner]} took the match (${st.over.reason}).`), miniBoard(st.b, 0, null, null)]); return
+    }
+    add(body, [h('div', { class: 'whoami' }, h('b', {}, `You are ${SIDE[mySide]}. `), ROLE_TEXT[R.kind])])
+    const seeBoard = () => h('div', { class: 'resrow' }, miniBoard(st.b, mySide, null, null), h('div', { class: 'hist' }, L.hist.slice(-5).map((x, n) => h('p', {}, `${L.hist.length - Math.min(5, L.hist.length) + n + 1}. ${x.o.map((o) => (o && o.f >= 0 ? sqn(o.f) + '→' + sqn(o.t) : 'pass') + ' (' + ((o && o.bid) | 0) + ')').join(' · ')}`)), !L.hist.length && h('p', {}, 'No turns yet.')))
+    if (dk.done && R.kind === 'seal') add(body, [turnResult(dk.done.res, dk.done.side)])
+    if (R.kind === 'seal' || R.kind === 'respond') {
+      if (dk.out) { add(body, [linkBox(dk.out), h('p', { class: 'sub' }, R.kind === 'seal' ? 'Keep this tab or browser: the nonce that opens your seal is saved here. When they answer, paste link 2 above.' : 'Now wait for link 3 and paste it here.')]); return }
+      const pk = orderPicker(st, mySide)
+      add(body, [pk.el,
+        h('div', { class: 'row' }, h('button', { class: 'wax', disabled: !pk.ready, onclick: () => {
+          try {
+            if (R.kind === 'seal') {
+              const r = SB.deskSeal(L, pk.order(), rnd16()); vault.set('seal:' + HB.hex(r.link.pending.commit), r.secret)
+              dk.out = { text: SB.linkText(r.link, baseUrl()), label: 'Link 1 · sealed', to: SIDE[1 - mySide], tip: 'Carries a hash of your move and bid. It cannot be read, and it cannot be changed later.' }
+            } else {
+              const r = SB.deskRespond(L, pk.order()); vault.set('open:' + HB.hex(L.pending.commit), r.secret)
+              dk.out = { text: SB.linkText(r.link, baseUrl()), label: 'Link 2 · answered', to: SIDE[1 - mySide], tip: 'Your move and bid, in plain. Their reveal will be checked against the hash they sent.' }
+            }
+            dk.err = ''
+          } catch (e) { dk.err = e.message }
+          deskRender() } }, R.kind === 'seal' ? 'Seal it →' : 'Answer in plain →')),
+        seeBoard()])
+      return
+    }
+    if (R.kind === 'reveal') {
+      if (dk.out) { add(body, [linkBox(dk.out), dk.done && turnResult(dk.done.res, mySide), h('p', { class: 'sub' }, 'The turn has played on your side too. Wait for their link 1 of the next turn.')]); return }
+      const sec = vault.get('seal:' + HB.hex(L.pending.commit))
+      add(body, [
+        h('p', { class: 'line' }, sec ? ['Your sealed order, kept in this browser: ', h('b', {}, sec.order.f < 0 ? 'pass' : `${sqn(sec.order.f)} → ${sqn(sec.order.t)}`), `, bid ${sec.order.bid}.`] : h('span', { class: 'deskerr' }, 'This browser does not hold the nonce for that seal. It was made in another browser, or the saved data was cleared. Open this link where you sealed it.')),
+        h('p', { class: 'line' }, `Their answer, in plain: ${L.pending.order.f < 0 ? 'pass' : sqn(L.pending.order.f) + ' → ' + sqn(L.pending.order.t)}, bid ${L.pending.order.bid}.`),
+        h('div', { class: 'row' }, h('button', { class: 'wax', disabled: !sec, onclick: () => {
+          try { const r = SB.deskReveal(L, sec); dk.done = { res: r }; dk.out = { text: SB.linkText(r.link, baseUrl()), label: 'Link 3 · revealed', to: SIDE[1 - mySide], tip: 'Adds your order and nonce. They recompute the hash; if it differs, the seal is broken.' }; dk.err = '' } catch (e) { dk.err = e.message }
+          deskRender() } }, 'Reveal →')),
+        seeBoard()])
+      return
+    }
+    if (R.kind === 'verify') {
+      const saved = vault.get('open:' + HB.hex(L.pending.commit)), openerOrder = (saved && saved.order) || dk.openerOrder
+      const re = HB.hex(SB.commitOf(L.matchId, R.turn, L.pending.side, L.pending.order, L.pending.nonce)), sealed = HB.hex(L.pending.commit)
+      const good = re === sealed
+      add(body, [
+        h('p', { class: 'line' }, `They reveal: ${L.pending.order.f < 0 ? 'pass' : sqn(L.pending.order.f) + ' → ' + sqn(L.pending.order.t)}, bid ${L.pending.order.bid}.`),
+        h('div', { class: 'hashes' }, h('div', {}, h('span', {}, 'sealed hash they sent first'), h('code', {}, sealed)), h('div', {}, h('span', {}, 'hash recomputed from what they revealed'), h('code', {}, re)),
+          h('p', { class: good ? 'good' : 'bad' }, good ? 'The hashes match. The order is the one they sealed.' : 'SEAL BROKEN. The order does not match the hash. They changed their move or bid after seeing yours.')),
+        !openerOrder && good && h('div', {}, h('p', { class: 'sub' }, 'This browser does not remember the answer you sent. Paste link 2 (the one you sent) to supply it.'),
+          h('textarea', { rows: 2, 'aria-label': 'Link 2', placeholder: 'Paste link 2 here', oninput: (e) => { dk.openerText = e.target.value } }, dk.openerText),
+          h('div', { class: 'row' }, h('button', { class: 'tbtn', onclick: () => { try { const o = SB.openerOrderFrom(SB.parseLink(dk.openerText), L.pending.commit); if (!o) throw new Error('that link does not match this seal'); dk.openerOrder = o; dk.err = '' } catch (e) { dk.err = e.message } deskRender() } }, 'Use link 2'))),
+        h('div', { class: 'row' }, h('button', { class: 'wax', disabled: !good || !openerOrder, onclick: () => {
+          const d = SB.deskVerify(L, openerOrder)
+          if (!d.ok) dk.err = d.why
+          else { dk.done = { res: d, side: mySide }; dk.link = d.next; dk.role = SB.deskRole(d.next); dk.out = null; dk.pick = { from: null, to: null, bid: 0, pass: false }; dk.err = ''; dk.text = SB.linkText(d.next, baseUrl()) }
+          deskRender() } }, 'Verify and play the turn →')),
+        seeBoard()])
+      return
+    }
   }
 
   /* ═══════════════════════ 3. LEXICON QUARANTINE ═══════════════════════ */
@@ -469,11 +679,12 @@
     lqRoundEnd(); lq.busy = false; lq.render()
   }
   function lqAct(a) {
-    const st = lq.st, before = st.stats.captured
+    const st = lq.st, before = st.stats.captured, shBefore = st.stats.sheared
     LQ.censorApply(st, a)
     lq.fresh = new Set([a.cell])
     if (a.k === 'rot') { const c = a.cell; lq.fresh = new Set([c, c + 1, c + 7, c + 8]) }
     lq.log.push({ t: a.k === 'rot' ? `Censor rotates the block at ${'abcdefg'[a.cell % 7]}${(a.cell / 7 | 0) + 1}.` : `Censor strikes ${'abcdefg'[a.cell % 7]}${(a.cell / 7 | 0) + 1}.`, r: false })
+    if (st.stats.sheared > shBefore) lq.log.push({ t: `SHEARED: ${st.stats.sheared - shBefore} cell(s) of ink were cut from the poem’s body by the turn and die.`, r: true })
     if (st.stats.captured > before) lq.log.push({ t: `QUARANTINE: ${st.stats.captured - before} cell(s) of ink lose their air and die.`, r: true })
   }
   function lqRoundEnd() {
@@ -493,11 +704,12 @@
       const myTurnPoet = lq.role === 'poet' && !st.over && !lq.busy
       const myTurnCen = lq.role === 'censor' && !st.over && !lq.busy
       const path = lq.path, ev = path.length ? LQ.evalPath(st, path) : null
-      const pv = new Set()
-      if (myTurnCen && lq.mode === 'rot' && lq.hover >= 0) { const r = (lq.hover / 7) | 0, c = lq.hover % 7, tl = Math.min(r, 5) * 7 + Math.min(c, 5); [tl, tl + 1, tl + 7, tl + 8].forEach((x) => pv.add(x)) }
+      const pv = new Set(), tear = new Set(); let prev = null
+      if (myTurnCen && lq.mode === 'rot' && lq.hover >= 0) { const r = (lq.hover / 7) | 0, c = lq.hover % 7, tl = Math.min(r, 5) * 7 + Math.min(c, 5); [tl, tl + 1, tl + 7, tl + 8].forEach((x) => pv.add(x)); prev = LQ.previewRot(st, tl); prev.tornFrom.forEach((x) => tear.add(x)) }
+      const body = st.o.shear ? LQ.mainBody(st) : null // ink outside it can be cut off by a turn
       const cells = []
       for (let i = 0; i < 49; i++) {
-        const o = st.own[i], cls = ['z', 'o' + o]; if (path.includes(i)) cls.push('path'); if (pv.has(i)) cls.push('rotpv'); if (lq.fresh.has(i) && o === 2) cls.push('newbar'); if (lq.fresh.has(i) && lq.mode === 'rot') cls.push('flip')
+        const o = st.own[i], cls = ['z', 'o' + o]; if (path.includes(i)) cls.push('path'); if (pv.has(i)) cls.push('rotpv'); if (tear.has(i)) cls.push('tear'); if (body && o === 1 && !body.has(i)) cls.push('loose'); if (lq.fresh.has(i) && o === 2) cls.push('newbar'); if (lq.fresh.has(i) && lq.mode === 'rot') cls.push('flip')
         if ((myTurnPoet && o < 2) || (myTurnCen && (lq.mode === 'rot' || o === 0))) cls.push('tgt')
         const kids = [st.ch[i]]
         if (o === 1) kids.push(h('small', {}, LQ.value(st.ch[i])))
@@ -506,6 +718,7 @@
         cells.push(h('button', { class: cls.join(' '), 'aria-label': `${lqKey(i)} ${o === 2 ? 'blacked out' : o === 3 ? 'dead' : st.ch[i]}${o === 1 ? ' inked' : ''}`, onmouseenter: () => { if (lq.mode === 'rot') { lq.hover = i; lq.render() } }, onclick: () => lqClick(i) }, kids))
       }
       const poetDone = st.over && st.over.winner === 'poet'
+      lq.prev = prev
       add(sheet, [
         h('h2', {}, 'Lexicon ', h('s', {}, 'Quarantine')), h('p', { class: 'sub' }, 'A zine for two readers. One of you ', h('em', {}, 'writes'), ', one of you ', h('em', {}, 'redacts'), '. Ink needs air to live; stones need none; a block of letters can be turned a quarter-turn while nobody is looking.'),
         st.over && h('div', { class: 'verdict' }, poetDone ? (st.over.reason === 'crossing' ? 'The page is crossed' : 'Published') : st.over.reason === 'silenced' ? 'Silenced' : 'Suppressed'),
@@ -517,13 +730,14 @@
             h('section', { class: 'card' }, h('h3', {}, 'Progress'), h('div', { class: 'meter', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': st.o.target, 'aria-valuenow': Math.max(0, st.score) }, h('i', { style: { width: Math.min(100, Math.max(0, st.score) / st.o.target * 100) + '%' } })),
               h('div', { class: 'nums' }, h('span', {}, `${st.score} pts`), h('span', {}, `target ${st.o.target} · or cross the page`)),
               h('div', { class: 'rounds', 'aria-label': 'rounds' }, Array.from({ length: st.o.rounds }, (_, i) => h('span', { class: i < st.round ? 'done' : i === st.round && !st.over ? 'now' : '' }, i + 1))),
-              h('div', { class: 'nums' }, h('span', {}, lq.role === 'censor' ? (LQ.canRotate(st) ? 'rotation ready' : 'rotation jammed one more round') : '')) ),
+              h('div', { class: 'nums' }, h('span', {}, lq.role === 'censor' ? (LQ.canRotate(st) ? 'rotation ready' : 'rotation jammed one more round') : ''), body && h('span', { class: 'legend' }, h('i', { class: 'loose-key' }), ' dashed = not joined to the main body')),
+              prev && h('div', { class: 'why' + (prev.torn.length ? ' bad' : '') }, prev.torn.length ? `Turning here would cut ${prev.torn.length} cell${prev.torn.length === 1 ? '' : 's'} off the body: they die, −${prev.lost} points.` : 'Turning here would cut nothing.')),
             lq.role === 'poet' ? poetCard(st, ev, myTurnPoet) : censorCard(st, myTurnCen),
             h('section', { class: 'card' }, h('h3', {}, 'Minutes'), h('div', { class: 'log', role: 'log' }, lq.log.slice(-30).reverse().map((l) => h('div', { class: l.r ? 'r' : '' }, l.t)))))),
         h('div', { class: 'lessons' },
           h('div', {}, h('b', {}, 'Boggle'), 'Words run through touching cells, diagonals included, no cell twice in a word. Later words must pass through your own ink: a poem grows from itself.'),
           h('div', {}, h('b', {}, 'Go'), 'Ink groups connect only orthogonally. The number in red is a group’s air. At one, it is quarantined: the Censor does not need to surround, only to threaten.'),
-          h('div', {}, h('b', {}, 'Rotation'), 'A 2×2 block turns a quarter-turn, ink and stones with it. It never changes a letter, only who is next to whom.'))
+          h('div', {}, h('b', {}, 'Rotation'), 'A 2×2 block turns a quarter-turn for one of your two actions, then jams for a round. Ink that the turn cuts away from the poem’s main body dies. Keep your ink joined, or keep it out of the Censor’s 2×2s.'))
       ])
     }
     lq.render()
@@ -540,7 +754,7 @@
   function censorCard(st, mine) {
     const left = st.o.censorActions - lq.acts.length
     return h('section', { class: 'card' }, h('h3', {}, 'Your bars'),
-      h('div', { class: 'why' }, !mine ? (st.over ? '' : 'The Poet is typing…') : `${left} action${left === 1 ? '' : 's'} left. Black out a letter, or turn a 2×2 block. Watch the red numbers: strike the last breaths of a group.`),
+      h('div', { class: 'why' }, !mine ? (st.over ? '' : 'The Poet is typing…') : `${left} action${left === 1 ? '' : 's'} left. Black out a letter, or turn a 2×2 block (one action; it cuts ink loose from the main body). Watch the red numbers: strike the last breaths of a group.`),
       h('div', { class: 'row' }, h('button', { class: 'bt' + (lq.mode === 'stone' ? ' on' : ''), disabled: !mine, onclick: () => { lq.mode = 'stone'; lq.render() } }, '█ Bar'),
         h('button', { class: 'bt' + (lq.mode === 'rot' ? ' on' : ''), disabled: !mine || !LQ.canRotate(st) || lq.acts.some((a) => a.k === 'rot'), onclick: () => { lq.mode = 'rot'; lq.render() } }, '↻ Turn block'),
         h('button', { class: 'bt', disabled: !mine || !lq.acts.length, onclick: lqEndCensor }, 'End turn')))
@@ -585,5 +799,5 @@
 
   /* ───────── boot ───────── */
   const start = location.hash.slice(1)
-  go(views[start] ? start : 'overview')
+  if (start.startsWith(SB.LINK_TAG)) { go('shadow'); route() } else go(views[ALIAS[start] || start] ? ALIAS[start] || start : 'overview')
 })()

@@ -83,3 +83,6 @@
 @keyframes cc-stamp { from { transform: translate(-50%, -50%) rotate(-9deg) scale(1.7); opacity: 0; } }
 .t-cartel .scn { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
 @media (max-width: 960px) { .t-cartel .layout { grid-template-columns: 1fr; } .t-cartel .lessons { grid-template-columns: 1fr; margin: 22px 0 0; } .t-cartel .head { padding: 6px 30px 12px; } .t-cartel .rose { display: none; } }
+
+/* ── buy-in: join a treaty between two other seats ── */
+.t-cartel .cov.buyin { background: rgba(31,74,50,.07); padding: 6px; border: 1px dashed var(--engr2); border-bottom: 1px dashed var(--engr2); margin: 4px 0; }

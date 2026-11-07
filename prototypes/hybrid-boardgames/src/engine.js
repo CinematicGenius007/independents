@@ -249,6 +249,108 @@ const HB = (() => {
     },
   }
 
+  /* ---- turn evaluator: a 1-ply payoff matrix solved by fictitious play ----
+     The same technique apps/sealed-orders/src/engine/analysis.ts uses: both sides repeatedly best-respond
+     to the other's history, and the empirical frequencies converge on an equilibrium of the zero-sum
+     matrix. Rows are White's (move, bid), columns Black's. A cell is the material swing for White when
+     that pair of sealed orders is resolved, plus `coinValue` per coin of treasury swing.
+
+     Resolving every cell would be (moves × bids)² resolves. It is not needed: the board outcome depends
+     only on (move, move, who goes first), so the board is resolved 2 × moves² times and the bids only
+     decide *who* goes first and *what it costs*, which is arithmetic. */
+  SB.fictitious = (matrix, rounds = 1500) => {
+    const R = matrix.length, C = matrix[0].length
+    const rc = new Array(R).fill(0), cc = new Array(C).fill(0), rp = new Array(R).fill(0), cp = new Array(C).fill(0)
+    for (let t = 0; t < rounds; t++) {
+      let br = 0; for (let i = 1; i < R; i++) if (rp[i] > rp[br]) br = i
+      let bc = 0; for (let j = 1; j < C; j++) if (cp[j] < cp[bc]) bc = j
+      rc[br]++; cc[bc]++
+      for (let i = 0; i < R; i++) rp[i] += matrix[i][bc]
+      for (let j = 0; j < C; j++) cp[j] += matrix[br][j]
+    }
+    const row = rc.map((x) => x / rounds), col = cc.map((x) => x / rounds)
+    // value bracket: what the row mix guarantees (worst column) and what the column mix concedes (best row)
+    let lo = Infinity, hi = -Infinity
+    for (let j = 0; j < C; j++) { let v = 0; for (let i = 0; i < R; i++) v += row[i] * matrix[i][j]; if (v < lo) lo = v }
+    for (let i = 0; i < R; i++) { let v = 0; for (let j = 0; j < C; j++) v += col[j] * matrix[i][j]; if (v > hi) hi = v }
+    return { row, col, lo, hi, value: (lo + hi) / 2 }
+  }
+  SB.turnMatrix = (pre, opts = {}) => {
+    const lam = opts.coinValue == null ? 0.5 : opts.coinValue
+    const o = pre.o, mv = [0, 1].map((s) => [null, ...SB.movesFor(pre.b, s)]) // null = pass
+    const mat0 = SB.material(pre.b, 0)
+    // out[a][b][first] = { dm: material swing for White, caps: [side that captured, in order] }
+    const out = mv[0].map((ma) => mv[1].map((mb) => [0, 1].map((first) => {
+      const s2 = SB.clone(pre); s2.over = null; s2.pot = 0
+      const ev = SB.resolve(s2, [ma ? { ...ma, bid: 0 } : null, mb ? { ...mb, bid: 0 } : null], first)
+      return { dm: SB.material(s2.b, 0) - mat0, caps: ev.filter((e) => e.kind === 'move' && e.cap).map((e) => e.s), over: s2.over }
+    })))
+    const bidsOf = (s) => Array.from({ length: Math.min(pre.tr[s], 15) + 1 }, (_, b) => b)
+    const bw = bidsOf(0), bb = bidsOf(1)
+    const cell = (a, b, x, y) => { // White plays move a with bid x, Black move b with bid y
+      const w = Math.min(x, pre.tr[0]), k = Math.min(y, pre.tr[1])
+      const tie = w === k, firsts = tie ? [0, 1] : [w > k ? 0 : 1]
+      let v = 0
+      for (const first of firsts) {
+        const p = first === 0 ? w : k, r = out[a][b][first], tr = pre.tr.slice()
+        tr[first] -= p
+        let pot = pre.pot
+        if (o.mode === 'ledger') tr[1 - first] += p; else pot += p
+        if (o.mode === 'pot' && r.caps.length && pot) { tr[r.caps[0]] += pot; pot = 0 }
+        for (let s = 0; s < 2; s++) tr[s] = Math.min(o.cap, tr[s] + o.income)
+        v += r.dm + lam * ((tr[0] - tr[1]) - (pre.tr[0] - pre.tr[1]))
+      }
+      return v / firsts.length
+    }
+    const rows = [], cols = []
+    mv[0].forEach((m, a) => bw.forEach((x) => rows.push({ a, m, bid: x })))
+    mv[1].forEach((m, b) => bb.forEach((y) => cols.push({ b, m, bid: y })))
+    const matrix = rows.map((r) => cols.map((c) => cell(r.a, c.b, r.bid, c.bid)))
+    return { rows, cols, matrix, mv, out, cell, lam }
+  }
+  /* analyse a resolved turn. `pre` is the position BEFORE it (clone it before SB.resolve), `orders` the
+     two sealed orders as played, `side` the player the report is written for. */
+  SB.analyseTurn = (pre, orders, side, opts = {}) => {
+    const T = SB.turnMatrix(pre, opts), sg = side === 0 ? 1 : -1
+    const idx = (s, ord) => T.mv[s].findIndex((m) => (!m && (!ord || ord.f < 0)) || (m && ord && m.f === ord.f && m.t === ord.t))
+    const a = idx(0, orders[0]), b = idx(1, orders[1])
+    const bidW = Math.min(orders[0] ? orders[0].bid | 0 : 0, pre.tr[0]), bidB = Math.min(orders[1] ? orders[1].bid | 0 : 0, pre.tr[1])
+    const mine = side === 0 ? bidW : bidB, theirs = side === 0 ? bidB : bidW
+    // what going first was worth for THIS pair of moves (material only, no coins)
+    const o2 = T.out[a][b]
+    const worth = sg * (o2[side].dm - o2[1 - side].dm)
+    // equilibrium mixture over the whole matrix
+    const eq = SB.fictitious(T.matrix, opts.rounds || 1500)
+    const mixOf = (probs, list, n) => { const m = new Array(n + 1).fill(0); probs.forEach((p, i) => (m[list[i].bid] += p)); return m }
+    const myMix = side === 0 ? mixOf(eq.row, T.rows, Math.min(pre.tr[0], 15)) : mixOf(eq.col, T.cols, Math.min(pre.tr[1], 15))
+    const support = myMix.map((p, k) => [k, p]).filter(([, p]) => p >= 0.05).map(([k]) => k)
+    const mean = myMix.reduce((x, p, k) => x + p * k, 0)
+    // hindsight: with the same move, which bid would have been best against what the rival actually did?
+    const my = side === 0 ? a : b, their = side === 0 ? b : a
+    const mybids = Array.from({ length: Math.min(pre.tr[side], 15) + 1 }, (_, k) => k)
+    const val = (k) => sg * (side === 0 ? T.cell(my, their, k, theirs) : T.cell(their, my, theirs, k))
+    let bestK = 0, bestV = -1e9
+    for (const k of mybids) { const v = val(k); if (v > bestV + 1e-9) { bestV = v; bestK = k } }
+    const got = val(mine), regret = bestV - got
+    const wentFirst = mine > theirs ? true : mine < theirs ? false : null
+    let verdict, text
+    const w = Math.abs(worth) < 0.005 ? 0 : worth
+    const fw = SB.fmtWorth(w)
+    if (regret < 0.05) {
+      verdict = 'sharp'
+      text = mine === 0 && w <= 0 ? 'No collision, no price: a bid of 0 was right.' : mine > theirs ? `Sharp: you bought the order for ${mine} when ${theirs + 1} would have done${mine === theirs + 1 ? ' (exactly the minimum)' : ''}.` : mine === 0 ? `Sharp: going first was not worth the price, so you did not pay.` : `Sharp read of their ${theirs}.`
+    } else if (mine > bestK) {
+      verdict = 'overpaid'
+      text = w <= 0 ? `Overpaid: going first was worth nothing here, and you paid ${mine}.` : `Overpaid by ${mine - bestK}: ${bestK} was the best bid against their ${theirs}.`
+    } else {
+      verdict = 'underbid'
+      text = `Underbid: against their ${theirs}, ${bestK} would have won an order worth ${fw}.`
+    }
+    return { side, worth: w, decisive: Math.abs(w) >= 50, mine, theirs, wentFirst, tie: mine === theirs, bestBid: bestK, regret, verdict, text, eq: { mix: myMix, support, lo: support[0], hi: support[support.length - 1], mean, value: sg * eq.value, gap: eq.hi - eq.lo }, size: [T.rows.length, T.cols.length], coinValue: T.lam }
+  }
+  SB.fmtWorth = (w) => (Math.abs(w) >= 50 ? (w > 0 ? 'the game (a king)' : 'losing the game (a king)') : `${w >= 0 ? '+' : '−'}${Math.abs(w).toFixed(1)} material`)
+  SB.explainTurn = (an) => `Going first on this turn was worth ${SB.fmtWorth(an.worth)}; equilibrium bid mix was [${an.eq.lo}..${an.eq.hi}] coins (mean ${an.eq.mean.toFixed(1)}). You bid ${an.mine}, they bid ${an.theirs}. ${an.text}`
+
   /* ---- stateless link codec ----
      bytes: ver(1) flags(1) matchId(4) start(1) cap(1) n(2) | n×4 history | chain(8) | pending(1+...) */
   SB.packOrder = (o) => (((o && o.f >= 0 ? o.f : 31) & 31) << 9) | (((o && o.t >= 0 ? o.t : 31) & 31) << 4) | (((o && o.bid) || 0) & 15)
@@ -306,6 +408,83 @@ const HB = (() => {
     return st
   }
 
+  /* ---- the link desk: a pure state machine for playing Shadow Bidding by pasting links ----
+     Three hops a turn. The sealer (side = turn mod 2) commits; the opener answers in plain; the sealer
+     reveals; the opener verifies and the next turn begins with the roles swapped. Nothing here touches
+     the DOM or storage: the caller keeps `secrets` (a Map-like keyed by commit hex) and feeds links back in. */
+  SB.LINK_TAG = 'sb1/'
+  SB.parseLink = (text) => {
+    let t = String(text || '').trim()
+    const hash = t.indexOf('#'); if (hash >= 0) t = t.slice(hash + 1)
+    if (t.startsWith(SB.LINK_TAG)) t = t.slice(SB.LINK_TAG.length)
+    t = t.replace(/\s+/g, '')
+    if (!t) throw new Error('nothing to read: paste a link')
+    if (!/^[A-Za-z0-9_-]+$/.test(t)) throw new Error('that is not a Shadow Bidding link (it has characters a link never carries)')
+    return SB.decodeLink(unb64u(t)) // throws 'history chain broken' / 'unknown link version'
+  }
+  SB.linkText = (link, base = '') => base + '#' + SB.LINK_TAG + b64u(SB.encodeLink(link))
+  SB.deskBegin = (matchId, opts = {}) => ({ matchId, mode: opts.mode || 'ledger', start: opts.start == null ? 5 : opts.start, cap: opts.cap == null ? 9 : opts.cap, hist: [], pending: null })
+  /* what the person holding this link must do next */
+  SB.deskRole = (link) => {
+    const st = SB.replay(link), turn = link.hist.length, p = link.pending
+    if (st.over) return { kind: 'over', side: -1, turn, st }
+    const sealer = turn % 2
+    if (!p) return { kind: 'seal', side: sealer, turn, st }
+    if (p.kind === 'sealed') return { kind: 'respond', side: 1 - p.side, turn, st }
+    if (p.kind === 'opened') return { kind: 'reveal', side: p.side, turn, st }
+    return { kind: 'verify', side: 1 - p.side, turn, st }
+  }
+  const orderOK = (st, side, o) => !o || o.f < 0 || SB.movesFor(st.b, side).some((m) => m.f === o.f && m.t === o.t)
+  const norm = (o) => (o && o.f >= 0 ? { f: o.f, t: o.t, bid: o.bid | 0 } : { f: -1, t: -1, bid: (o && o.bid) | 0 })
+  const bidOK = (st, side, o) => (o.bid | 0) >= 0 && (o.bid | 0) <= Math.min(15, st.tr[side])
+  SB.deskSeal = (link, order, nonce) => {
+    const r = SB.deskRole(link); if (r.kind !== 'seal') throw new Error('this link is not waiting for a seal')
+    const o = norm(order)
+    if (!orderOK(r.st, r.side, o)) throw new Error('that move is not legal for ' + (r.side ? 'Black' : 'White'))
+    if (!bidOK(r.st, r.side, o)) throw new Error('the bid must be between 0 and the purse (' + r.st.tr[r.side] + ')')
+    const commit = SB.commitOf(link.matchId, r.turn, r.side, o, nonce)
+    return { link: { ...link, pending: { kind: 'sealed', side: r.side, commit } }, secret: { kind: 'seal', turn: r.turn, side: r.side, order: o, nonce: hex(nonce) } }
+  }
+  SB.deskRespond = (link, order) => {
+    const r = SB.deskRole(link); if (r.kind !== 'respond') throw new Error('this link is not waiting for an answer')
+    const o = norm(order)
+    if (!orderOK(r.st, r.side, o)) throw new Error('that move is not legal for ' + (r.side ? 'Black' : 'White'))
+    if (!bidOK(r.st, r.side, o)) throw new Error('the bid must be between 0 and the purse (' + r.st.tr[r.side] + ')')
+    const p = link.pending
+    return { link: { ...link, pending: { kind: 'opened', side: p.side, commit: p.commit, order: o } }, secret: { kind: 'open', turn: r.turn, side: r.side, order: o } }
+  }
+  const unhex = (h) => Uint8Array.from(h.match(/../g).map((x) => parseInt(x, 16)))
+  const settle = (link, r, sealerOrder, openerOrder, nonce, commit) => {
+    const sealerSide = link.pending.side
+    const ord = sealerSide === 0 ? [sealerOrder, openerOrder] : [openerOrder, sealerOrder]
+    const coin = SB.coinOf(commit, openerOrder, nonce)
+    const pre = SB.clone(r.st), st = SB.clone(r.st)
+    const ev = SB.resolve(st, ord, coin)
+    return { pre, st, ev, orders: ord, coin, next: { matchId: link.matchId, mode: link.mode, start: link.start, cap: link.cap, hist: st.hist.slice(), pending: null } }
+  }
+  /* sealer, hop 3: needs the secret saved at hop 1. Returns the reveal link and the resolved turn. */
+  SB.deskReveal = (link, secret) => {
+    const r = SB.deskRole(link); if (r.kind !== 'reveal') throw new Error('this link is not waiting for a reveal')
+    if (!secret || secret.kind !== 'seal' || secret.turn !== r.turn || secret.side !== r.side) throw new Error('this browser does not hold the nonce for that seal (it was made somewhere else)')
+    const p = link.pending, nonce = unhex(secret.nonce)
+    if (!ctEqual(SB.commitOf(link.matchId, r.turn, r.side, secret.order, nonce), p.commit)) throw new Error('the saved order does not match the sealed hash')
+    const res = settle(link, r, secret.order, p.order, nonce, p.commit)
+    return { ...res, link: { ...link, pending: { kind: 'reveal', side: p.side, commit: p.commit, order: secret.order, nonce } } }
+  }
+  /* opener, hop 4: checks the seal, then resolves. `openerOrder` is the one it sent at hop 2 (from its own
+     saved secret, or read back out of link 2 if the person pastes that). */
+  SB.deskVerify = (link, openerOrder) => {
+    const r = SB.deskRole(link); if (r.kind !== 'verify') throw new Error('this link is not waiting for a verification')
+    const p = link.pending
+    const recomputed = SB.commitOf(link.matchId, r.turn, p.side, p.order, p.nonce)
+    if (!ctEqual(recomputed, p.commit)) return { ok: false, why: 'SEAL BROKEN: the order in this link does not hash to the commitment sent earlier. The sealer changed their mind.', recomputed }
+    if (!openerOrder) return { ok: false, need: 'opener', why: 'the seal is good, but this browser does not remember the answer you sent. Paste link 2 (the one you sent back) to supply it.', recomputed }
+    const res = settle(link, r, p.order, norm(openerOrder), p.nonce, p.commit)
+    return { ok: true, why: 'seal verified', recomputed, ...res }
+  }
+  /* read the opener's order back out of a pasted link 2 (the "opened" link carries it in plain) */
+  SB.openerOrderFrom = (link2, commit) => (link2.pending && link2.pending.kind === 'opened' && ctEqual(link2.pending.commit, commit) ? link2.pending.order : null)
+
   /* ═══════════════════════════════ 2. CARTEL OF CARTOGRAPHERS ═══════════════════════════════
      Shared tile map (Carcassonne), directors that score from other people's tiles and
      fight hostile mergers (Tigris & Euphrates), and covenants — binding promises the
@@ -313,7 +492,7 @@ const HB = (() => {
   const CC = {}
   CC.N = 7
   CC.COMM = ['Coal', 'Timber', 'Cattle', 'Grain']
-  CC.defaults = { seats: 3, perComm: 12, hand: 2, maxCov: 2, maxLeft: 3, covenants: true }
+  CC.defaults = { seats: 3, perComm: 12, hand: 3, maxCov: 2, maxLeft: 3, covenants: true, spoil: 2, buyIn: true, count: 3 }
 
   CC.newGame = (seed, opts = {}) => {
     const o = Object.assign({}, CC.defaults, opts)
@@ -324,7 +503,7 @@ const HB = (() => {
       o, seed, rng, bag: shuffle(rng, bag), tile: Array(49).fill(-1), dir: Array(49).fill(null),
       reserve: Array.from({ length: o.seats }, () => [true, true, true, true]),
       score: Array.from({ length: o.seats }, () => [0, 0, 0, 0]), hands: [], cov: [], covId: 1,
-      turn: 0, mover: 0, over: false, log: [], stats: { mergers: 0, removed: 0, forceMajeure: 0, broken: 0, signed: 0, fed: 0 },
+      turn: 0, mover: 0, over: false, log: [], stats: { mergers: 0, removed: 0, forceMajeure: 0, broken: 0, signed: 0, fed: 0, buyIns: 0 },
     }
     for (const x of [22, 23, 24]) st.tile[x] = st.bag.pop()
     for (let s = 0; s < o.seats; s++) st.hands.push([])
@@ -409,11 +588,13 @@ const HB = (() => {
 
   /* Tigris & Euphrates counts only your weakest colour. With four colours and ~15 tiles a head
    that is nearly always zero (measured: 0.00), so the rule here counts the two weakest. */
-  const weak = (p) => { const a = p.slice().sort((x, y) => x - y); return a[0] + a[1] + 0.2 * (a[2] + a[3]) }
+  /* `count` weakest colours count (default 3: you drop only your best). With 2 the measured average final was 1.3. */
+  const sortedAsc = (p) => p.slice().sort((x, y) => x - y)
+  const weak = (p, n = 3) => { const a = sortedAsc(p); let v = 0; a.forEach((x, i) => (v += i < n ? x : 0.2 * x)); return v }
   const softmin = weak
-  CC.value = (st, s) => softmin(st.score[s])
-  CC.finalKey = (st, s) => { const a = st.score[s].slice().sort((x, y) => x - y); return (a[0] + a[1]) * 1000 + a[2] + a[3] }
-  CC.final = (st, s) => { const a = st.score[s].slice().sort((x, y) => x - y); return a[0] + a[1] }
+  CC.value = (st, s) => weak(st.score[s], st.o.count)
+  CC.final = (st, s) => sortedAsc(st.score[s]).slice(0, st.o.count).reduce((x, y) => x + y, 0)
+  CC.finalKey = (st, s) => { const a = sortedAsc(st.score[s]); return CC.final(st, s) * 1000 + a.slice(st.o.count).reduce((x, y) => x + y, 0) }
   CC.winner = (st) => {
     let best = -1, bk = -1, tie = false
     for (let s = 0; s < st.o.seats; s++) { const k = CC.finalKey(st, s); if (k > bk) { bk = k; best = s; tie = false } else if (k === bk) tie = true }
@@ -456,7 +637,7 @@ const HB = (() => {
             const owner = st.dir[l.dx].p, wo = st.dir[win.dx].p
             st.reserve[owner][k] = true; st.dir[l.dx] = null; st.stats.removed++
             let spoil = false
-            if (owner !== wo) { st.score[wo][k]++; spoil = true }
+            if (owner !== wo) { st.score[wo][k] += st.o.spoil; spoil = true }
             ev.push({ kind: 'merger', k, win: win.dx, lose: l.dx, loser: owner, winner: wo, spoil, wn: win.n, ln: l.n })
           }
         }
@@ -493,6 +674,40 @@ const HB = (() => {
     st.stats.signed++
     return true
   }
+  /* Buy-in. Two seats have signed a mutual pair of the same kind (nomerge or embargo). A third seat may
+     join it: it pays ONE point (taken from its lowest non-empty colour, so it costs a point of final score)
+     and the pair becomes a triangle: the buyer and each member promise each other the same thing, for as
+     many turns as the pair has left. Nobody can veto it, because the members already carry the same
+     promise to each other. The point is burned. Without this, two signers shield each other and the
+     third seat is the only one a hostile merger can reach. */
+  CC.buyInOptions = (st, s) => {
+    if (!st.o.covenants || !st.o.buyIn || st.score[s].every((v) => v <= 0)) return []
+    const out = []
+    for (const a of st.cov) {
+      if (a.kind === 'feed' || a.from === s || a.to === s) continue
+      const b = st.cov.find((x) => x.from === a.to && x.to === a.from && x.kind === a.kind)
+      if (!b || a.from > a.to) continue // each pair once
+      if (st.cov.some((x) => (x.from === s && (x.to === a.from || x.to === a.to)) || (x.to === s && (x.from === a.from || x.from === a.to)))) continue
+      const left = Math.min(a.left, b.left)
+      const offer = [a.from, a.to].flatMap((m) => [{ from: s, to: m, kind: a.kind, left }, { from: m, to: s, kind: a.kind, left }])
+      if (!CC.canSignAll(st, offer)) continue
+      out.push({ members: [a.from, a.to], kind: a.kind, left, offer })
+    }
+    return out
+  }
+  CC.canSignAll = (st, cvs) => {
+    const sim = { cov: st.cov.slice(), o: st.o }
+    for (const cv of cvs) { if (!CC.canSign(sim, cv)) return false; sim.cov.push({ ...cv, id: -1 }) }
+    return true
+  }
+  CC.buyIn = (st, s, opt) => {
+    if (!CC.buyInOptions(st, s).some((o) => o.members.join() === opt.members.join() && o.kind === opt.kind)) return false
+    const low = st.score[s].map((v, k) => [v, k]).filter((x) => x[0] > 0).sort((x, y) => x[0] - y[0] || x[1] - y[1])[0][1]
+    st.score[s][low]--
+    for (const cv of opt.offer) st.cov.push({ ...cv, id: st.covId++ })
+    st.stats.buyIns++; st.stats.signed++
+    return true
+  }
   CC.describe = (st, cv) => {
     const n = (p) => 'P' + (p + 1)
     if (cv.kind === 'embargo') return `${n(cv.from)} will not build beside ${n(cv.to)}'s kingdoms`
@@ -517,11 +732,11 @@ const HB = (() => {
 
   function evalMove(st, s, m) {
     const sim = CC.clone(st)
-    const before = sim.score.map((p) => softmin(p))
+    const before = sim.score.map((p) => softmin(p, st.o.count))
     CC.apply(sim, s, m, false)
-    let v = softmin(sim.score[s]) - before[s]
+    let v = softmin(sim.score[s], st.o.count) - before[s]
     let others = 0
-    for (let t = 0; t < st.o.seats; t++) if (t !== s) others += softmin(sim.score[t]) - before[t]
+    for (let t = 0; t < st.o.seats; t++) if (t !== s) others += softmin(sim.score[t], st.o.count) - before[t]
     v -= 0.55 * (others / (st.o.seats - 1))
     // a director of my weakest colour is worth planting; so is one in a big realm
     if (m.d) { const low = st.score[s].indexOf(Math.min(...st.score[s])); v += m.d.c === low ? 0.5 : 0.25 }
@@ -537,7 +752,7 @@ const HB = (() => {
         for (const m of moves) { const v = evalMove(st, s, m) + rng() * 0.02 - (m.x < 0 ? 0.4 : 0); if (v > bv) { bv = v; best = m } }
         return { m: best, forced }
       },
-      offers: () => [], accepts: () => false,
+      offers: () => [], accepts: () => false, buyIns: () => [],
     },
     diplomat: {
       name: 'Diplomat',
@@ -553,6 +768,24 @@ const HB = (() => {
         return out
       },
       accepts(st, s, offer) { return CC.canSign(st, offer.find((c) => c.from === s)) && conflictWith(st, s, offer.find((c) => c.to === s).from) },
+      buyIns: () => [],
+    },
+    /* the excluded third seat: proposes nothing, signs nothing, but buys into a treaty that could reach it */
+    joiner: {
+      name: 'Joiner',
+      move(st, s, rng) { return CC.bots.greedy.move(st, s, rng) },
+      offers: () => [], accepts: () => false,
+      buyIns(st, s) { return CC.buyInOptions(st, s).filter((o) => o.members.some((m) => conflictWith(st, s, m)) && CC.final(st, s) >= 1).slice(0, 1) },
+    },
+    /* a Diplomat that also buys into other people's treaties when a hostile merger could reach it */
+    broker: {
+      name: 'Broker',
+      move(st, s, rng) { return CC.bots.greedy.move(st, s, rng) },
+      offers(st, s) { return CC.bots.diplomat.offers(st, s) },
+      accepts(st, s, offer) { return CC.bots.diplomat.accepts(st, s, offer) },
+      buyIns(st, s) {
+        return CC.buyInOptions(st, s).filter((o) => o.members.some((m) => conflictWith(st, s, m)) && CC.final(st, s) >= 1).slice(0, 1)
+      },
     },
   }
 
@@ -563,7 +796,7 @@ const HB = (() => {
      liberties are lifted. */
   const LQ = {}
   LQ.N = 7
-  LQ.defaults = { target: 60, rounds: 6, censorActions: 2, rotCool: 2, minLen: 3, anchor: true, libFloor: 1 }
+  LQ.defaults = { target: 60, rounds: 7, censorActions: 2, rotCool: 2, minLen: 3, anchor: true, libFloor: 1, shear: 'cut' }
   LQ.words = new Set(); LQ.trie = {}
   LQ.setWords = (list) => {
     LQ.words = new Set(list); LQ.trie = {}
@@ -603,7 +836,7 @@ const HB = (() => {
         if (path) { path.forEach((x, i) => (ch[x] = w[i])); planted++ }
       }
       for (let i = 0; i < 49; i++) if (!ch[i]) ch[i] = pick(rng, FILL.split(''))
-      const st = { o, seed, ch, own: Array(49).fill(0), pts: Array(49).fill(0), used: [], round: 0, score: 0, lastRot: -99, over: null, stats: { captured: 0, lifted: 0, rotations: 0, stones: 0 } }
+      const st = { o, seed, ch, own: Array(49).fill(0), pts: Array(49).fill(0), used: [], round: 0, score: 0, lastRot: -99, over: null, stats: { captured: 0, lifted: 0, rotations: 0, stones: 0, sheared: 0, shearedPts: 0 } }
       if (LQ.findWords(st).length >= 25) return st
     }
     throw new Error('no playable board for seed ' + seed)
@@ -685,7 +918,43 @@ const HB = (() => {
     const a = tl, b = tl + 1, c = tl + 8, d = tl + 7 // tl, tr, br, bl
     for (const k of ['ch', 'own', 'pts']) { const t = st[k][d]; st[k][d] = st[k][c]; st[k][c] = st[k][b]; st[k][b] = st[k][a]; st[k][a] = t }
   }
-  LQ.canRotate = (st) => st.round - st.lastRot >= st.o.rotCool
+  /* Shear. Ink has a main body: the biggest orthogonal group (ties: more points, then the lowest cell).
+     When a block is turned, every inked cell inside that block that is not part of the main body
+     afterwards is torn off: it turns to dead ink (own 3) and its points are lost. So a turn is a cut:
+     it kills stray ink that sits in the block, and it kills whatever the turn itself severs from the
+     body. Without `shear` the turn only moves things (v1 behaviour, which measured as no effect). */
+  LQ.mainBody = (st) => {
+    let best = null, bk = null
+    for (const g of LQ.groups(st, 1)) {
+      const pts = g.cells.reduce((a, x) => a + st.pts[x], 0), low = Math.min(...g.cells)
+      const k = [g.cells.length, pts, -low]
+      if (!bk || k[0] > bk[0] || (k[0] === bk[0] && (k[1] > bk[1] || (k[1] === bk[1] && k[2] > bk[2])))) { bk = k; best = g }
+    }
+    return new Set(best ? best.cells : [])
+  }
+  const blockOf = (tl) => [tl, tl + 1, tl + 7, tl + 8]
+  /* for shear 'cut': the cells that WERE in the body before the turn, tracked to where they land */
+  LQ.bodyAfterTurn = (st, tl) => {
+    const body = LQ.mainBody(st), out = new Set(), b = blockOf(tl) // tl, tr, bl(tl+7), br(tl+8)
+    const dest = { [tl]: tl + 1, [tl + 1]: tl + 8, [tl + 8]: tl + 7, [tl + 7]: tl } // clockwise
+    for (const x of body) out.add(dest[x] !== undefined ? dest[x] : x)
+    return out
+  }
+  LQ.shearBlock = (st, tl, was) => {
+    const body = LQ.mainBody(st), torn = []
+    for (const x of blockOf(tl)) if (st.own[x] === 1 && !body.has(x) && (st.o.shear !== 'cut' || !was || was.has(x))) { torn.push(x); st.score -= st.pts[x]; st.stats.shearedPts += st.pts[x]; st.pts[x] = 0; st.own[x] = 3 }
+    st.stats.sheared += torn.length
+    return torn
+  }
+  /* what a turn at `tl` would do, without doing it (the UI hatches these cells on hover) */
+  LQ.previewRot = (st, tl) => {
+    const s2 = LQ.clone(st); s2.stats = { ...st.stats }; LQ.rotate(s2, tl)
+    if (!st.o.shear) return { torn: [], tornFrom: [], lost: 0 }
+    const before = s2.score, torn = LQ.shearBlock(s2, tl, LQ.bodyAfterTurn(st, tl))
+    const from = { [tl + 1]: tl, [tl + 8]: tl + 1, [tl + 7]: tl + 8, [tl]: tl + 7 } // where each landing square came from
+    return { torn, tornFrom: torn.map((x) => from[x]), lost: before - s2.score }
+  }
+  LQ.canRotate = (st) => st.o.rotCool < 99 && st.round - st.lastRot >= st.o.rotCool // rotCool 99 = rotation removed (stone-only)
   LQ.censorActs = (st, rotLeft = true) => {
     const acts = []
     for (let i = 0; i < 49; i++) if (st.own[i] === 0) {
@@ -696,7 +965,11 @@ const HB = (() => {
     return acts
   }
   LQ.censorApply = (st, act) => {
-    if (act.k === 'rot') { LQ.rotate(st, act.cell); st.lastRot = st.round; st.stats.rotations++ } else {
+    if (act.k === 'rot') {
+      const was = st.o.shear ? LQ.bodyAfterTurn(st, act.cell) : null
+      LQ.rotate(st, act.cell); st.lastRot = st.round; st.stats.rotations++
+      if (st.o.shear) LQ.shearBlock(st, act.cell, was)
+    } else {
       if (st.own[act.cell] !== 0) return false
       st.own[act.cell] = 2; st.stats.stones++
     }
@@ -725,6 +998,25 @@ const HB = (() => {
           const cols = r.st.own.map((o, i) => (o === 1 ? i % 7 : -1)).filter((c) => c >= 0)
           const span = cols.length ? Math.max(...cols) - Math.min(...cols) : 0
           const v = w.gain + 1.5 * Math.min(minLib, 4) + 0.15 * totLib + 0.5 * span + (w.word < 'm' ? 0.001 : 0)
+          if (v > bv) { bv = v; best = w }
+        }
+        return best
+      },
+    },
+    /* a Poet that knows a turn is a cut: it counts ink outside the main body as a liability */
+    poetWary: {
+      name: 'Wary Poet',
+      move(st) {
+        const ws = LQ.legalPoet(st); let best = null, bv = -1e9
+        for (const w of ws) {
+          const r = LQ.poetMove(st, w); const gs = LQ.groups(r.st, 1)
+          const minLib = gs.length ? Math.min(...gs.map((g) => g.libs)) : 9
+          const totLib = gs.reduce((a, g) => a + g.libs, 0)
+          const body = LQ.mainBody(r.st); let loose = 0, looseVal = 0
+          r.st.own.forEach((o, i) => { if (o === 1 && !body.has(i)) { loose++; looseVal += r.st.pts[i] } })
+          const cols = r.st.own.map((o, i) => (o === 1 ? i % 7 : -1)).filter((c) => c >= 0)
+          const span = cols.length ? Math.max(...cols) - Math.min(...cols) : 0
+          const v = w.gain + 1.5 * Math.min(minLib, 4) + 0.15 * totLib + 0.5 * span - 0.25 * looseVal - 0.1 * loose + (w.word < 'm' ? 0.001 : 0)
           if (v > bv) { bv = v; best = w }
         }
         return best
@@ -778,8 +1070,8 @@ const HB = (() => {
         if (LQ.canRotate(st)) {
           let best = null, bv = 1e9
           for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
-            const s2 = LQ.clone(sim); LQ.rotate(s2, r * 7 + c)
-            const ws = LQ.findWords(s2); const v = ws.length ? Math.max(...ws.map((w) => w.gain)) : 0
+            const s2 = LQ.clone(sim); LQ.censorApply(s2, { k: 'rot', cell: r * 7 + c }) // through censorApply, so a shear counts
+            const ws = LQ.findWords(s2); const v = (ws.length ? Math.max(...ws.map((w) => w.gain)) : 0) + (s2.score - sim.score) * 0.8
             if (v < bv) { bv = v; best = r * 7 + c }
           }
           const a = { k: 'rot', cell: best }; out.push(a); LQ.censorApply(sim, a)
