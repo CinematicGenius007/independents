@@ -3000,6 +3000,11 @@ function showGame(id) {
   const tab = $(`#tab-${id}`);
   if (tab) tab.focus({ preventScroll: true });
 }
+// Root Explorer Dive In opens #deadlock, #byzantine or #gc, optionally followed by "&from=root&..." handoff params.
+const CS_ROUTES = { deadlock: 'dl', byzantine: 'by', gc: 'gc' };
+function csRouteHash() { const id = CS_ROUTES[location.hash.slice(1).split('&')[0]]; if (id) showGame(id); }
+queueMicrotask(csRouteHash); // after the script body, so the timers declared below exist
+addEventListener('hashchange', csRouteHash);
 $$('.index-tab').forEach(tab => {
   tab.addEventListener('click', () => showGame(tab.dataset.game));
   tab.addEventListener('keydown', e => {

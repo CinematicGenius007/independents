@@ -108,8 +108,11 @@ A small zero-dependency contract. Three artifacts per app, one of them mandatory
 }
 ```
 
-* `status`: `shipped | incoming | proposal`. Proposals live in `proposals/` and render as
-  bays, which is how the ten new games appear in the mock.
+* `status`: `shipped | incoming | prototype | proposal`. A `prototype` is a game that has a
+  runnable page next to the Explorer (the ten new games, under `prototypes/`) and gets a live
+  port plus a Dive In that really navigates. A `proposal` has no code; it lives in
+  `proposals/` and renders as a dormant bay. The mock currently has no bays: the ten games
+  that started life as placeholder bays are all real prototypes now (section 6).
 * `mechanism.primary` is one of five keys (below). `tags` are free text. Primary is
   mandatory so the table can be laid out; tags are what the graph can use when the
   five-way split is a poor fit (Sudoku / Ultimate TTT is the honest example: its primary
@@ -122,18 +125,25 @@ A small zero-dependency contract. Three artifacts per app, one of them mandatory
 
 The five mechanism keys, with their colours in the mock:
 
-| Key | Family | Members today | Proposed |
+| Key | Family | Shipped / incoming | New prototypes (live ports) |
 | --- | --- | --- | --- |
-| `seal` | Commit-Reveal Crypto | Sealed Orders, Hushword | Dead Drop, Cold Deck |
-| `p2p` | WebRTC P2P | Scribble Club, Azulejo | Relay Choir, Rumor Mill |
-| `automata` | Automata / Grammars | Fogwalk, Bloomwright, Tonguecracker | Acceptor, Parsewright |
-| `lockstep` | 60 Hz Fixed-Point Sim | Long Haul / Ballast (not yet on `main`) | Tether, Marble Tape |
-| `cellular` | Cellular / Emergent | Sudoku / Ultimate TTT | Quorum Moss, Sandpile |
+| `seal` | Commit-Reveal Crypto | Sealed Orders, Hushword | Byzantine Choir, Shadow Bidding |
+| `p2p` | WebRTC P2P | Scribble Club, Azulejo | Cartel of Cartographers |
+| `automata` | Automata / Grammars | Fogwalk, Bloomwright, Tonguecracker | Deadlock, Garbage Collector |
+| `lockstep` | 60 Hz Fixed-Point Sim | Long Haul / Ballast (not yet on `main`) | Driftwatch, Loomweight |
+| `cellular` | Cellular / Emergent | Sudoku / Ultimate TTT | Sporefront, Terrarium Hash, Lexicon Quarantine |
 
 Hushword is filed under `seal` because its link carries the secret and the contract, and
-selective redaction is the same shape as Merkle disclosure. Long Haul / Ballast has no
-directory on this branch; the mock builds its port from the brief and marks it
-*incoming*.
+selective redaction is the same shape as Merkle disclosure. Long Haul / Ballast is not on
+`main`; its port is written from `apps/longhaul` and `docs/BALLAST.md` in the author's
+working tree, and the entry is marked *incoming*.
+
+A game's row is the mechanism that decides it, not the full tag list. Byzantine Choir is
+tagged `automata` and `crypto` but sits in `seal` because its whole question is whether
+peers can be made to agree despite lies, which is what commitments exist to prevent.
+Lexicon Quarantine is tagged `automata` and `link` but sits in `cellular` because Go
+liberties are the textbook cell-local rule with a global consequence. The tags keep the
+other readings, so the lineage graph still draws both edges.
 
 ### 3.2 `independents.preview.js` (optional, the "Port")
 
@@ -165,7 +175,7 @@ Why this shape:
 * **The HUD is generated from `actions`.** The Explorer draws buttons and key hints from
   the declaration, so micro-controls cost the app nothing.
 * **Determinism is checkable.** The Explorer (and CI) replays a recorded tape into a
-  fresh session and compares `hash()`. The mock runs this self-test at load for all nine
+  fresh session and compares `hash()`. The mock runs this self-test at load for all nineteen
   ports and shows the result in the spec drawer.
 * **The Explorer owns pixels.** A port returns numbers in a projection (a set of cells, a
   rewrite string, a list of ints). The skin maps them to meshes. A port never touches
@@ -177,14 +187,26 @@ Why this shape:
   broken.
 
 Lockstep ports are the strongest case. A 60 Hz fixed-point sim stepped by the Explorer's
-accumulator is the same sim the game runs, so the ship you see rocking on the table is the
-ship you will sail. The mock's Long Haul port uses exact integer arithmetic (Q16.16 held
-in doubles, `Math.floor` division) and offers a **Replay verify** action that re-simulates
-the whole input tape in a fresh session and compares hashes.
+accumulator is the same sim the game runs, so what you see move on the table is what the
+game computes. Every new port also ships a pure `DRAW(ctx, view, w, h, t)` painter and an
+optional `pick(u, v)` that turns a click on the screen into an action; the generic *screen*
+skin paints that canvas onto a display lying on the plinth. `DRAW` reads a view and keeps no
+state, so it cannot change a game outcome.
+
+Idle behaviour is part of the port, not the skin. After 300 ticks (5 s) with no `do()`, each
+new port starts an autopilot that is itself a pure function of the tick count (a lookahead
+bot for Sporefront, the BFS solver for Driftwatch, the "Skinner" bot from `BALLAST.md` for
+Long Haul), so the table is alive without a visitor and the self-test still replays
+byte-identically. Any `do()` resets the idle counter and stops it.
 
 ### 3.3 Handoff (state crosses the portal in the URL fragment)
 
-Diving in is a navigation to `entry + "#from=root&v=1&s=<fragment>&h=<hash8>"`.
+Diving in is a navigation to `entry + "#from=root&v=1&s=<fragment>&h=<hash8>"`. For the
+ten prototype pages the entry already has a route fragment, so the handoff is appended with
+`&`: `../life-ecologies/index.html#sporefront&from=root&v=1&h=<hash8>`, plus `&s=<fragment>`
+when the page can restore it. Sporefront and Terrarium Hash can (their ports emit the page's
+own `s1r.` / `t1p.` links), so Dive In reopens the exact plate or case; the other eight just
+open at the right game.
 
 * The **fragment** is never sent to a server, which matches the repo's no-backend rule,
   and it survives cross-origin navigation (mode A).
@@ -210,7 +232,9 @@ flowchart LR
   fog["Fogwalk"] -->|"belief set collapses"| tc["Tonguecracker"]
   fog -->|"candidate sets narrow"| sud["Sudoku / UTTT"]
   so["Sealed Orders"] -->|"selective disclosure"| hw["Hushword"]
-  hw -->|"Merkle leaf proof"| dd["Dead Drop (proposal)"]
+  so -->|"commit, reveal, verify"| sb["Shadow Bidding"]
+  sud -->|"cell-local rule"| sp["Sporefront"]
+  fog -->|"state-space search"| dl["Deadlock"]
 ```
 
 </details>
@@ -224,9 +248,9 @@ flowchart LR
   deterministically. CI failure beats a stale graph.
 * **Layout.** Deterministic force layout with five family attractors. Same catalog gives
   the same constellation, so screenshots and links are stable.
-* **Proposals** are dashed filaments to still bays. The graph therefore also answers "what
-  should be built next": any bay with edges into two or more shipped families is a good
-  candidate.
+* **Proposals** are dashed filaments to still bays (none in the mock now; the ten original
+  bays became real games). The graph therefore also answers "what should be built next":
+  any bay with edges into two or more shipped families is a good candidate.
 * Pulses on filaments run from `from` to `to`. They are the one animation that is not
   driven by a session, and they carry meaning (direction of influence), so they are
   allowed. They are off under `prefers-reduced-motion`.
@@ -274,27 +298,66 @@ stops under reduced motion. `Space` or `Esc` reverses the whole transition. Line
 mode over the camera states, not a fourth state: entering from Inspection first returns
 to Overhead.
 
-## 6. The ten proposed games (bays)
+## 6. The ten new games (live ports, real Dive In)
 
-Each is chosen so that it needs a port, forms at least two edges, and demonstrates its
-mechanism rather than themeing it (the CONCEPTS.md filter).
+The first mock of the Explorer showed ten placeholder bays (Dead Drop, Cold Deck, and so on)
+that had no code behind them. They are replaced by the ten games that now exist under
+`prototypes/`. Each has a headless deterministic port on the table, an autopilot, a `DRAW`
+painter, a self-test tape, lineage edges, and a Dive In that opens the real prototype page.
 
-| Slug | Family | The move | Formal basis |
-| --- | --- | --- | --- |
-| `dead-drop` | seal | Hold a hidden hand whose Merkle root you published; reveal one card with a proof | Merkle inclusion proofs |
-| `cold-deck` | seal | Shuffle and deal a deck with no dealer, over links | Commutative-encryption mental poker (SRA) |
-| `relay-choir` | p2p | Peers hold a note in time; the score is how well clocks were synchronised | RTT/offset estimation over data channels |
-| `rumor-mill` | p2p | Social deduction with no host; truth emerges from gossip | Gossip protocols, CRDTs |
-| `acceptor` | automata | Draw a DFA that separates good strings from bad; a peer hunts for a counterexample | DFA minimisation, distinguishing strings |
-| `parsewright` | automata | Make an ambiguous grammar unambiguous; graded by counting parse trees | CFG ambiguity, Earley/CYK counting |
-| `tether` | lockstep | Two bodies on a spring, co-op, deterministic physics | Rollback netcode |
-| `marble-tape` | lockstep | A marble run whose solution is an input tape in the URL; anyone can re-simulate it | Deterministic replay, hash verification |
-| `quorum-moss` | cellular | Place seeds under a budget; a cellular automaton decides territory after N steps | Totalistic CA, outer-totalistic rules |
-| `sandpile` | cellular | Add grains to reach a target pattern; avalanches cascade | Abelian sandpile, chip-firing confluence |
+| Slug | Row | Mechanism tags | The micro-play on the table | Dive In opens |
+| --- | --- | --- | --- | --- |
+| `sporefront` | cellular | cellular | Full 64×64 torus, prototype rule presets, eight edge seed-drums, three radius-7 rule lenses, 3-action budget; certifies at generation 24 | `../life-ecologies/index.html#sporefront` |
+| `terrarium` | cellular | cellular, link | Same Life engine with an 18-bit B/S genome, health and disturbance, mist / prune / stir; the genome is the link | `../life-ecologies/index.html#terrarium` |
+| `driftwatch` | lockstep | sim60 | Integer sim at 60 Hz in Q 0.1 mm, one valve and a pulse, a BFS-certified leg and a shift budget | `../submissive-systems/index.html#driftwatch` |
+| `loomweight` | lockstep | sim60, automata | 3-beat treadle against a 4-beat card, 12-pick supercycle, tangles, splice, three tears halt the loom | `../submissive-systems/index.html#loomweight` |
+| `deadlock` | automata | automata | The prototype's three boards, hold and loan, wait-for cycle, deadline and livelock detection | `../cs-formalisms/index.html#deadlock` |
+| `byzantine` | seal | automata, crypto | OM(1) over every traitor assignment; cut and delay links until the worst case still agrees | `../cs-formalisms/index.html#byzantine` |
+| `gc` | automata | automata | Tricolor mark, scan, sweep and compact with a pause budget and a write barrier; the invariant is checked | `../cs-formalisms/index.html#gc` |
+| `cartel` | p2p | webrtc | 5×5 board, three seats, mergers, a two-turn no-merge covenant that deletes moves; peer link is an in-memory channel | `../hybrid-boardgames/index.html#cartel` |
+| `shadow` | seal | crypto, link | 5×5 Gardner chess, real `SHA-256` sealed bids, reveal, tamper, ledger-mode first move | `../hybrid-boardgames/index.html#shadow` |
+| `lexicon` | cellular | automata, link | 6×6 Boggle chains for the Poet, one-ply Go-style Censor, liberty capture, 58-word lexicon | `../hybrid-boardgames/index.html#lexicon` |
 
-The first two `seal` and the last two `cellular` are cross-wired into existing apps on
-purpose (Hushword redaction ↔ Dead Drop, Fogwalk ↔ Acceptor, Bloomwright ↔ Quorum Moss),
-so the graph shows where a new game *fits* and not only where it sits.
+**Long Haul / Ballast** is no longer written from a guess. The earlier mock invented a ship
+with cargo and ballast tanks; the real project (`apps/longhaul` and `docs/BALLAST.md`) is a
+rooms-and-corridors maze chase. The port reuses the app's world generator (rooms, one-tile
+corridors, extra loops), its four pursuer kinds with their target functions and the
+up-left-down-right tie-break, the scatter/chase schedule that pauses under fright, and the
+slide-until-wall hauler. The ballast layer from `BALLAST.md` is added on top: each stone is
++1 load (cap 30), speed is `base × (1 − 0.012 × load)`, **dump** drops the whole load as a
+heap-wall behind you after a 0.4 s stand-still, a charge burns the whole load, and walking
+into a heap re-eats half of it. Differences from the app: the maze is 36×22 instead of
+96×64, the pursuers move on a per-mille speed accumulator (750/1000 of the hauler's base, as
+in the doc's 75% against 100%) rather than every second tick, and the ballast layer does not
+exist in the app engine yet. The port will be replaced by a re-export of the real engine
+once `apps/longhaul` lands.
+
+### Honest simplifications
+
+* **Terrarium Hash** is a B/S Life genome, not an L-system fern; the port follows the page.
+  The prototype only labels a case Alive, Failing or Pressed, so the port's CERTIFIED
+  condition (age ≥ 200, health ≥ 60, disturbance < 45, six species) is the port's own.
+* **Loomweight** is endless in the prototype; the port adds a 120-pick goal and a restart.
+* **Shadow Bidding** uses pseudo-legal moves (a king is captured, there is no check), as the
+  prototype does, because a check rule would break simultaneous turns. The sealed hash covers
+  the whole order including the bid.
+* **Cartel** is 5×5 with six tiles per commodity and only the no-merge covenant has a button.
+  **Lexicon Quarantine** is 6×6 with a target of 30 points and a 58-word embedded lexicon.
+* **Byzantine Choir** carries the prototype's two known-suspect sheets, not hidden-traitor
+  enumeration. **Deadlock**'s autopilot plays the prototype's par move per board.
+
+### The prototype pages learned to route
+
+A Dive In to `#terrarium` would have shown Sporefront and one to `#byzantine` would have shown
+Deadlock, so each target gained a few lines of fragment routing (ignoring anything after the
+first `&`): `life-ecologies` opens the tab and restores `s=`; `cs-formalisms` opens the
+specimen; `hybrid-boardgames` accepts `#shadow` as an alias of its `bidding` route (its
+`index.html` is rebuilt from `src/ui.js` with `node build.mjs`); `submissive-systems` scrolls
+to the section. Nothing else in those pages changed.
+
+The graph wires the new games into the old ones on purpose (Sudoku / UTTT → Sporefront,
+Sealed Orders → Shadow Bidding, Fogwalk → Deadlock, Long Haul → Driftwatch), so it shows where
+a game *fits* and not only where it sits.
 
 ## 7. Performance, risks, and open questions
 
@@ -308,7 +371,12 @@ so the graph shows where a new game *fits* and not only where it sits.
 * **The five-key taxonomy is lossy.** Sudoku / Ultimate TTT shows it. Resolution: primary
   key for layout, tags for the graph; if a sixth family keeps appearing in proposals,
   add a key rather than stretch an existing one.
-* **Long Haul / Ballast.** Its port in the mock is written from the brief. Replace it with
-  a re-export of the real engine as soon as it lands on `main`.
+* **Long Haul / Ballast.** The port mirrors `apps/longhaul` and `docs/BALLAST.md`, scaled
+  down. Replace it with a re-export of the real engine as soon as it lands on `main`.
+* **File weight.** With nineteen ports inlined the mock is about 310 KB. The real site
+  loads each port lazily in a Worker, so this is a property of the single-file mock only.
+* **Nineteen sessions tick at 60 Hz** in the mock whether or not they are visible. The
+  screen skin repaints at 10 Hz (24 Hz when inspected, 3 Hz in the graph) to keep that
+  cheap; the real site would only tick the inspected port plus a few visible neighbours.
 * **Open:** which deploy mode (A or B)? The Explorer works with either; the only
   difference is CORS headers on two files.

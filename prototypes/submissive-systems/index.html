@@ -1211,6 +1211,12 @@ $("lwEndcard").addEventListener("dblclick",()=>newSample());
 initViews();newSample();requestAnimationFrame(frame);
 })();
 
+// Root Explorer Dive In lands on #driftwatch or #loomweight, optionally followed by "&from=root&..." params that a plain anchor would not match.
+(function(){
+  function go(){var id=location.hash.slice(1).split("&")[0],el=id&&document.getElementById(id);if(el)el.scrollIntoView();}
+  addEventListener("hashchange",go);
+  addEventListener("load",go);
+})();
 </script>
 </body>
 </html>

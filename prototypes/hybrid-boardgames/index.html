@@ -1171,7 +1171,10 @@ HB.LQ.setWords("able about above absorb abuse accent accept access accuse acid a
     window.scrollTo(0, 0); if (focus) stage.focus()
   }
   for (const [k, label] of TABS) nav.append(h('button', { role: 'tab', 'data-t': k, 'aria-selected': 'false', onclick: () => go(k, true) }, label))
-  addEventListener('hashchange', () => { const k = location.hash.slice(1); if (views[k] && document.body.dataset.table !== k) go(k) })
+  // Root Explorer Dive In opens #cartel, #shadow or #lexicon, optionally followed by "&from=root&..." handoff params.
+  const ROUTE_ALIAS = { shadow: 'bidding' }
+  const routeName = () => { const k = location.hash.slice(1).split('&')[0]; return ROUTE_ALIAS[k] || k }
+  addEventListener('hashchange', () => { const k = routeName(); if (views[k] && document.body.dataset.table !== k) go(k) })
 
   /* ═══════════════════════ OVERVIEW ═══════════════════════ */
   function lineage(parents, child, caption) {
@@ -1708,7 +1711,7 @@ HB.LQ.setWords("able about above absorb abuse accent accept access accuse acid a
   }
 
   /* ───────── boot ───────── */
-  const start = location.hash.slice(1)
+  const start = routeName()
   go(views[start] ? start : 'overview')
 })()
 

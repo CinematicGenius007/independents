@@ -3663,27 +3663,26 @@ a { color: inherit; }
     refreshSporeHash(true);
     refreshTerrariumHash(true);
 
-    const hash = location.hash.slice(1);
-    if (hash) {
-      if (hash.startsWith('s1')) {
-        activateTab('spore', false);
-        restoreSpore(hash).then(() => { fitSpore(); });
-      } else if (hash.startsWith('t1')) {
-        activateTab('fern', false);
-        restoreTerrarium(hash).then(() => { fitFern(); });
-      }
-    }
-
-    window.addEventListener('hashchange', () => {
+    // Routes: #sporefront / #terrarium open a tab (the Root Explorer's Dive In lands here); an optional "&s=<link>"
+    // carries a state link across the portal; #s1... and #t1... are the genome links the plates themselves produce.
+    const routeHash = () => {
       const h = location.hash.slice(1);
-      if (h.startsWith('s1')) {
-        activateTab('spore', false);
-        restoreSpore(h).then(() => fitSpore());
-      } else if (h.startsWith('t1')) {
-        activateTab('fern', false);
-        restoreTerrarium(h).then(() => fitFern());
+      if (!h) return;
+      const [name, ...rest] = h.split('&');
+      const spore = name === 'sporefront' || name.startsWith('s1');
+      const fern = name === 'terrarium' || name.startsWith('t1');
+      if (!spore && !fern) return;
+      const link = name.startsWith('s1') || name.startsWith('t1') ? h : (new URLSearchParams(rest.join('&')).get('s') || '');
+      activateTab(spore ? 'spore' : 'fern', false);
+      const fit = () => (spore ? fitSpore() : fitFern());
+      if (link.startsWith(spore ? 's1' : 't1')) {
+        (spore ? restoreSpore(link) : restoreTerrarium(link)).then(fit, fit);
+      } else {
+        fit();
       }
-    });
+    };
+    routeHash();
+    window.addEventListener('hashchange', routeHash);
 
     const ro = new ResizeObserver(() => {
       if (state.active === 'spore') fitSpore(); else fitFern();
