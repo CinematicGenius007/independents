@@ -1471,6 +1471,108 @@ svg { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
+
+/* ============================================================
+   SEEDED INSTRUMENTS — shared additions
+   ============================================================ */
+.dl-seedline {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 8px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #a9a48f;
+  margin: -0.35rem 0 0.7rem;
+}
+.dl-seedline b { color: #b08d57; font-weight: 500; }
+.dl-level.is-generated, .by-level.is-generated, .gc-scenario.is-generated { border-style: dashed; }
+.dl-level.is-generated[aria-pressed="true"] { border-style: solid; }
+
+.by-lietree { margin-top: 0.35rem; }
+.by-lietree svg { width: 100%; height: auto; display: block; }
+.by-lietree .lie-root-box { fill: rgba(182,64,44,0.10); stroke: #b6402c; stroke-width: 1; }
+.by-lietree .lie-root-label { fill: #7d2a1c; font-family: "Courier New", Courier, monospace; font-size: 9px; font-weight: 700; letter-spacing: 0.06em; }
+.by-lietree .lie-root-sub { fill: #8a7a60; font-family: "Courier New", Courier, monospace; font-size: 7px; letter-spacing: 0.08em; }
+.by-lietree .lie-branch { stroke: #8b7652; stroke-width: 1; }
+.by-lietree .lie-branch.lie-equiv { stroke: #b6402c; stroke-width: 1.2; stroke-dasharray: 3 2; }
+.by-lietree .lie-row { cursor: pointer; }
+.by-lietree .lie-row .lie-hit { fill: transparent; }
+.by-lietree .lie-row:hover .lie-hit { fill: rgba(232,184,92,0.20); }
+.by-lietree .lie-row.is-focus .lie-hit { fill: rgba(232,184,92,0.28); }
+.by-lietree .lie-row text { font-family: "Courier New", Courier, monospace; font-size: 8px; fill: #3a2e1d; }
+.by-lietree .lie-to { font-weight: 700; }
+.by-lietree .lie-val { font-weight: 700; }
+.by-lietree .lie-val-a { fill: #b6402c; }
+.by-lietree .lie-val-r { fill: #2f5d7c; }
+.by-lietree .lie-state { fill: #6d604a; font-size: 7px; letter-spacing: 0.06em; }
+.by-lietree .lie-lie { fill: #b6402c; font-size: 7px; letter-spacing: 0.08em; }
+.by-lietree .lie-late { text-decoration: line-through; opacity: 0.55; }
+.by-lietree-sealed {
+  border: 1px dashed rgba(58,46,29,0.45);
+  padding: 0.55rem 0.6rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 8px;
+  line-height: 1.6;
+  color: #6d604a;
+}
+.by-lietree-sealed b { color: #b6402c; }
+.by-lietree-note {
+  margin-top: 0.4rem;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 7px;
+  line-height: 1.55;
+  color: #7b6a50;
+  border-left: 2px solid rgba(182,64,44,0.5);
+  padding-left: 0.45rem;
+}
+.by-map .link.focus { stroke: #e8b85c; stroke-width: 3.4; filter: drop-shadow(0 0 4px rgba(232,184,92,0.9)); }
+
+.gc-locality {
+  background: #2b2b27;
+  border: 1px solid #6f695c;
+  border-radius: 5px;
+  padding: 0.45rem 0.55rem;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 8px;
+  color: #bdb6a7;
+  letter-spacing: 0.04em;
+  box-shadow: inset 0 1px rgba(255,255,255,0.06), 0 8px 20px rgba(0,0,0,0.35);
+}
+.gc-loc-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: baseline;
+  color: #d8d1c1;
+  font-size: 8px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding-bottom: 0.28rem;
+  margin-bottom: 0.35rem;
+}
+.gc-loc-head b { color: var(--gc-amber); font-weight: 500; }
+.gc-loc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.gc-loc-col { border: 1px solid rgba(255,255,255,0.08); padding: 0.3rem 0.34rem; }
+.gc-loc-col .k { display: block; color: #8d877a; font-size: 7px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.2rem; }
+.gc-loc-row { display: flex; justify-content: space-between; gap: 0.4rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 0.1rem 0; }
+.gc-loc-row:last-child { border-bottom: 0; }
+.gc-loc-row b { color: #e7e2d4; font-weight: 500; }
+.gc-loc-row .good { color: var(--gc-green); }
+.gc-loc-row .warn { color: var(--gc-amber); }
+.gc-loc-row .bad { color: var(--gc-red); }
+.gc-loc-bar { display: flex; height: 7px; gap: 2px; margin: 0.25rem 0 0.15rem; }
+.gc-loc-seg { background: #ffb35c; opacity: 0.75; }
+.gc-loc-seg.live { background: var(--gc-green); }
+.gc-loc-tension { margin-top: 0.32rem; color: var(--gc-magenta); font-size: 7px; letter-spacing: 0.05em; }
+.gc-loc-note { margin-top: 0.3rem; color: #8d877a; font-size: 7px; line-height: 1.5; }
+.share-note {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  margin-left: 0.25rem;
+}
 </style>
 </head>
 <body>
@@ -1502,6 +1604,7 @@ svg { display: block; }
       </div>
     </header>
     <div class="dl-levels" id="dl-levels" role="group" aria-label="Board"></div>
+    <div class="dl-seedline" id="dl-seedline">PRESET BOARD</div>
     <div class="dl-grid">
       <div>
         <div class="dl-boardwrap">
@@ -1535,6 +1638,8 @@ svg { display: block; }
             <button class="dl-btn" id="dl-run">Run</button>
             <button class="dl-btn" id="dl-reset">Reset</button>
             <button class="dl-btn" id="dl-certify">Certify</button>
+            <button class="dl-btn" id="dl-generate">Generate seeded yard</button>
+            <button class="dl-btn" id="dl-share">Copy link</button>
           </div>
         </div>
         <div class="dl-readout">
@@ -1603,6 +1708,8 @@ svg { display: block; }
             <button class="by-btn" id="by-reset">Reset</button>
             <button class="by-btn" id="by-certify">Certify</button>
             <button class="by-btn" id="by-reveal" aria-pressed="false">Reveal witness</button>
+            <button class="by-btn" id="by-generate">New seeded network</button>
+            <button class="by-btn" id="by-share">Copy link</button>
           </div>
           <div class="by-witness" id="by-witness">Witness hidden. The dispatch table is the evidence; the tribunal is the verdict.</div>
           <div class="by-witness" id="by-cert" style="border-left-color:#4f6f5e"></div>
@@ -1611,6 +1718,10 @@ svg { display: block; }
           <div class="by-panel-head"><span>DISPATCH</span><span id="by-dispatch-round">I — COMMANDER</span></div>
           <div id="by-matrix"></div>
           <div style="margin-top:.55rem"><div class="by-panel-head" style="margin-bottom:.3rem"><span>HONEST DECISIONS</span><span>MAJORITY · TIE → RETREAT</span></div><div class="by-decisions" id="by-decisions"></div></div>
+        </div>
+        <div class="by-panel">
+          <div class="by-panel-head"><span>ADVERSARY LIE TREE</span><span>MINIMAX WITNESS</span></div>
+          <div class="by-lietree" id="by-lietree"></div>
         </div>
         <div class="by-panel">
           <div class="by-panel-head"><span>TRIBUNAL</span><span>THEOREM ANCHOR</span></div>
@@ -1681,6 +1792,8 @@ svg { display: block; }
                 <button class="gc-key" id="gc-barrier" aria-pressed="false" disabled>Barrier off</button>
                 <button class="gc-key" id="gc-reset">Reset trace</button>
                 <button class="gc-key gc-key--wide" id="gc-auto" disabled>Auto-collect</button>
+                <button class="gc-key gc-key--wide" id="gc-generate">Synthesize workload</button>
+                <button class="gc-key gc-key--wide" id="gc-share">Copy link</button>
               </div>
               <div class="gc-knobrow" aria-hidden="true">
                 <div class="gc-knob"></div>
@@ -1693,6 +1806,7 @@ svg { display: block; }
         </div>
       </div>
       <aside class="gc-side" aria-label="Service notes">
+        <div class="gc-locality" id="gc-locality"></div>
         <div class="gc-manual">
           <h3>Tri-colour invariant</h3>
           <p><b>White</b> is unscanned. <b>Grey</b> is discovered and waiting. <b>Black</b> is scanned. During a mark, no black block may point to a white block. A store that creates one is a <b>dirty edge</b>; the sweep would lose the target. The traces here are rooted DAGs: reachability, not allocation order, decides what is live.</p>
@@ -1718,6 +1832,43 @@ svg { display: block; }
 </main>
 
 <script>
+/* ===== engine:start ===== */
+/* ===== rng.mjs ===== */
+// mulberry32 + an FNV-1a seed hash. No Math.random anywhere in the engines:
+// a shared link is a shared puzzle, so a seed must name the same board forever.
+function createRng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashSeed(text) {
+  let hash = 2166136261;
+  const s = String(text == null ? '' : text).trim().toUpperCase();
+  for (let i = 0; i < s.length; i += 1) {
+    hash ^= s.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+function pickInt(rng, lo, hi) { return lo + Math.floor(rng() * (hi - lo + 1)); }
+function pickOne(rng, items) { return items[Math.floor(rng() * items.length)]; }
+function shuffled(rng, items) {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+const SEED_WORDS = ['RAIL', 'YARD', 'SIGNAL', 'CONVOY', 'PLATFORM', 'SIDING', 'BRASS', 'TUNNEL', 'JUNCTION', 'GANTRY'];
+const SEED_WORDS_BY = ['RIDGE', 'RELAY', 'BEACON', 'SHUTTER', 'LANTERN', 'SAPPER', 'CIPHER', 'RIVER'];
+const SEED_WORDS_GC = ['PHOSPHOR', 'HEAP', 'BARRIER', 'SWEEP', 'SCANLINE', 'MARK', 'SEAM', 'TRACE'];
+
 /* ===== dl-engine.mjs ===== */
 // Deadlock engine prototype — tested headlessly, then inlined into index.html.
 const DL_LEVELS = [
@@ -1778,6 +1929,68 @@ const DL_LEVELS = [
     layout: politeLayout(),
     par: { hold: 1, loan: 0, text: 'Stagger one polite retry. A hold at the entry or during the backoff lets the other cart take both sections.' },
   },
+  {
+    id: 'dining',
+    name: 'The Dining Switchyard',
+    code: 'SBB · 1974',
+    discipline: 'SYNCHRONOUS LOCKSTEP',
+    mode: 'lockstep',
+    brief: 'Four carts, four sections, one table. Each cart takes its own section, then reaches for the next plate.',
+    budget: { hold: 1, loan: 0 },
+    holdTicks: 6,
+    boostTicks: 6,
+    resources: ['A', 'B', 'C', 'D'],
+    carts: [
+      { id: 'C0', name: 'BLS 401', prio: 4, deadline: 32, tape: [lock('A'), travel(2), lock('B'), travel(1), unlock('B'), unlock('A'), done()] },
+      { id: 'C1', name: 'SBB 112', prio: 3, deadline: 32, tape: [lock('B'), travel(2), lock('C'), travel(1), unlock('C'), unlock('B'), done()] },
+      { id: 'C2', name: 'SOB 77', prio: 2, deadline: 32, tape: [lock('C'), travel(2), lock('D'), travel(1), unlock('D'), unlock('C'), done()] },
+      { id: 'C3', name: 'SBB 220', prio: 1, deadline: 32, tape: [lock('D'), travel(2), lock('A'), travel(1), unlock('A'), unlock('D'), done()] },
+    ],
+    layout: null,
+    par: { hold: 1, loan: 0, text: 'Hold C0 at the entry. Three carts sit down; C3 takes A and the table unwinds.' },
+  },
+  {
+    id: 'convoy',
+    name: 'Convoy Cascade',
+    code: 'SBB · 1978',
+    discipline: 'SYNCHRONOUS LOCKSTEP',
+    mode: 'lockstep',
+    brief: 'Two convoys meet in the same yard. Two independent waits close at once; one hold only unwinds half the cascade.',
+    budget: { hold: 2, loan: 0 },
+    holdTicks: 6,
+    boostTicks: 6,
+    resources: ['A', 'B', 'C', 'D'],
+    carts: [
+      { id: 'C0', name: 'BLS 401', prio: 4, deadline: 40, tape: [lock('A'), travel(1), lock('B'), travel(1), unlock('B'), unlock('A'), done()] },
+      { id: 'C1', name: 'SBB 112', prio: 3, deadline: 40, tape: [lock('B'), travel(1), lock('A'), travel(1), unlock('A'), unlock('B'), done()] },
+      { id: 'C2', name: 'SOB 77', prio: 2, deadline: 40, tape: [lock('C'), travel(1), lock('D'), travel(1), unlock('D'), unlock('C'), done()] },
+      { id: 'C3', name: 'SBB 220', prio: 1, deadline: 40, tape: [lock('D'), travel(1), lock('C'), travel(1), unlock('C'), unlock('D'), done()] },
+    ],
+    layout: null,
+    par: { hold: 2, loan: 0, text: 'Hold one cart in each pair. Breaking only the first wait lets the second pair close behind it.' },
+  },
+  {
+    id: 'double',
+    name: 'Double Inheritance',
+    code: 'SBB · 1981',
+    discipline: 'PRIORITY PREEMPTIVE',
+    mode: 'priority',
+    brief: 'Two high-priority carts wait on two low-priority holders while the medium hog runs. One loan frees one waiter; the other still misses.',
+    budget: { hold: 0, loan: 2 },
+    holdTicks: 6,
+    boostTicks: 6,
+    resources: ['S1', 'S2'],
+    carts: [
+      { id: 'L1', name: 'SOB 12', prio: 1, deadline: 40, tape: [unlock('S1'), done()] },
+      { id: 'L2', name: 'SOB 19', prio: 1, deadline: 40, tape: [unlock('S2'), done()] },
+      { id: 'H1', name: 'ICE 71', prio: 4, deadline: 10, tape: [lock('S1'), travel(2), done()] },
+      { id: 'H2', name: 'ICE 73', prio: 3, deadline: 12, tape: [lock('S2'), travel(2), done()] },
+      { id: 'M', name: 'REG 5', prio: 2, deadline: 40, tape: Array.from({ length: 12 }, () => work()).concat([done()]) },
+    ],
+    initial: { L1: { held: ['S1'], pc: 0 }, L2: { held: ['S2'], pc: 0 }, H1: { blockedOn: 'S1', pc: 0, held: [] }, H2: { blockedOn: 'S2', pc: 0, held: [] }, owner: { S1: 'L1', S2: 'L2' } },
+    layout: null,
+    par: { hold: 0, loan: 2, text: 'Lend L1 and L2 the priority of the carts waiting on them. Lending only one leaves the other high-priority cart behind the hog.' },
+  },
 ];
 
 function lock(r) { return { k: 'lock', r }; }
@@ -1831,6 +2044,99 @@ function politeLayout() {
     homes: { P: { x: 230, y: 198 }, Q: { x: 600, y: 198 } },
     leverY: 444,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Procedural yard layouts. Curated boards use hand-placed sections; generated
+// boards use the same builder so a seed always draws the same schematic.
+// ---------------------------------------------------------------------------
+function buildYard(level, positions, center, explicitHomes) {
+  const w = 124, h = 68;
+  const sections = {};
+  for (const [id, p] of Object.entries(positions)) {
+    const dx = p.x - center.x, dy = p.y - center.y;
+    const len = Math.hypot(dx, dy) || 1;
+    sections[id] = {
+      x: p.x - w / 2, y: p.y - h / 2, w, h, label: id,
+      entry: { x: p.x + (dx / len) * (w / 2 + 12), y: p.y + (dy / len) * (h / 2 + 12) },
+    };
+  }
+  const ids = level.resources.filter(r => positions[r]);
+  const tracks = [];
+  for (let i = 0; i < ids.length; i += 1) {
+    const a = positions[ids[i]];
+    const b = positions[ids[(i + 1) % ids.length]];
+    if (!a || !b || a === b) continue;
+    const mx = (a.x + b.x) / 2 + (center.y - (a.y + b.y) / 2) * 0.08;
+    const my = (a.y + b.y) / 2 + ((a.x + b.x) / 2 - center.x) * 0.08;
+    tracks.push(`M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`);
+  }
+  const homes = { ...(explicitHomes || {}) };
+  level.carts.forEach((c) => {
+    if (homes[c.id]) return;
+    const first = c.tape.find(o => o.k === 'lock' || o.k === 'try');
+    const p = (first && positions[first.r]) || center;
+    const dx = p.x - center.x, dy = p.y - center.y;
+    const len = Math.hypot(dx, dy) || 1;
+    homes[c.id] = { x: p.x + (dx / len) * 88, y: p.y + (dy / len) * 60 };
+  });
+  // Short spurs from each home into its first section.
+  level.carts.forEach((c) => {
+    const first = c.tape.find(o => o.k === 'lock' || o.k === 'try');
+    const p = first && positions[first.r];
+    const home = homes[c.id];
+    if (!p || !home) return;
+    tracks.push(`M ${home.x} ${home.y} L ${p.x} ${p.y}`);
+  });
+  return { sections, tracks, homes, leverY: 448 };
+}
+
+function diningLayout(level) {
+  return buildYard(level, {
+    A: { x: 190, y: 148 }, B: { x: 710, y: 148 }, C: { x: 710, y: 318 }, D: { x: 190, y: 318 },
+  }, { x: 450, y: 233 });
+}
+
+function convoyLayout(level) {
+  return buildYard(level, {
+    A: { x: 170, y: 148 }, B: { x: 420, y: 148 }, C: { x: 480, y: 330 }, D: { x: 730, y: 330 },
+  }, { x: 450, y: 239 });
+}
+
+function doubleLayout(level) {
+  return buildYard(level, {
+    S1: { x: 300, y: 218 }, S2: { x: 600, y: 218 },
+  }, { x: 450, y: 218 }, {
+    L1: { x: 140, y: 140 }, H1: { x: 140, y: 296 },
+    L2: { x: 760, y: 140 }, H2: { x: 760, y: 296 },
+    M: { x: 450, y: 372 },
+  });
+}
+
+function generatedYardLayout(level) {
+  const ids = level.resources;
+  if (level.mode === 'priority' && ids.length === 2) {
+    return buildYard(level, { [ids[0]]: { x: 300, y: 218 }, [ids[1]]: { x: 600, y: 218 } }, { x: 450, y: 218 }, {
+      L1: { x: 140, y: 140 }, H1: { x: 140, y: 296 },
+      N: { x: 760, y: 140 }, M: { x: 450, y: 372 },
+    });
+  }
+  const k = ids.length;
+  const cx = 450, cy = 220, rx = 272, ry = 118;
+  const positions = {};
+  ids.forEach((id, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / k;
+    positions[id] = { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry };
+  });
+  return buildYard(level, positions, { x: cx, y: cy });
+}
+
+// Attach procedural layouts once the level literals exist. Layouts are data,
+// not engine state: initLevel() only reads them at run time.
+for (const level of DL_LEVELS) {
+  if (level.id === 'dining') level.layout = diningLayout(level);
+  if (level.id === 'convoy') level.layout = convoyLayout(level);
+  if (level.id === 'double') level.layout = doubleLayout(level);
 }
 
 function initLevel(level) {
@@ -2105,53 +2411,69 @@ function stateKey(st) {
 }
 
 function certify(level, maxStates = 40000) {
+  // Lexicographic Dijkstra over (interventions, ticks). Every edge costs 0
+  // (one scheduler step) or 1 (one hold/loan), so a 0-1 BFS with one FIFO
+  // bucket per intervention count is exact and much cheaper than re-sorting
+  // the whole frontier on every pop. Within a bucket the queue is FIFO, which
+  // keeps ticks non-decreasing because a step appends tick+1 at the back.
   const start = initLevel(level);
   const key0 = stateKey(start);
   const seen = new Map([[key0, { from: null, act: null }]]);
-  const queue = [{ st: start, used: 0 }];
+  const total = level.budget.hold + level.budget.loan;
+  const buckets = Array.from({ length: total + 1 }, () => []);
+  buckets[0].push({ st: start, used: 0 });
   let explored = 0;
-  while (queue.length) {
-    queue.sort((a, b) => a.used - b.used || a.st.tick - b.st.tick);
-    const { st, used } = queue.shift();
-    explored += 1;
-    if (explored > maxStates) return { ok: false, reason: 'state cap', explored };
-    const key = stateKey(st);
-    if (st.status === 'won') {
-      const acts = [];
-      let cur = key;
-      while (seen.get(cur)?.from) {
-        const node = seen.get(cur);
-        acts.push(node.act);
-        cur = node.from;
+  for (let used = 0; used <= total; used += 1) {
+    const bucket = buckets[used];
+    let head = 0;
+    while (head < bucket.length) {
+      const { st } = bucket[head];
+      head += 1;
+      explored += 1;
+      if (explored > maxStates) return { ok: false, reason: 'state cap', explored };
+      const key = stateKey(st);
+      if (st.status === 'won') {
+        const acts = [];
+        let cur = key;
+        while (seen.get(cur)?.from) {
+          const node = seen.get(cur);
+          acts.push(node.act);
+          cur = node.from;
+        }
+        acts.reverse();
+        return { ok: true, used, explored, plan: acts };
       }
-      acts.reverse();
-      return { ok: true, used, explored, plan: acts };
-    }
-    if (st.status !== 'running') continue;
-    const candidates = [];
-    const stepped = clone(st);
-    step(stepped, level);
-    candidates.push({ st: stepped, act: { kind: 'step' }, cost: 0 });
-    if (st.budget.hold > 0) {
-      for (const c of st.carts) {
-        if (c.done) continue;
-        const next = clone(st); holdCart(next, level, c.id);
-        candidates.push({ st: next, act: { kind: 'hold', cart: c.id }, cost: 1 });
+      if (st.status !== 'running') continue;
+      const stepped = clone(st);
+      step(stepped, level);
+      const stepKey = stateKey(stepped);
+      if (!seen.has(stepKey)) {
+        seen.set(stepKey, { from: key, act: { kind: 'step' } });
+        bucket.push({ st: stepped, used });
       }
-    }
-    if (st.budget.loan > 0) {
-      for (const c of st.carts) {
-        if (c.done) continue;
-        const next = clone(st); loanCart(next, level, c.id);
-        candidates.push({ st: next, act: { kind: 'loan', cart: c.id }, cost: 1 });
+      if (used >= total) continue;
+      const nextBucket = buckets[used + 1];
+      if (st.budget.hold > 0) {
+        for (const c of st.carts) {
+          if (c.done) continue;
+          const next = clone(st); holdCart(next, level, c.id);
+          const k = stateKey(next);
+          if (seen.has(k)) continue;
+          seen.set(k, { from: key, act: { kind: 'hold', cart: c.id } });
+          nextBucket.push({ st: next, used: used + 1 });
+        }
       }
-    }
-    for (const cand of candidates) {
-      const k = stateKey(cand.st);
-      if (seen.has(k)) continue;
-      seen.set(k, { from: key, act: cand.act });
-      queue.push({ st: cand.st, used: used + cand.cost });
-      if (queue.length > maxStates * 4) return { ok: false, reason: 'queue cap', explored };
+      if (st.budget.loan > 0) {
+        for (const c of st.carts) {
+          if (c.done) continue;
+          const next = clone(st); loanCart(next, level, c.id);
+          const k = stateKey(next);
+          if (seen.has(k)) continue;
+          seen.set(k, { from: key, act: { kind: 'loan', cart: c.id } });
+          nextBucket.push({ st: next, used: used + 1 });
+        }
+      }
+      if (nextBucket.length > maxStates * 2) return { ok: false, reason: 'queue cap', explored };
     }
   }
   return { ok: false, reason: 'exhausted', explored };
@@ -2166,6 +2488,171 @@ function clone(st) {
     log: [...st.log],
     sigs: { ...st.sigs },
   };
+}
+
+// ---------------------------------------------------------------------------
+// Seeded yard generator. Rejection sampling, but every accepted board carries
+// a certificate from the same product-automata search the Certify button runs.
+// ---------------------------------------------------------------------------
+function runDefaultSchedule(level, maxTicks = 90) {
+  const st = initLevel(level);
+  let sawInversion = false;
+  for (let i = 0; i < maxTicks && st.status === 'running'; i += 1) {
+    st.inversion = detectInversion(st);
+    if (st.inversion) sawInversion = true;
+    step(st, level);
+    if (st.inversion) sawInversion = true;
+  }
+  return { status: st.status, sawInversion, tick: st.tick, cycle: st.cycle || null };
+}
+
+function sampleRingYard(rng, seed) {
+  const n = rng() < 0.55 ? 3 : 4;
+  const resources = ['A', 'B', 'C', 'D'].slice(0, n);
+  const order = shuffled(rng, resources);
+  const polite = rng() < 0.3;
+  const carts = [];
+  for (let i = 0; i < n; i += 1) {
+    const first = order[i];
+    const second = order[(i + 1) % n];
+    const t1 = pickInt(rng, 1, 2);
+    const t2 = pickInt(rng, 1, 2);
+    const tape = polite
+      ? [lock(first), travel(t1), tryLock(second, pickInt(rng, 2, 3)), travel(t2), unlock(second), unlock(first), done()]
+      : [lock(first), travel(t1), lock(second), travel(t2), unlock(second), unlock(first), done()];
+    carts.push({
+      id: `C${i}`,
+      name: `UNIT ${String(i + 1).padStart(2, '0')}`,
+      prio: n - i,
+      deadline: pickInt(rng, 34, 42),
+      tape,
+    });
+  }
+  const hold = rng() < 0.4 ? 2 : 1;
+  return {
+    id: `gen-${seed}`,
+    seed,
+    generated: true,
+    name: `SEED ${seed}`,
+    code: `SYNTH / ${seed}`,
+    discipline: 'SYNCHRONOUS LOCKSTEP',
+    mode: 'lockstep',
+    brief: 'A seeded interlocking: random tapes over a small section ring.',
+    budget: { hold, loan: 0 },
+    holdTicks: 6,
+    boostTicks: 6,
+    resources,
+    carts,
+  };
+}
+
+function sampleInversionYard(rng, seed) {
+  // Four carts, not five: a low-priority holder, the high-priority waiter it
+  // blocks, a medium hog, and a second low-priority cart that also starves.
+  const carts = [
+    { id: 'L1', name: 'SOB 12', prio: 1, deadline: 40, tape: [unlock('S1'), done()] },
+    { id: 'H1', name: 'ICE 71', prio: 4, deadline: pickInt(rng, 10, 13), tape: [lock('S1'), travel(2), done()] },
+    { id: 'M', name: 'REG 5', prio: 2, deadline: 40, tape: Array.from({ length: pickInt(rng, 10, 14) }, () => work()).concat([done()]) },
+    { id: 'N', name: 'SOB 19', prio: 1, deadline: 40, tape: [unlock('S2'), done()] },
+  ];
+  return {
+    id: `gen-${seed}`,
+    seed,
+    generated: true,
+    name: `SEED ${seed}`,
+    code: `SYNTH / ${seed}`,
+    discipline: 'PRIORITY PREEMPTIVE',
+    mode: 'priority',
+    brief: 'A seeded inversion: one high-priority waiter, one low-priority holder, one medium hog.',
+    budget: { hold: 0, loan: 1 },
+    holdTicks: 6,
+    boostTicks: 6,
+    resources: ['S1', 'S2'],
+    carts,
+    initial: {
+      L1: { held: ['S1'], pc: 0 }, N: { held: ['S2'], pc: 0 },
+      H1: { blockedOn: 'S1', pc: 0, held: [] },
+      owner: { S1: 'L1', S2: 'N' },
+    },
+  };
+}
+
+function generateDeadlockLevel(seedText, options = {}) {
+  const seed = String(seedText || randomSeedText()).trim().toUpperCase() || 'RAIL-000';
+  const maxAttempts = options.maxAttempts || 40;
+  const maxStates = options.maxStates || 30000;
+  let lastReason = 'no candidate';
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const rng = createRng((hashSeed(seed) ^ Math.imul(attempt + 1, 0x9e3779b1)) >>> 0);
+    const inversion = rng() < 0.28;
+    const level = inversion ? sampleInversionYard(rng, seed) : sampleRingYard(rng, seed);
+    level.layout = generatedYardLayout(level);
+    const cert = certify(level, maxStates);
+    if (!cert.ok) { lastReason = `no certificate (${cert.reason || 'search'})`; continue; }
+    const interventions = cert.plan.filter(a => a.kind !== 'step');
+    const total = level.budget.hold + level.budget.loan;
+    if (cert.used < 1) { lastReason = 'won with zero interventions'; continue; }
+    if (cert.used > total) { lastReason = 'plan exceeds budget'; continue; }
+    if (interventions.length === 0) { lastReason = 'degenerate plan'; continue; }
+    const defaultRun = runDefaultSchedule(level);
+    const failure = defaultRun.status === 'deadlock' || defaultRun.status === 'livelock' || defaultRun.sawInversion;
+    if (!failure) { lastReason = `default run ${defaultRun.status} without a failure`; continue; }
+    const hold = interventions.filter(a => a.kind === 'hold').length;
+    const loan = interventions.filter(a => a.kind === 'loan').length;
+    level.par = {
+      hold,
+      loan,
+      text: `Seeded plan: ${interventions.map(a => `${a.kind.toUpperCase()} ${a.cart}`).join(', ')}.`,
+    };
+    level.defaultFailure = defaultRun.status === 'deadlock' ? 'DEADLOCK'
+      : defaultRun.status === 'livelock' ? 'LIVELOCK'
+      : defaultRun.sawInversion ? 'INVERSION' : 'FAILURE';
+    return { ok: true, level, cert, attempts: attempt + 1, defaultRun };
+  }
+  const fallback = fallbackDeadlockLevel(seed);
+  if (fallback) {
+    const cert = certify(fallback, maxStates);
+    if (cert.ok) return { ok: true, level: fallback, cert, attempts: maxAttempts, defaultRun: runDefaultSchedule(fallback), fallback: true };
+  }
+  return { ok: false, reason: lastReason, attempts: maxAttempts };
+}
+
+// A canonical three-cart ring, parameterised by the seed. It is the safety net
+// for the generator: every seed must name a certified board, even a seed whose
+// sampled tapes are all rejected.
+function fallbackDeadlockLevel(seed) {
+  const rng = createRng(hashSeed(seed));
+  const resources = ['A', 'B', 'C'];
+  const carts = resources.map((first, i) => {
+    const second = resources[(i + 1) % resources.length];
+    return {
+      id: `C${i}`,
+      name: `UNIT ${String(i + 1).padStart(2, '0')}`,
+      prio: 3 - i,
+      deadline: pickInt(rng, 34, 40),
+      tape: [lock(first), travel(2), lock(second), travel(1), unlock(second), unlock(first), done()],
+    };
+  });
+  const level = {
+    id: `gen-${seed}`,
+    seed,
+    generated: true,
+    fallback: true,
+    name: `SEED ${seed}`,
+    code: `SYNTH / ${seed}`,
+    discipline: 'SYNCHRONOUS LOCKSTEP',
+    mode: 'lockstep',
+    brief: 'A seeded interlocking: the canonical three-cart ring.',
+    budget: { hold: 1, loan: 0 },
+    holdTicks: 6,
+    boostTicks: 6,
+    resources,
+    carts,
+  };
+  level.layout = generatedYardLayout(level);
+  level.par = { hold: 1, loan: 0, text: 'Hold C0 at the entry so C2 can take A and unwind the ring.' };
+  level.defaultFailure = 'DEADLOCK';
+  return level;
 }
 
 /* ===== by-engine.mjs ===== */
@@ -2210,6 +2697,51 @@ const BY_LEVELS = [
       A: { x: 220, y: 330, role: 'lieutenant', label: 'A', sub: 'WEST RIDGE' },
       B: { x: 445, y: 455, role: 'lieutenant', label: 'B', sub: 'MILL' },
       D: { x: 685, y: 320, role: 'lieutenant', label: 'D', sub: 'FORD' },
+    },
+  },
+  {
+    id: 'pyrenees',
+    name: 'The Pyrenees Relay',
+    code: 'SHEET XI / 1812',
+    commander: 'C',
+    trueOrder: 'A',
+    goal: 'obey',
+    mode: 'known',
+    suspects: ['B'],
+    f: 1,
+    missing: [['C', 'E'], ['A', 'E'], ['F', 'E']],
+    budget: { cut: 1, delay: 0 },
+    brief: 'Six towers on a mountain chain. The eastern ridge has lost its direct order and hears only two relays; one of them is the suspect.',
+    towers: {
+      C: { x: 450, y: 82, role: 'commander', label: 'COMMANDER', sub: 'HILL' },
+      A: { x: 145, y: 265, role: 'lieutenant', label: 'A', sub: 'WEST RIDGE' },
+      B: { x: 305, y: 455, role: 'lieutenant', label: 'B', sub: 'SOUTH MILL' },
+      D: { x: 610, y: 455, role: 'lieutenant', label: 'D', sub: 'FORD' },
+      E: { x: 775, y: 270, role: 'lieutenant', label: 'E', sub: 'EAST RIDGE' },
+      F: { x: 700, y: 118, role: 'lieutenant', label: 'F', sub: 'NORTH PASS' },
+    },
+  },
+  {
+    id: 'rhine',
+    name: 'The Rhine Frontier',
+    code: 'SHEET XV / 1812',
+    commander: 'C',
+    trueOrder: 'A',
+    goal: 'obey',
+    mode: 'known',
+    suspects: ['B', 'E'],
+    f: 2,
+    missing: [['C', 'G'], ['A', 'G'], ['D', 'G']],
+    budget: { cut: 2, delay: 0 },
+    brief: 'Seven towers and two traitors. The river bend hears no direct order and two of its three relays are lies. Cut the lies, not the honest witness.',
+    towers: {
+      C: { x: 450, y: 78, role: 'commander', label: 'COMMANDER', sub: 'HILL' },
+      A: { x: 115, y: 235, role: 'lieutenant', label: 'A', sub: 'WEST BANK' },
+      B: { x: 275, y: 440, role: 'lieutenant', label: 'B', sub: 'LOWER FORD' },
+      D: { x: 555, y: 475, role: 'lieutenant', label: 'D', sub: 'EAST FORT' },
+      E: { x: 770, y: 400, role: 'lieutenant', label: 'E', sub: 'SIGNAL HILL' },
+      F: { x: 820, y: 215, role: 'lieutenant', label: 'F', sub: 'NORTH REDOUBT' },
+      G: { x: 655, y: 110, role: 'lieutenant', label: 'G', sub: 'RHINE BEND' },
     },
   },
 ];
@@ -2375,15 +2907,15 @@ function runTree(level, st, traitors, assignment) {
   return { decisions, honest: honestIds, score, valid, messages, commanderTraitor };
 }
 
-function evaluate(level, st) {
+function evaluate(level, st, stopOnFailure = false) {
   const suspects = level.mode === 'known' ? [new Set(level.suspects)] : enumeratePlacements(level);
   let worst = null;
   for (const traitors of suspects) {
-    const links = valuesForTraitor(level, st, [...traitors][0]);
-    // For multiple traitors, enumerate each traitor's outgoing links jointly.
+    // Messages addressed to another traitor are never counted by a decision,
+    // so they are not part of the adversary's meaningful strategy space.
     let assignments = [{}];
     for (const t of traitors) {
-      const tl = valuesForTraitor(level, st, t);
+      const tl = valuesForTraitor(level, st, t).filter(([, to]) => !traitors.has(to));
       const next = [];
       for (const partial of assignments) {
         for (const a of enumerateAssignments(tl)) {
@@ -2397,7 +2929,9 @@ function evaluate(level, st) {
       if (!worst || res.score > worst.score) {
         worst = { ...res, traitors: [...traitors], assignment };
       }
-      if (res.score === 0) continue;
+      // Certification only needs to know whether a failing witness exists;
+      // the full minimax is reserved for the tribunal panel.
+      if (stopOnFailure && res.score > 0) return worst;
     }
   }
   return worst;
@@ -2452,7 +2986,7 @@ function certifyBy(level, maxActions = 20000) {
       const st = initBy(level);
       for (const k of cuts) st.states[k] = 'cut';
       for (const k of delays) st.states[k] = 'delay';
-      const w = evaluate(level, st);
+      const w = evaluate(level, st, true);
       if (w && w.score === 0) {
         const cost = cuts.length + delays.length;
         if (!best || cost < best.cost) best = { cost, cuts: [...cuts], delays: [...delays], witness: w };
@@ -2466,6 +3000,167 @@ function certifyBy(level, maxActions = 20000) {
   };
   rec(0, [], []);
   return best || { cost: Infinity, cuts: [], delays: [], witness: null };
+}
+
+// ---------------------------------------------------------------------------
+// Seeded network generator and the adversary's dispatch tree.
+// ---------------------------------------------------------------------------
+function byzantineTowerLayout(ids) {
+  const towers = { C: { x: 450, y: 82, role: 'commander', label: 'COMMANDER', sub: 'HILL' } };
+  const lts = ids.filter(id => id !== 'C');
+  const subs = ['WEST RIDGE', 'SOUTH MILL', 'FORD', 'EAST RIDGE', 'NORTH PASS', 'RIVER BEND'];
+  const cx = 450, cy = 300, rx = 330, ry = 178;
+  lts.forEach((id, i) => {
+    const a = ((20 + (i * 140) / Math.max(1, lts.length - 1)) * Math.PI) / 180;
+    towers[id] = {
+      x: cx + Math.cos(a) * rx,
+      y: cy + Math.sin(a) * ry,
+      role: 'lieutenant',
+      label: id,
+      sub: subs[i % subs.length],
+    };
+  });
+  return towers;
+}
+
+function sampleByzantineNetwork(rng, seed) {
+  const n = pickInt(rng, 4, 6);
+  const ids = ['C', 'A', 'B', 'D', 'E', 'F'].slice(0, n);
+  const lts = ids.filter(id => id !== 'C');
+  const commanderSuspect = rng() < 0.18;
+  const suspect = commanderSuspect ? 'C' : pickOne(rng, lts);
+  const goal = commanderSuspect ? 'agree' : 'obey';
+  const edges = [];
+  for (let i = 0; i < ids.length; i += 1) {
+    for (let j = i + 1; j < ids.length; j += 1) edges.push([ids[i], ids[j]]);
+  }
+  const missing = [];
+  const addMissing = (a, b) => {
+    const k = key(a, b);
+    if (!missing.some(([x, y]) => key(x, y) === k)) missing.push([a, b]);
+  };
+  // Starve one honest lieutenant: remove its direct order and all but two of
+  // its relays, so one traitor's note can decide its tally.
+  const targets = lts.filter(id => id !== suspect);
+  if (!commanderSuspect && targets.length) {
+    const target = pickOne(rng, targets);
+    addMissing('C', target);
+    const sources = shuffled(rng, lts.filter(id => id !== target));
+    const keep = new Set(sources.slice(0, 2));
+    for (const s of sources) if (!keep.has(s)) addMissing(s, target);
+  } else {
+    const k = pickInt(rng, 1, 3);
+    for (let i = 0; i < k; i += 1) {
+      const [a, b] = pickOne(rng, edges);
+      addMissing(a, b);
+    }
+  }
+  const budget = { cut: pickInt(rng, 1, 2), delay: rng() < 0.45 ? 1 : 0 };
+  return {
+    id: `gen-${seed}`,
+    seed,
+    generated: true,
+    name: `SEED ${seed}`,
+    code: `SYNTH / ${seed}`,
+    commander: 'C',
+    trueOrder: 'A',
+    goal,
+    mode: 'known',
+    suspects: [suspect],
+    f: 1,
+    missing,
+    budget,
+    brief: 'A seeded network: one starved tower, one suspect, a small shutter budget.',
+    towers: byzantineTowerLayout(ids),
+  };
+}
+
+function generateByzantineLevel(seedText, options = {}) {
+  const seed = String(seedText || randomSeedText(SEED_WORDS_BY)).trim().toUpperCase() || 'RELAY-000';
+  const maxAttempts = options.maxAttempts || 40;
+  const maxActions = options.maxActions || 8000;
+  let lastReason = 'no candidate';
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const rng = createRng((hashSeed(seed) ^ Math.imul(attempt + 1, 0x85ebca6b)) >>> 0);
+    const level = sampleByzantineNetwork(rng, seed);
+    const defaultWitness = evaluate(level, initBy(level));
+    if (!defaultWitness || defaultWitness.score === 0) { lastReason = 'default network already safe'; continue; }
+    const cert = certifyBy(level, maxActions);
+    if (!cert || cert.cost === Infinity) { lastReason = 'no safe action in budget'; continue; }
+    if (cert.cost < 1) { lastReason = 'zero-cost safe action'; continue; }
+    const budget = level.budget.cut + level.budget.delay;
+    if (cert.cost > budget) { lastReason = 'certificate exceeds budget'; continue; }
+    // Reject the degenerate "cut every commander link" answer.
+    const commanderEdges = allEdges(level).filter(k => k.split('-').includes(level.commander));
+    if (commanderEdges.length && commanderEdges.every(k => cert.cuts.includes(k))) { lastReason = 'degenerate commander cut'; continue; }
+    level.par = { cut: cert.cuts.length, delay: cert.delays.length };
+    level.defaultWitness = { score: defaultWitness.score, traitors: defaultWitness.traitors };
+    return { ok: true, level, cert, attempts: attempt + 1, defaultWitness };
+  }
+  const fallback = fallbackByzantineLevel(seed);
+  const cert = certifyBy(fallback, maxActions);
+  if (cert && cert.cost !== Infinity) {
+    fallback.par = { cut: cert.cuts.length, delay: cert.delays.length };
+    const witness = evaluate(fallback, initBy(fallback));
+    fallback.defaultWitness = { score: witness.score, traitors: witness.traitors };
+    return { ok: true, level: fallback, cert, attempts: maxAttempts, defaultWitness: witness, fallback: true };
+  }
+  return { ok: false, reason: lastReason, attempts: maxAttempts };
+}
+
+// The Schism topology with a seed-derived identity. It is known-certifiable, so
+// the generator always has a safe answer.
+function fallbackByzantineLevel(seed) {
+  return {
+    id: `gen-${seed}`,
+    seed,
+    generated: true,
+    fallback: true,
+    name: `SEED ${seed}`,
+    code: `SYNTH / ${seed}`,
+    commander: 'C',
+    trueOrder: 'A',
+    goal: 'obey',
+    mode: 'known',
+    suspects: ['B'],
+    f: 1,
+    missing: [['C', 'E'], ['A', 'E']],
+    budget: { cut: 1, delay: 1 },
+    brief: 'A seeded network: the canonical five-tower schism.',
+    towers: byzantineTowerLayout(['C', 'A', 'B', 'D', 'E']),
+  };
+}
+
+/**
+ * Flatten the minimax witness into rows for the adversary's lie tree.
+ * Each row is one dispatch a traitor tailors for one honest neighbour; the
+ * contradiction flag marks a tower that tells different neighbours different
+ * things (equivocation). Cut and late dispatches stay in the tree as evidence.
+ */
+function lieTreeRows(level, st, w) {
+  if (!w) return [];
+  const traitors = new Set(w.traitors);
+  const lts = lieutenants(level);
+  const rows = [];
+  for (const from of w.traitors) {
+    const round = from === level.commander ? 1 : 2;
+    const targets = from === level.commander
+      ? lts.filter(id => !traitors.has(id))
+      : lts.filter(id => id !== from && !traitors.has(id));
+    const values = [];
+    for (const to of targets) {
+      if (!hasLink(level, from, to)) continue;
+      const k = key(from, to);
+      const state = st.states[k] || 'open';
+      const msg = w.messages.find(m => m.from === from && m.to === to && m.round === round);
+      const value = msg ? msg.value : null;
+      if (state === 'open' && value) values.push(value);
+      rows.push({ from, to, edge: k, state, value, arrival: msg ? msg.arrival : null, round, kind: round === 1 ? 'order' : 'relay' });
+    }
+    const equivocal = new Set(values).size > 1;
+    for (const row of rows) if (row.from === from) row.equivocal = equivocal;
+  }
+  return rows;
 }
 
 /* ===== gc-engine.mjs ===== */
@@ -2774,7 +3469,11 @@ function stats(heap) {
 }
 
 function stepEvent(st, level) {
-  if (st.status !== 'running' || st.paused) return st;
+  // An ALLOC WAIT is a retryable state: the trace does not advance until the
+  // allocation fits. Without this, a manual sweep/compact could free a run but
+  // the mutator would stay stalled forever.
+  if (st.paused) return st;
+  if (st.status !== 'running' && st.status !== 'alloc-wait') return st;
   if (st.traceIndex >= level.trace.length) { st.status = 'complete'; return st; }
   const ev = level.trace[st.traceIndex];
   if (ev.op === 'alloc') {
@@ -2786,14 +3485,17 @@ function stepEvent(st, level) {
     }
     st.allocWait = null;
     st.traceIndex += 1;
+    st.status = 'running';
   } else if (ev.op === 'root') {
     const res = setRoot(st.heap, ev.id, ev.on);
     if (!res.ok) { st.status = 'corrupt'; st.corruption = `root ${ev.id}: missing block`; return st; }
     st.traceIndex += 1;
+    st.status = 'running';
   } else if (ev.op === 'store') {
     const res = store(st.heap, ev.src, ev.dst);
     if (!res.ok) { st.status = 'corrupt'; st.corruption = `store ${ev.src} → ${ev.dst}: missing ${res.missing}`; return st; }
     st.traceIndex += 1;
+    st.status = 'running';
   }
   st.heap.swept = false;
   if (st.traceIndex >= level.trace.length) st.status = 'complete';
@@ -2973,6 +3675,296 @@ function runDemo(st, level, commands) {
   return log;
 }
 
+// ---------------------------------------------------------------------------
+// Certified schedule search over the product of the mutator trace and the heap.
+// Branching is only over when to pause and what to do inside the pause; the
+// heap transition for a mutator event is deterministic.
+// ---------------------------------------------------------------------------
+function cloneGc(st) {
+  return { ...st, heap: structuredCloneHeap(st.heap), allocWait: st.allocWait ? { ...st.allocWait } : null };
+}
+
+/**
+ * Deterministic collector planner. It is a policy, not a script: it reads the
+ * live state and chooses the next transition. The schedule it returns is then
+ * replayed in a fresh state by certifyGc(), so the certificate is a concrete
+ * winning run, not a promise.
+ *
+ * The policy: run the mutator until the next allocation cannot fit; pause;
+ * mark; scan what fits; resume if the pause is full; sweep when the mark is
+ * complete; slide (full or to the cheapest seam that creates the run) if the
+ * allocation still does not fit; resume.
+ */
+function planGcSchedule(level) {
+  const st = initGc(level);
+  const steps = [];
+  let need = 0;
+  let guard = 0;
+  while (st.status !== 'complete') {
+    guard += 1;
+    if (guard > 400) return { ok: false, reason: 'planner loop' };
+    if (st.status === 'overrun' || st.status === 'corrupt') return { ok: false, reason: st.status };
+    const s = stats(st.heap);
+    if (!st.paused) {
+      const ev = level.trace[st.traceIndex];
+      if (st.status === 'alloc-wait') {
+        need = st.allocWait ? st.allocWait.size : 0;
+        pause(st, level); steps.push({ type: 'pause' });
+        if (st.status === 'overrun') return { ok: false, reason: 'overrun' };
+        continue;
+      }
+      if (ev && ev.op === 'alloc' && s.largestRun < ev.size) {
+        if (s.freeCells + s.garbageCells < ev.size) return { ok: false, reason: 'heap cannot hold the next allocation' };
+        need = ev.size;
+        pause(st, level); steps.push({ type: 'pause' });
+        if (st.status === 'overrun') return { ok: false, reason: 'overrun' };
+        continue;
+      }
+      stepEvent(st, level); steps.push({ type: 'event' });
+      continue;
+    }
+    const budget = level.pauseBudget - st.pauseUsed;
+    if (need && s.largestRun >= need) { need = 0; resume(st, level); steps.push({ type: 'resume' }); continue; }
+    if (!need) { resume(st, level); steps.push({ type: 'resume' }); continue; }
+    if (st.heap.swept) {
+      const liveCells = st.heap.blocks.filter(b => !b.free).reduce((n, b) => n + b.size, 0);
+      if (liveCells <= budget) {
+        doAction(st, level, 'compact', null); steps.push({ type: 'compact' });
+        need = 0; resume(st, level); steps.push({ type: 'resume' });
+        continue;
+      }
+      let bestSeam = null;
+      let bestCost = Infinity;
+      for (const b of st.heap.blocks.filter(x => !x.free)) {
+        const probe = structuredCloneHeap(st.heap);
+        const r = compact(probe, b.id);
+        if (r.ok && r.cost <= budget && r.cost < bestCost && stats(probe).largestRun >= need) {
+          bestSeam = b.id; bestCost = r.cost;
+        }
+      }
+      if (bestSeam) {
+        doAction(st, level, 'compact', bestSeam); steps.push({ type: 'compact', id: bestSeam });
+        need = 0; resume(st, level); steps.push({ type: 'resume' });
+        continue;
+      }
+      // The slide may simply not fit in what is left of this pause. Start a
+      // fresh pause rather than declaring the board unsolvable.
+      if (st.pauseUsed > 0) { resume(st, level); steps.push({ type: 'resume' }); continue; }
+      return { ok: false, reason: 'no seam creates the run inside the pause' };
+    }
+    if (!st.heap.markStarted) {
+      if (budget >= 1) { doAction(st, level, 'mark'); steps.push({ type: 'mark' }); continue; }
+      resume(st, level); steps.push({ type: 'resume' }); continue;
+    }
+    const gray = grayBlocks(st.heap);
+    if (gray.length) {
+      const fitting = gray
+        .map(id => findBlock(st.heap, id))
+        .filter(Boolean)
+        .filter(b => b.size <= budget)
+        .sort((a, b) => a.size - b.size);
+      if (fitting.length) {
+        doAction(st, level, 'scan', fitting[0].id);
+        steps.push({ type: 'scan', id: fitting[0].id });
+        continue;
+      }
+      if (st.pauseUsed > 0) { resume(st, level); steps.push({ type: 'resume' }); continue; }
+      return { ok: false, reason: 'a grey block exceeds the pause budget' };
+    }
+    if (canSweep(st.heap).ok) {
+      const sweepCost = st.heap.blocks.filter(b => !b.free && b.colour === 'white').length;
+      if (sweepCost <= budget) { doAction(st, level, 'sweep'); steps.push({ type: 'sweep' }); continue; }
+      resume(st, level); steps.push({ type: 'resume' }); continue;
+    }
+    const dirty = dirtyEdges(st.heap);
+    if (dirty.length && budget >= 1) {
+      doAction(st, level, 'shade', dirty[0].to);
+      steps.push({ type: 'shade', id: dirty[0].to });
+      continue;
+    }
+    return { ok: false, reason: 'mark cannot complete' };
+  }
+  return { ok: true, schedule: steps };
+}
+
+/**
+ * Certificate: plan, then replay the schedule from a fresh heap. The replay is
+ * the proof; peak is read off the actual run.
+ */
+function certifyGc(level, options = {}) {
+  const planned = planGcSchedule(level);
+  if (!planned.ok) return { ok: false, reason: planned.reason || 'no plan', explored: 0 };
+  const st = initGc(level);
+  let peak = 0;
+  for (const cmd of planned.schedule) {
+    if (cmd.type === 'event') stepEvent(st, level);
+    else if (cmd.type === 'pause') pause(st, level);
+    else if (cmd.type === 'resume') resume(st, level);
+    else if (cmd.type === 'mark') doAction(st, level, 'mark');
+    else if (cmd.type === 'scan') doAction(st, level, 'scan', cmd.id);
+    else if (cmd.type === 'shade') doAction(st, level, 'shade', cmd.id);
+    else if (cmd.type === 'sweep') doAction(st, level, 'sweep');
+    else if (cmd.type === 'compact') doAction(st, level, 'compact', cmd.id || null);
+    peak = Math.max(peak, st.pauseUsed);
+  }
+  if (st.status !== 'complete' || st.traceIndex < level.trace.length) {
+    return { ok: false, reason: `replay ended ${st.status}`, explored: planned.schedule.length };
+  }
+  if (peak > level.pauseBudget) return { ok: false, reason: 'peak over budget', explored: planned.schedule.length };
+  return { ok: true, schedule: planned.schedule, peak, explored: planned.schedule.length };
+}
+
+/**
+ * Seeded mutator workload. The shape is deliberate: two temporary holes and a
+ * large allocation whose size equals the total free space, so the run only fits
+ * after a slide. Sizes and the pause budget are drawn from the seed.
+ */
+function sampleGcWorkload(rng, seed) {
+  const sa = pickInt(rng, 2, 3), sx = pickInt(rng, 2, 3);
+  const sb = pickInt(rng, 2, 3), sy = pickInt(rng, 2, 3);
+  const sc = pickInt(rng, 2, 3);
+  const trailing = pickInt(rng, 3, 5);
+  const live = sa + sb + sc;
+  const garbage = sx + sy;
+  const capacity = live + garbage + trailing;
+  const dSize = garbage + trailing;
+  const pauseBudget = live + pickInt(rng, 0, 2);
+  const trace = [
+    { op: 'alloc', id: 'a', size: sa, label: `alloc a:${sa}` },
+    { op: 'root', id: 'a', on: true, label: 'root a' },
+    { op: 'alloc', id: 'x', size: sx, label: `alloc x:${sx} (temp)` },
+    { op: 'root', id: 'x', on: true, label: 'root x' },
+    { op: 'alloc', id: 'b', size: sb, label: `alloc b:${sb}` },
+    { op: 'root', id: 'b', on: true, label: 'root b' },
+    { op: 'alloc', id: 'y', size: sy, label: `alloc y:${sy} (temp)` },
+    { op: 'root', id: 'y', on: true, label: 'root y' },
+    { op: 'alloc', id: 'c', size: sc, label: `alloc c:${sc}` },
+    { op: 'root', id: 'c', on: true, label: 'root c' },
+    { op: 'store', src: 'a', dst: 'b', label: 'a → b' },
+    { op: 'store', src: 'a', dst: 'c', label: 'a → c' },
+    { op: 'root', id: 'x', on: false, label: 'drop x' },
+    { op: 'root', id: 'y', on: false, label: 'drop y' },
+    { op: 'alloc', id: 'd', size: dSize, label: `alloc d:${dSize}` },
+    { op: 'root', id: 'd', on: true, label: 'root d' },
+    { op: 'store', src: 'c', dst: 'd', label: 'c → d' },
+    { op: 'root', id: 'b', on: false, label: 'drop b (still live from a)' },
+  ];
+  return {
+    id: `gen-${seed}`,
+    seed,
+    generated: true,
+    name: `SEED ${seed}`,
+    code: `TRACE ${seed}`,
+    capacity,
+    pauseBudget,
+    brief: `A seeded mutator: ${garbage} cells of garbage and a ${dSize}-cell allocation that needs a contiguous run.`,
+    certified: `certified · peak ${pauseBudget} · slide to reclaim`,
+    trace,
+  };
+}
+
+function generateGcLevel(seedText, options = {}) {
+  const seed = String(seedText || randomSeedText(SEED_WORDS_GC)).trim().toUpperCase() || 'HEAP-000';
+  const maxAttempts = options.maxAttempts || 30;
+  const maxStates = options.maxStates || 40000;
+  let lastReason = 'no candidate';
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const rng = createRng((hashSeed(seed) ^ Math.imul(attempt + 1, 0xc2b2ae35)) >>> 0);
+    const level = sampleGcWorkload(rng, seed);
+    const cert = certifyGc(level, { maxStates });
+    if (!cert.ok) { lastReason = cert.reason || 'unsolvable'; continue; }
+    const hasCompact = cert.schedule.some(s => s.type === 'compact');
+    if (!hasCompact) { lastReason = 'solvable without a slide'; continue; }
+    const pauses = cert.schedule.filter(s => s.type === 'pause').length;
+    if (pauses < 2) { lastReason = 'trivial schedule'; continue; }
+    level.par = { peak: cert.peak, pauses, steps: cert.schedule.length };
+    level.certified = `certified · peak ${cert.peak}/${level.pauseBudget} · ${pauses} pauses`;
+    return { ok: true, level, cert, attempts: attempt + 1 };
+  }
+  const fallback = fallbackGcLevel(seed);
+  const cert = certifyGc(fallback);
+  if (cert.ok && cert.schedule.some(x => x.type === 'compact')) {
+    fallback.par = { peak: cert.peak, pauses: cert.schedule.filter(x => x.type === 'pause').length, steps: cert.schedule.length };
+    fallback.certified = `certified · peak ${cert.peak}/${fallback.pauseBudget} · ${fallback.par.pauses} pauses`;
+    return { ok: true, level: fallback, cert, attempts: maxAttempts, fallback: true };
+  }
+  return { ok: false, reason: lastReason, attempts: maxAttempts };
+}
+
+// The Three Colours trace with a seed-derived identity. It always needs a slide,
+// so the fallback still exercises the spatial decision.
+function fallbackGcLevel(seed) {
+  return {
+    id: `gen-${seed}`,
+    seed,
+    generated: true,
+    fallback: true,
+    name: `SEED ${seed}`,
+    code: `TRACE ${seed}`,
+    capacity: GC_LEVELS[0].capacity,
+    pauseBudget: GC_LEVELS[0].pauseBudget,
+    brief: 'A seeded mutator: the canonical fragmentation trace.',
+    certified: 'certified · peak 8 · split mark · one full slide',
+    trace: GC_LEVELS[0].trace.map(e => ({ ...e })),
+  };
+}
+
+/**
+ * Locality and fragmentation readout. `pointerSpan` is the total address
+ * distance every live pointer must cross; `largestRun` is the usable free run.
+ * The projected values pack the live set at address zero, which is exactly what
+ * a full sliding compaction would produce.
+ */
+function gcLocality(heap) {
+  const live = reachable(heap);
+  let addr = 0;
+  const at = {};
+  let freeRuns = 0, largestRun = 0, liveCells = 0, garbageCells = 0, freeCells = 0, liveBlocks = 0;
+  for (const b of heap.blocks) {
+    if (b.free) {
+      freeRuns += 1; freeCells += b.size; largestRun = Math.max(largestRun, b.size);
+    } else if (live.has(b.id)) {
+      at[b.id] = addr; liveCells += b.size; liveBlocks += 1;
+    } else {
+      garbageCells += b.size;
+    }
+    addr += b.size;
+  }
+  let pointerSpan = 0, maxSpan = 0, arcs = 0;
+  for (const b of heap.blocks) {
+    if (b.free || !live.has(b.id)) continue;
+    for (const t of b.ptrs) {
+      if (at[t] == null) continue;
+      const span = Math.abs(at[t] - at[b.id]);
+      pointerSpan += span; maxSpan = Math.max(maxSpan, span); arcs += 1;
+    }
+  }
+  let packed = 0;
+  const pat = {};
+  for (const b of heap.blocks) {
+    if (b.free || !live.has(b.id)) continue;
+    pat[b.id] = packed; packed += b.size;
+  }
+  let projectedSpan = 0, projectedMax = 0;
+  for (const b of heap.blocks) {
+    if (b.free || !live.has(b.id)) continue;
+    for (const t of b.ptrs) {
+      if (pat[t] == null) continue;
+      const span = Math.abs(pat[t] - pat[b.id]);
+      projectedSpan += span; projectedMax = Math.max(projectedMax, span);
+    }
+  }
+  return {
+    liveCells, garbageCells, freeCells, freeRuns, largestRun, liveBlocks,
+    pointerSpan, maxSpan, arcs,
+    projectedSpan, projectedMax,
+    projectedLargestRun: heap.capacity - packed,
+    fragmentation: freeCells > 0 ? 1 - largestRun / freeCells : 0,
+    projectedFragmentation: 0,
+  };
+}
+
+/* ===== engine:end ===== */
 /* ============================================================
    SHARED UI HELPERS
    ============================================================ */
@@ -2982,6 +3974,12 @@ const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const pad2 = n => String(n).padStart(2, '0');
 function esc(s) {
   return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+// UI-only: choose a fresh human-readable seed for the generator buttons. The
+// engines themselves never call Math.random; a level is always a pure function
+// of the seed that is chosen here.
+function randomSeedText(words = SEED_WORDS) {
+  return `${pickOne(Math.random, words).toUpperCase()}-${100 + Math.floor(Math.random() * 900)}`;
 }
 function svgText(x, y, text, cls = '', anchor = 'start') {
   return `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${esc(text)}</text>`;
@@ -3001,7 +3999,7 @@ function showGame(id) {
   if (tab) tab.focus({ preventScroll: true });
 }
 $$('.index-tab').forEach(tab => {
-  tab.addEventListener('click', () => showGame(tab.dataset.game));
+  tab.addEventListener('click', () => { showGame(tab.dataset.game); syncHash(); });
   tab.addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
@@ -3009,9 +4007,121 @@ $$('.index-tab').forEach(tab => {
     const i = order.indexOf(tab.dataset.game);
     const next = order[(i + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
     showGame(next);
+    syncHash();
     $(`#tab-${next}`).focus();
   });
 });
+
+/* ============================================================
+   URL HASH ROUTING
+   #deadlock · #byzantine · #gc
+   #deadlock/ring · #deadlock/gen:RAIL-123 · #gc/gen:HEAP-301
+   ============================================================ */
+const HASH_GAMES = { deadlock: 'dl', byzantine: 'by', gc: 'gc', dl: 'dl', by: 'by' };
+const HASH_NAMES = { dl: 'deadlock', by: 'byzantine', gc: 'gc' };
+let applyingHash = false;
+
+function shareStateFor(game) {
+  if (game === 'dl') {
+    if (!dlLevel) return { game: 'deadlock' };
+    return dlLevel.generated ? { game: 'deadlock', seed: dlLevel.seed } : { game: 'deadlock', board: dlLevel.id };
+  }
+  if (game === 'by') {
+    if (!byLevel) return { game: 'byzantine' };
+    return byLevel.generated ? { game: 'byzantine', seed: byLevel.seed } : { game: 'byzantine', board: byLevel.id };
+  }
+  if (!gcLevel) return { game: 'gc' };
+  return gcLevel.generated ? { game: 'gc', seed: gcLevel.seed } : { game: 'gc', board: gcLevel.id };
+}
+
+function hashFor(game) {
+  const s = shareStateFor(game);
+  if (s.seed) return `#${s.game}/gen:${encodeURIComponent(s.seed)}`;
+  if (s.board) return `#${s.game}/${encodeURIComponent(s.board)}`;
+  return `#${s.game}`;
+}
+
+function syncHash() {
+  if (applyingHash) return;
+  const active = $$('.game').find(g => g.classList.contains('is-active'));
+  const game = active ? active.id.replace('game-', '') : 'dl';
+  const next = hashFor(game);
+  if (location.hash !== next) history.replaceState(null, '', next);
+}
+
+function parseHash() {
+  let raw = '';
+  try {
+    raw = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim();
+  } catch (e) {
+    raw = '';
+  }
+  if (!raw) return { game: 'dl' };
+  const parts = raw.split('/');
+  const game = HASH_GAMES[parts[0].toLowerCase()];
+  if (!game) return { game: 'dl' };
+  const arg = parts.slice(1).join('/');
+  if (!arg) return { game };
+  if (arg.startsWith('gen:')) return { game, seed: decodeURIComponent(arg.slice(4)) };
+  return { game, board: decodeURIComponent(arg) };
+}
+
+function applyHash() {
+  const route = parseHash();
+  applyingHash = true;
+  try {
+    showGame(route.game);
+    if (route.seed) {
+      if (route.game === 'dl') dlGenerate(route.seed);
+      else if (route.game === 'by') byGenerate(route.seed);
+      else gcGenerate(route.seed);
+    } else if (route.board) {
+      if (route.game === 'dl') {
+        const level = DL_LEVELS.find(l => l.id === route.board) || (dlGenerated && dlGenerated.id === route.board ? dlGenerated : null);
+        if (level) dlSelectLevel(level);
+      } else if (route.game === 'by') {
+        const level = BY_LEVELS.find(l => l.id === route.board) || (byGenerated && byGenerated.id === route.board ? byGenerated : null);
+        if (level) bySelectLevel(level);
+      } else {
+        const level = GC_LEVELS.find(l => l.id === route.board) || (gcGenerated && gcGenerated.id === route.board ? gcGenerated : null);
+        if (level) gcSelectLevel(level);
+      }
+    }
+  } finally {
+    applyingHash = false;
+  }
+}
+
+function copyShareLink(button) {
+  syncHash();
+  const url = location.href;
+  const done = () => {
+    if (!button) return;
+    const old = button.textContent;
+    button.textContent = 'Copied';
+    setTimeout(() => { button.textContent = old; }, 1200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
+  } else {
+    fallbackCopy(url, done);
+  }
+}
+
+function fallbackCopy(text, done) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  try { document.execCommand('copy'); done(); } catch (e) { /* clipboard unavailable */ }
+  document.body.removeChild(area);
+}
+
+window.addEventListener('hashchange', applyHash);
+
 
 /* ============================================================
    SPECIMEN 01 — DEADLOCK UI
@@ -3022,6 +4132,7 @@ let dlTimer = null;
 let dlReplayTimer = null;
 let dlCert = null;
 let dlHint = '';
+let dlGenerated = null;
 
 function dlStopTimers() {
   if (dlTimer) { clearInterval(dlTimer); dlTimer = null; }
@@ -3030,21 +4141,28 @@ function dlStopTimers() {
   if (run) run.textContent = 'Run';
 }
 
+function dlSelectLevel(level) {
+  dlStopTimers();
+  dlLevel = level;
+  dlState = initLevel(level);
+  dlCert = null;
+  dlHint = '';
+  dlRenderLevels();
+  dlRender();
+  syncHash();
+}
+
 function dlRenderLevels() {
-  $('#dl-levels').innerHTML = DL_LEVELS.map((l, i) => `
-    <button class="dl-level" data-dl-level="${l.id}" aria-pressed="${l.id === dlLevel.id}">
-      ${String(i + 1).padStart(2, '0')} · ${esc(l.name)}
-    </button>`).join('');
+  const levels = dlGenerated ? [...DL_LEVELS, dlGenerated] : DL_LEVELS;
+  $('#dl-levels').innerHTML = levels.map((l, i) => {
+    const generated = l.generated ? ' is-generated' : '';
+    const label = l.generated ? `SYNTH · ${esc(l.seed)}` : `${String(i + 1).padStart(2, '0')} · ${esc(l.name)}`;
+    return `<button class="dl-level${generated}" data-dl-level="${l.id}" aria-pressed="${l.id === dlLevel.id}">${label}</button>`;
+  }).join('');
   $$('#dl-levels [data-dl-level]').forEach(b => b.addEventListener('click', () => {
-    const level = DL_LEVELS.find(l => l.id === b.dataset.dlLevel);
+    const level = levels.find(l => l.id === b.dataset.dlLevel);
     if (!level) return;
-    dlStopTimers();
-    dlLevel = level;
-    dlState = initLevel(level);
-    dlCert = null;
-    dlHint = '';
-    dlRenderLevels();
-    dlRender();
+    dlSelectLevel(level);
   }));
 }
 
@@ -3223,7 +4341,7 @@ function dlBoard(st, level) {
     ${svgText(846, L.leverY + 13, 'HOLD / LOAN', 'plate-text', 'end')}
   </g>`;
   st.carts.forEach((c, i) => {
-    const x = 150 + i * 240;
+    const x = 130 + i * (740 / Math.max(1, st.carts.length - 1));
     const y = L.leverY + 30;
     const hold = st.tick < c.holdUntil;
     const boost = st.tick < c.boostUntil;
@@ -3288,6 +4406,12 @@ function dlRender() {
   $('#dl-par').textContent = level.par ? `${level.par.hold} HOLD · ${level.par.loan} LOAN` : '—';
   $('#dl-budgetline').textContent = dlFormatBudget(level);
   $('#dl-certline').textContent = level.par ? 'CERTIFIED' : '—';
+  const seedEl = $('#dl-seedline');
+  if (seedEl) {
+    seedEl.innerHTML = level.generated
+      ? `SEEDED YARD · <b>${esc(level.seed)}</b> · default run ${esc(level.defaultFailure || 'certified')} · par ${level.par ? level.par.hold + level.par.loan : '—'}`
+      : `PRESET BOARD · <b>${esc(level.name)}</b>`;
+  }
   $('#dl-tick').textContent = `T+${pad2(st.tick)}`;
   $('#dl-elapsed').textContent = st.tick;
   $('#dl-running').textContent = st.carts.filter(c => !c.done).length;
@@ -3461,6 +4585,29 @@ $('#dl-certify').addEventListener('click', () => {
   }, 30);
 });
 
+function dlGenerate(seedText) {
+  const seed = String(seedText || randomSeedText(SEED_WORDS)).trim().toUpperCase();
+  const btn = $('#dl-generate');
+  if (btn) { btn.disabled = true; btn.textContent = 'Synthesizing…'; }
+  $('#dl-certify-out').innerHTML = `<b>SEARCHING…</b> sampling 3–4 cart tapes and certifying seed <b>${esc(seed)}</b>.`;
+  setTimeout(() => {
+    const result = generateDeadlockLevel(seed);
+    if (btn) { btn.disabled = false; btn.textContent = 'Generate seeded yard'; }
+    if (!result.ok) {
+      $('#dl-certify-out').innerHTML = `<b class="bad">NO CERTIFIED YARD</b> · ${esc(result.reason || 'search exhausted')} after ${result.attempts} attempts. Try again.`;
+      return;
+    }
+    dlGenerated = result.level;
+    dlSelectLevel(result.level);
+    dlCert = result.cert;
+    dlRenderCert(result.cert);
+    $('#dl-certify-out').innerHTML += `<br><span style="color:#a9a48f">Accepted on attempt ${result.attempts}${result.fallback ? ' (canonical fallback)' : ''}; default run ends in ${esc(result.defaultRun.status)}${result.defaultRun.sawInversion ? ' with inversion' : ''}.</span>`;
+  }, 40);
+}
+
+$('#dl-generate').addEventListener('click', () => dlGenerate());
+$('#dl-share').addEventListener('click', e => copyShareLink(e.currentTarget));
+
 /* ============================================================
    SPECIMEN 02 — BYZANTINE CHOIR UI
    ============================================================ */
@@ -3470,23 +4617,32 @@ let byRound = 1;
 let byReveal = false;
 let byCert = null;
 let byWorstCache = null;
+let byGenerated = null;
+let byFocusEdge = null;
+
+function bySelectLevel(level) {
+  byLevel = level;
+  byState = initBy(level);
+  byRound = 1;
+  byReveal = false;
+  byCert = null;
+  byWorstCache = null;
+  byFocusEdge = null;
+  byRenderLevels();
+  byRender();
+  syncHash();
+}
 
 function byRenderLevels() {
-  $('#by-levels').innerHTML = BY_LEVELS.map((l, i) => `
-    <button class="by-level" data-by-level="${l.id}" aria-pressed="${l.id === byLevel.id}">
-      ${String(i + 1).padStart(2, '0')} · ${esc(l.name)}
-    </button>`).join('');
+  const levels = byGenerated ? [...BY_LEVELS, byGenerated] : BY_LEVELS;
+  $('#by-levels').innerHTML = levels.map((l, i) => {
+    const label = l.generated ? `SYNTH · ${esc(l.seed)}` : `${String(i + 1).padStart(2, '0')} · ${esc(l.name)}`;
+    return `<button class="by-level${l.generated ? ' is-generated' : ''}" data-by-level="${l.id}" aria-pressed="${l.id === byLevel.id}">${label}</button>`;
+  }).join('');
   $$('#by-levels [data-by-level]').forEach(b => b.addEventListener('click', () => {
-    const level = BY_LEVELS.find(l => l.id === b.dataset.byLevel);
+    const level = levels.find(l => l.id === b.dataset.byLevel);
     if (!level) return;
-    byLevel = level;
-    byState = initBy(level);
-    byRound = 1;
-    byReveal = false;
-    byCert = null;
-    byWorstCache = null;
-    byRenderLevels();
-    byRender();
+    bySelectLevel(level);
   }));
 }
 
@@ -3612,7 +4768,7 @@ function byMap(st, level, w, reveal) {
     const ta = level.towers[a], tb = level.towers[b];
     const state = st.states[k] || 'open';
     const midX = (ta.x + tb.x) / 2, midY = (ta.y + tb.y) / 2;
-    out += `<line class="link ${state}" x1="${ta.x}" y1="${ta.y}" x2="${tb.x}" y2="${tb.y}"/>`;
+    out += `<line class="link ${state}${k === byFocusEdge ? ' focus' : ''}" x1="${ta.x}" y1="${ta.y}" x2="${tb.x}" y2="${tb.y}"/>`;
     out += `<line class="link-hit" data-edge="${k}" x1="${ta.x}" y1="${ta.y}" x2="${tb.x}" y2="${tb.y}" tabindex="0" role="button" aria-label="Toggle link ${a} to ${b}"/>`;
     if (state === 'cut') {
       const dx = tb.x - ta.x, dy = tb.y - ta.y;
@@ -3710,6 +4866,60 @@ function byRenderDecisions(w) {
   }).join('');
 }
 
+function byLieTreeSvg(level, st, w) {
+  const rows = lieTreeRows(level, st, w);
+  if (!rows.length) return '<div class="by-lietree-sealed">No dispatch witness for this board.</div>';
+  const groups = new Map();
+  for (const row of rows) {
+    if (!groups.has(row.from)) groups.set(row.from, []);
+    groups.get(row.from).push(row);
+  }
+  let y = 16;
+  const blocks = [];
+  for (const [from, list] of groups) {
+    blocks.push({ from, list, y });
+    y += 30 + list.length * 22 + 10;
+  }
+  const height = y;
+  let out = `<svg viewBox="0 0 330 ${height}" role="img" aria-label="Adversary lie tree">`;
+  for (const block of blocks) {
+    const traitor = block.list[0];
+    const commander = block.from === level.commander;
+    out += `<g class="lie-root">
+      <rect class="lie-root-box" x="4" y="${block.y}" width="54" height="22" rx="3"/>
+      <text class="lie-root-label" x="31" y="${block.y + 14}" text-anchor="middle">${esc(block.from)}</text>
+      <text class="lie-root-sub" x="62" y="${block.y + 14}">${commander ? 'COMMANDER · LIES' : 'TRAITOR · RELAYS'}</text>
+    </g>`;
+    block.list.forEach((row, i) => {
+      const ry = block.y + 34 + i * 22;
+      out += `<line class="lie-branch ${row.equivocal ? 'lie-equiv' : ''}" x1="58" y1="${block.y + 11}" x2="84" y2="${ry - 4}"/>`;
+      const focus = byFocusEdge === row.edge ? ' is-focus' : '';
+      out += `<g class="lie-row${focus}" data-lie-edge="${esc(row.edge)}">`;
+      out += `<rect class="lie-hit" x="84" y="${ry - 13}" width="238" height="18" rx="2"/>`;
+      out += `<text class="lie-to" x="88" y="${ry}">→ ${esc(row.to)}</text>`;
+      const value = row.value || '✕';
+      const valueClass = row.value === 'A' ? 'lie-val-a' : row.value === 'R' ? 'lie-val-r' : 'lie-state';
+      out += `<text class="lie-val ${valueClass} ${row.arrival === 2 ? 'lie-late' : ''}" x="140" y="${ry}">${esc(value)}</text>`;
+      out += `<text class="lie-state" x="166" y="${ry}">${esc(row.state.toUpperCase())}${row.arrival === 2 ? ' · LATE' : ''}</text>`;
+      if (row.equivocal) out += `<text class="lie-lie" x="262" y="${ry}">CONTRADICTION</text>`;
+      out += '</g>';
+    });
+  }
+  out += '</svg>';
+  return out;
+}
+
+function byRenderLieTree(level, st, w) {
+  const el = $('#by-lietree');
+  if (!el) return;
+  if (!byReveal) {
+    el.innerHTML = `<div class="by-lietree-sealed"><b>SEALED.</b> The adversary's tree names the traitors, so it stays shut until the witness is revealed. The dispatch table above is the evidence.<br><button class="by-btn" data-reveal-witness style="margin-top:.45rem">Reveal witness</button></div>`;
+    return;
+  }
+  el.innerHTML = byLieTreeSvg(level, st, w)
+    + `<div class="by-lietree-note">Each branch is one dispatch the traitor tailors for one honest neighbour. A <b>CONTRADICTION</b> branch is the same tower telling two neighbours different things. Click a branch to trace it on the map.</div>`;
+}
+
 function byWitnessText(level, w, reveal) {
   if (!reveal) return 'Witness hidden. The dispatch table is the evidence; the tribunal is the verdict.';
   const traitors = w.traitors.join(', ');
@@ -3753,6 +4963,12 @@ function byRender() {
   $('#by-reveal').textContent = byReveal ? 'Hide witness' : 'Reveal witness';
   $('#by-matrix').innerHTML = byRenderMatrix(byState, level, w);
   $('#by-decisions').innerHTML = byRenderDecisions(w);
+  byRenderLieTree(level, byState, w);
+  if (level.generated) {
+    $('#by-map-foot').textContent = `SEED ${level.seed} · DEFAULT WITNESS SCORE ${level.defaultWitness ? level.defaultWitness.score : '—'} · CERTIFIED PAR ${level.par ? level.par.cut + level.par.delay : '—'}`;
+  } else {
+    $('#by-map-foot').textContent = 'SCALE 1 LEAGUE ≈ 1 RIDGE';
+  }
   // Threshold.
   const n = Object.keys(level.towers).length;
   const threshold = 3 * level.f + 1;
@@ -3833,6 +5049,41 @@ $('#by-certify').addEventListener('click', () => {
   byCert = cert;
   byRender();
 });
+$('#by-share').addEventListener('click', e => copyShareLink(e.currentTarget));
+
+function byGenerate(seedText) {
+  const seed = String(seedText || randomSeedText(SEED_WORDS_BY)).trim().toUpperCase();
+  const btn = $('#by-generate');
+  if (btn) { btn.disabled = true; btn.textContent = 'Synthesizing…'; }
+  $('#by-cert').innerHTML = `<b>SEARCHING…</b> sampling a topology and running the minimax witness solver on seed <b>${esc(seed)}</b>.`;
+  setTimeout(() => {
+    const result = generateByzantineLevel(seed);
+    if (btn) { btn.disabled = false; btn.textContent = 'New seeded network'; }
+    if (!result.ok) {
+      $('#by-cert').innerHTML = `<b style="color:#b6402c">NO CERTIFIED NETWORK</b> · ${esc(result.reason || 'search exhausted')} after ${result.attempts} attempts. Try again.`;
+      return;
+    }
+    byGenerated = result.level;
+    bySelectLevel(result.level);
+    byCert = result.cert;
+    byRender();
+    $('#by-cert').innerHTML += `<br><span style="color:#6d604a">Accepted on attempt ${result.attempts}${result.fallback ? ' (canonical fallback)' : ''}; default witness splits ${result.defaultWitness.score} honest tower${result.defaultWitness.score === 1 ? '' : 's'}.</span>`;
+  }, 40);
+}
+
+$('#by-generate').addEventListener('click', () => byGenerate());
+
+// The lie tree is interactive: clicking a branch focuses the same link on the
+// map, so the contradiction can be read in place.
+$('#by-lietree').addEventListener('click', e => {
+  const reveal = e.target.closest('[data-reveal-witness]');
+  if (reveal) { byReveal = true; byRender(); return; }
+  const row = e.target.closest('[data-lie-edge]');
+  if (!row) return;
+  const k = row.getAttribute('data-lie-edge');
+  byFocusEdge = byFocusEdge === k ? null : k;
+  byRender();
+});
 
 /* ============================================================
    SPECIMEN 03 — GARBAGE COLLECTOR UI
@@ -3843,27 +5094,36 @@ let gcSelected = null;
 let gcPeak = 0;
 let gcAutoTimer = null;
 let gcHint = '';
+let gcGenerated = null;
+let gcCert = null;
 
 function gcStopAuto() {
   if (gcAutoTimer) { clearInterval(gcAutoTimer); gcAutoTimer = null; }
 }
 
+function gcSelectLevel(level) {
+  gcStopAuto();
+  gcLevel = level;
+  gcState = initGc(level);
+  gcSelected = null;
+  gcPeak = 0;
+  gcHint = '';
+  gcCert = level.generated && level.certSchedule ? { schedule: level.certSchedule, peak: level.certPeak } : null;
+  gcRenderScenarios();
+  gcRender();
+  syncHash();
+}
+
 function gcRenderScenarios() {
-  $('#gc-scenarios').innerHTML = GC_LEVELS.map((l, i) => `
-    <button class="gc-scenario" data-gc-level="${l.id}" aria-pressed="${l.id === gcLevel.id}">
-      ${String(i + 1).padStart(2, '0')} · ${esc(l.name)}
-    </button>`).join('');
+  const levels = gcGenerated ? [...GC_LEVELS, gcGenerated] : GC_LEVELS;
+  $('#gc-scenarios').innerHTML = levels.map((l, i) => {
+    const label = l.generated ? `SYNTH · ${esc(l.seed)}` : `${String(i + 1).padStart(2, '0')} · ${esc(l.name)}`;
+    return `<button class="gc-scenario${l.generated ? ' is-generated' : ''}" data-gc-level="${l.id}" aria-pressed="${l.id === gcLevel.id}">${label}</button>`;
+  }).join('');
   $$('#gc-scenarios [data-gc-level]').forEach(b => b.addEventListener('click', () => {
-    const level = GC_LEVELS.find(l => l.id === b.dataset.gcLevel);
+    const level = levels.find(l => l.id === b.dataset.gcLevel);
     if (!level) return;
-    gcStopAuto();
-    gcLevel = level;
-    gcState = initGc(level);
-    gcSelected = null;
-    gcPeak = 0;
-    gcHint = '';
-    gcRenderScenarios();
-    gcRender();
+    gcSelectLevel(level);
   }));
 }
 
@@ -4076,6 +5336,48 @@ function gcCompactCost(st, seam) {
   return blocks.slice(0, end + 1).filter(b => !b.free).reduce((n, b) => n + b.size, 0);
 }
 
+function gcLocalityHtml(st, level) {
+  const m = gcLocality(st.heap);
+  const next = gcNextAlloc(st, level);
+  const need = next ? next.size : 0;
+  const usable = need ? (m.largestRun >= need ? 'good' : 'bad') : '';
+  const frag = Math.round(m.fragmentation * 100);
+  const totalFree = Math.max(1, m.freeCells);
+  const segs = [];
+  for (const b of st.heap.blocks) {
+    if (b.free) {
+      const pct = Math.max(2, Math.round((b.size / totalFree) * 100));
+      segs.push(`<span class="gc-loc-seg" style="flex:${pct}"></span>`);
+    }
+  }
+  const bar = segs.length ? segs.join('') : '<span class="gc-loc-seg live" style="flex:100"></span>';
+  const afterBar = m.freeCells > 0 ? '<span class="gc-loc-seg" style="flex:100"></span>' : '';
+  const tension = m.pointerSpan - m.projectedSpan;
+  return `<div class="gc-loc-head"><span>FRAGMENTATION &amp; LOCALITY</span><span>${m.arcs} PTR ARC${m.arcs === 1 ? '' : 'S'}</span></div>
+    <div class="gc-loc-grid">
+      <div class="gc-loc-col">
+        <span class="k">BEFORE</span>
+        <div class="gc-loc-row"><span>free runs</span><b>${m.freeRuns}</b></div>
+        <div class="gc-loc-row"><span>largest run</span><b class="${usable}">${m.largestRun}${need ? ` / ${need}` : ''}</b></div>
+        <div class="gc-loc-row"><span>pointer span</span><b>${m.pointerSpan}</b></div>
+        <div class="gc-loc-row"><span>max span</span><b>${m.maxSpan}</b></div>
+        <div class="gc-loc-bar">${bar}</div>
+        <div class="gc-loc-row"><span>fragmentation</span><b class="${frag > 0 ? 'warn' : 'good'}">${frag}%</b></div>
+      </div>
+      <div class="gc-loc-col">
+        <span class="k">AFTER SLIDE</span>
+        <div class="gc-loc-row"><span>free runs</span><b>${m.projectedLargestRun > 0 ? 1 : 0}</b></div>
+        <div class="gc-loc-row"><span>largest run</span><b class="good">${m.projectedLargestRun}</b></div>
+        <div class="gc-loc-row"><span>pointer span</span><b>${m.projectedSpan}</b></div>
+        <div class="gc-loc-row"><span>max span</span><b>${m.projectedMax}</b></div>
+        <div class="gc-loc-bar">${afterBar}</div>
+        <div class="gc-loc-row"><span>fragmentation</span><b class="good">0%</b></div>
+      </div>
+    </div>
+    <div class="gc-loc-tension">POINTER-SPAN TENSION ${m.pointerSpan} → ${m.projectedSpan} · a slide removes ${tension} cell${tension === 1 ? '' : 's'} of arc</div>
+    <div class="gc-loc-note">A pointer span is the address distance a live pointer must cross. Free bytes are not usable bytes: allocation needs the <b>largest run</b>, and only a slide merges the holes.</div>`;
+}
+
 function gcRender() {
   const st = gcState, level = gcLevel;
   gcPeak = Math.max(gcPeak, st.pauseUsed);
@@ -4126,6 +5428,7 @@ function gcRender() {
     ['GREY / DIRTY', `${s.gray.length} / ${s.dirty.length}`, s.dirty.length ? 'bad' : ''],
   ];
   $('#gc-stats').innerHTML = rows.map(([k, v, cls]) => `<div class="gc-stat"><span>${k}</span><b class="${cls}">${esc(v)}</b></div>`).join('');
+  $('#gc-locality').innerHTML = gcLocalityHtml(st, level);
   // Controls.
   const paused = st.paused;
   const terminal = ['complete', 'overrun', 'corrupt'].includes(st.status);
@@ -4231,7 +5534,7 @@ $('#gc-auto').addEventListener('click', () => {
   gcSelected = null;
   gcPeak = 0;
   gcHint = 'Certified schedule replaying…';
-  const commands = GC_DEMOS[gcLevel.id] || [];
+  const commands = gcLevel.generated && gcCert ? gcCert.schedule : (GC_DEMOS[gcLevel.id] || []);
   let i = 0;
   gcRender();
   gcAutoTimer = setInterval(() => {
@@ -4251,6 +5554,38 @@ $('#gc-auto').addEventListener('click', () => {
     gcRender();
   }, 160);
 });
+
+$('#gc-share').addEventListener('click', e => copyShareLink(e.currentTarget));
+
+function gcGenerate(seedText) {
+  const seed = String(seedText || randomSeedText(SEED_WORDS_GC)).trim().toUpperCase();
+  const btn = $('#gc-generate');
+  if (btn) { btn.disabled = true; btn.textContent = 'Synthesizing…'; }
+  gcHint = `Synthesizing seeded workload ${seed}…`;
+  setTimeout(() => {
+    const result = generateGcLevel(seed);
+    if (btn) { btn.disabled = false; btn.textContent = 'Synthesize workload'; }
+    if (!result.ok) {
+      gcHint = `No certified workload for ${seed}: ${result.reason || 'search exhausted'}.`;
+      gcRender();
+      return;
+    }
+    result.level.certSchedule = result.cert.schedule;
+    result.level.certPeak = result.cert.peak;
+    gcGenerated = result.level;
+    gcCert = result.cert;
+    gcSelectLevel(result.level);
+    gcHint = `Certified seed ${seed}: peak pause ${result.cert.peak}/${result.level.pauseBudget}, ${result.cert.schedule.filter(x => x.type === 'pause').length} pauses. Press Auto-collect to replay.`;
+    gcRender();
+  }, 40);
+}
+
+$('#gc-generate').addEventListener('click', () => gcGenerate());
+
+// Route on load, after every specimen has initialised its state. Normalise a
+// bare URL to the active board so the address bar is always shareable.
+applyHash();
+syncHash();
 
 </script>
 </body>

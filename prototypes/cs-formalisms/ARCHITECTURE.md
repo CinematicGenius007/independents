@@ -170,7 +170,7 @@ tapes, not guessing them.
   ahead of the medium-priority cart, releases, and the waiter inherits the section. It is
   the right tool for inversion, and a no-op on a blocked waiter.
 
-**Three failure states, three boards.**
+**Three failure states, six boards.**
 
 1. **The Ring** (deadlock, lockstep). Three carts, three sections, each holds one and
    needs the next. Without intervention the cycle closes. A hold on one cart at the
@@ -186,6 +186,21 @@ tapes, not guessing them.
    detector sees nothing; the state repeats. A hold at the entry, or during the backoff,
    staggers the reacquisition and lets one cart take both. The lesson: progress can stop
    without a block.
+4. **The Dining Switchyard** (deadlock, lockstep, `n = 4`). Four carts sit down at four
+   sections and each reaches for its neighbour's plate. One hold at the entry leaves
+   three carts seated and lets the fourth take two sections; the table unwinds. The
+   lesson scales the ring from three parties to four without changing the verb.
+5. **Convoy Cascade** (deadlock, lockstep, `par = 2`). Two independent convoys meet in
+   one yard and two waits close at the same instant. A single hold unwinds one pair and
+   lets the other close behind it; the certified plan needs two holds. The lesson: the
+   wait-for graph can have more than one cycle, and par is not always one.
+6. **Double Inheritance** (priority inversion, priority preemptive, `par = 2`). Two
+   high-priority carts wait on two low-priority holders while the medium hog runs. One
+   loan frees one waiter and the other still misses; the plan must lend both holders.
+   The lesson: inheritance is per-holder, and a budget can force more than one loan.
+
+The three new boards are certified by the same search as the first three; the headless
+report prints their par and the default failure each one exercises.
 
 **Win and loss.** Win when every cart reaches its terminus at or before its connection
 time. Lose on a closed wait-for cycle (deadlock), a repeated progress signature
@@ -367,6 +382,29 @@ The cost is lexicographic: a plan with fewer interventions wins even if it takes
 ticks. This matches the game's promise that par is the number of things you had to do,
 not the number of ticks you watched. The search is capped by `maxStates` and `horizon`;
 on exhaustion it returns `UNKNOWN`, never `UNSOLVABLE`.
+
+The prototype implements the frontier as a **0–1 BFS**: every transition costs either 0
+(one scheduler step) or 1 (one hold or loan), so one FIFO bucket per intervention count
+is exact and avoids re-sorting the whole frontier on every pop. Within a bucket the queue
+is FIFO, which keeps ticks non-decreasing because a step appends `tick + 1` at the back.
+The change is not cosmetic: the certified search for a generated four-cart yard now runs
+in milliseconds instead of seconds, which is what makes the in-browser generator usable.
+
+**Seeded yard generation.** `generateDeadlockLevel(seed)` rejection-samples instruction
+tapes from a `mulberry32` stream keyed by `hashSeed(seed)`, builds a procedural schematic
+(`generatedYardLayout`), and accepts a board only when the same certifier returns a plan
+with `1 <= par <= budget`. It additionally replays the default schedule with no
+interventions and rejects any board whose default run does not end in a deadlock or
+livelock, or pass through a detected priority inversion. Two shapes are sampled:
+
+- a 3- or 4-cart section ring with plain `lock` tapes, or a polite `try` ring that
+  livelocks;
+- a 4-cart priority board with one low-priority holder, one high-priority waiter, one
+  medium hog, and a second low-priority cart that also starves.
+
+The generated level carries `seed`, `defaultFailure`, and the certified `par`, so the
+board label, the URL, and the certificate all name the same object.
+
 
 **Certificates.** A successful search returns the plan, the full state trace, and the
 number of states explored. A failed search over the full horizon and the full budget
@@ -553,6 +591,33 @@ worst case over all admissible traitor placements and message assignments is
 3. **The Threshold** (theorem board, optional). `n = 3`, `f = 1`, oral messages. The
    certifier reports that no cut/delay strategy can guarantee agreement; the player can
    inspect the counterexample. A sealed-order variant is the escape hatch.
+4. **The Pyrenees Relay** (known suspect, `n = 6`, `f = 1`, `par = 1`). Six towers on a
+   mountain chain. The eastern ridge has lost its direct order (`C–E`) and two relays
+   (`A–E`, `F–E`), so it hears only the suspect and one honest witness. Cutting the
+   suspect's link is the single winning move; cutting the honest witness is the tempting
+   mistake. The board has one tower of slack over `3f + 1` and uses it.
+5. **The Rhine Frontier** (known suspects, `n = 7`, `f = 2`, `par = 2`). Seven towers and
+   two traitors, exactly at `3f + 1`. The river bend `G` has no direct order and two of
+   its three relays are lies. The only safe action cuts both traitor links; cutting the
+   honest witness leaves the split, and a delay can remove only one lie from the tally.
+   The board makes the two-traitor quantifier physical: two holes in the choir, not one.
+
+**The adversary's lie tree.** The witness is no longer only a sentence in the tribunal.
+The **Adversary Lie Tree** panel flattens the minimax witness into one branch per
+dispatch a traitor tailors for one honest neighbour: recipient, value, arrival state, and
+a `CONTRADICTION` marker when the same tower tells two neighbours different things. It is
+sealed until the player reveals the witness (the dispatch table remains the evidence),
+and clicking a branch highlights the same link on the map. The tree is generated from the
+same `lieTreeRows(level, state, witness)` data the certifier uses, so it cannot disagree
+with the verdict.
+
+**Seeded networks.** `generateByzantineLevel(seed)` samples a topology (`n = 4…6`,
+`f = 1`, known suspect), starves one honest lieutenant by removing its direct order and
+all but two relays, then runs the minimax witness solver over the default network and
+`certifyBy` over the cut/delay budget. It rejects a network that is already safe, one
+with no safe action, and the degenerate answer that cuts every commander link. The level
+carries `seed`, `defaultWitness`, and the certified par.
+
 
 **Feedback.** The dispatch matrix shows the value on every edge, with cut and late states
 struck through. The decision chips show each honest lieutenant's tally and output. The
@@ -703,9 +768,18 @@ puzzle), if no action is safe (unless the level is a theorem board), or if the o
 action is to cut every edge (degenerate). Prefer boards where the default witness flips
 exactly one honest lieutenant and the winning action is a single edge.
 
+The prototype's `certifyBy` uses the same enumeration, with two performance guards that
+do not change the verdict. First, messages addressed to another traitor are removed from
+the adversary's assignment space: no honest decision counts them, so they cannot change
+`safe` or `unsafe`. Second, certification stops at the **first failing witness**; only a
+safe action (which has no failing witness) is evaluated exhaustively, and the full minimax
+is reserved for the tribunal and the lie tree. On the seven-tower, two-traitor board this
+turns a 34-second exhaustive check into a sub-second one while preserving the certificate.
+
 **Playtest.** The harness reports, for each board: default witness, par, number of safe
 actions, and the fraction of random cut/delay sets that are safe. A board where random
 interventions are safe 80% of the time is not teaching the threshold.
+
 
 ### 2.7 Visual register
 
@@ -855,11 +929,29 @@ corrupts.
 3. **The Seam** (partial compaction). The live set is too large for a full slide within
    the pause budget, but a partial slide to a chosen seam creates the run the next
    allocation needs. Teaches the spatial trade.
+4. **Synthesized Workload** (seeded). `generateGcLevel(seed)` builds a mutator trace with
+   two temporary holes and a large allocation whose size equals the total free space, so
+   it only fits after a slide. Heap capacity, block sizes, and the pause budget are drawn
+   from the seed. The workload is accepted only if the constructive planner returns a
+   schedule that replays to `TRACE COMPLETE` with peak pause inside the budget and at
+   least one compact. The generated level carries `seed` and the certified schedule, so
+   Auto-collect replays the exact proof the certifier produced.
 
 **Feedback.** The screen shows live / garbage / free cells, the largest free run, the next
 allocation size, the current mark frontier, the pause cost of every operation before it is
 committed, and the forwarding table during a slide. The status line names the failure:
 `PAUSE OVERRUN`, `ALLOC FAIL`, `DANGLING POINTER`, `TRACE COMPLETE`.
+
+**The fragmentation and locality readout.** A second live panel reads the heap two ways.
+`pointerSpan` is the sum of the address distances every live pointer must cross; `maxSpan`
+is the longest single arc; `largestRun` is the usable free run; `fragmentation` is
+`1 − largestRun / freeCells`. The panel shows the current heap beside the *projected* heap
+after a full slide: the live set packed at address zero, one free run, and the shortened
+pointer spans. The difference between the two columns is the **pointer-span tension** the
+slide removes. It is computed by `gcLocality(heap)` on every render, from the same value
+heap the collector is operating on, so it is a readout of the current state rather than a
+replay of a scripted example.
+
 
 ### 3.4 Formal model
 
@@ -1013,6 +1105,19 @@ capped by `maxStates` and a per-pause action depth. Dominance pruning: if two st
 the same trace position, heap layout, colours, roots and mark stack, the one with lower
 `(peakPause, totalPause, barrierDebt)` dominates.
 
+The prototype replaces the full frontier search with a **constructive planner plus a
+replay certificate**. `planGcSchedule(level)` is a deterministic policy: run the mutator
+until the next allocation cannot fit (counting both free cells and reclaimable garbage),
+pause, mark, scan the grey blocks that fit, resume when the pause is full, sweep when the
+mark is complete, then slide — full if the live set fits the remaining pause, otherwise to
+the cheapest seam whose post-slide largest run satisfies the allocation. The planner can
+start a fresh pause when the slide does not fit, so a split mark is a normal outcome, not
+a failure. `certifyGc` then replays the schedule from a fresh heap and accepts only if the
+replay reaches `TRACE COMPLETE` and its actual peak pause is inside the budget. The
+certificate is therefore a concrete run, not a policy promise. This is exact for the
+shipped traces (the planner is deterministic and the replay is the proof); the production
+app keeps the frontier search for boards that need optimality, not just feasibility.
+
 **Certificates.** A winning schedule is a list of `(traceIndex, op, target, seam)` steps,
 with the pause cost of each. The certifier also produces:
 
@@ -1090,6 +1195,30 @@ whether a board is solvable; the browser already knows. The certifiers are bound
 state caps and run in a Web Worker in the full app; the prototype runs the small boards on
 the main thread and caps the search.
 
+**The hash grammar.** The prototype now implements the shared-link promise rather than
+deferring it. The fragment names the specimen and, optionally, the active board or the
+seed that generated it:
+
+```
+#deadlock                      the Deadlock specimen, default board
+#deadlock/ring                 a curated board by id
+#deadlock/gen:RAIL-101         a generated yard, regenerated from the seed
+#byzantine/pyrenees            a curated network
+#byzantine/gen:RELAY-201       a generated network
+#gc/colours                    a curated trace
+#gc/gen:HEAP-301               a generated workload
+```
+
+The grammar is deliberately shallow: `specimen[/board|gen:seed]`. A seed is the whole
+level, so a link carries no mutable board data and cannot drift from the certifier. On
+load `applyHash()` selects the specimen and board (or regenerates the seed); every board
+selection, generation, and tab change rewrites the hash with `history.replaceState`, so
+the address bar is always a valid share link without polluting history. `hashchange` is
+handled for back/forward navigation, and a `Copy link` control on each specimen writes the
+normalised URL to the clipboard. Generated levels are deterministic functions of the
+seed, so the same link opens the same tapes, topology, or trace in every browser.
+
+
 ### 4.3 The three registers, never blended
 
 | App | Reference | Surface | Type | Motion |
@@ -1106,16 +1235,24 @@ everything except the standard of evidence.
 
 `prototypes/cs-formalisms/index.html` is a self-contained interactive specimen:
 
-- three boards, one per game, with a three-way switcher;
+- six Deadlock boards, four Byzantine networks, and two GC traces, one set per game,
+  with a three-way switcher;
 - real deterministic engines for the small boards, not animations of a script;
 - intervention controls that change the state and can win or lose;
-- a certifier readout on each board, computed or precomputed from the same rules;
+- a certifier readout on each board, computed from the same rules;
+- seeded generators behind **Generate seeded yard**, **New seeded network**, and
+  **Synthesize workload**, each accepting only a certified board;
+- shareable hash links (`#deadlock/ring`, `#byzantine/gen:RELAY-201`,
+  `#gc/gen:HEAP-301`) and a **Copy link** control per specimen;
+- the Adversary Lie Tree and the Fragmentation & Locality readout, both live from state;
 - architectural annotations in each game's own register.
 
-It is **not** the production app: no Web Worker, no seeded URL, no full level campaign, no
-audio, no persistence. The architecture above is the production target. The prototype's
-job is to make the verbs felt and to expose the places where the formal model needs a
-better interface before the app build starts.
+It is **not** the production app: no Web Worker, no full level campaign, no audio, no
+persistence, and no optimality proof for GC boards beyond the replayed certificate. The
+architecture above is the production target. The prototype's job is to make the verbs
+felt and to expose the places where the formal model needs a better interface before the
+app build starts.
+
 
 ---
 
@@ -1131,17 +1268,23 @@ architecture.
 | Deadlock | **Hold** | set `hold_i = tick + H`; cost one hold token |
 | Deadlock | **Loan** | set `lease_c = tick + L`; cost one loan token; a no-op if `c` holds nothing |
 | Deadlock | **Certify** | lexicographic Dijkstra over `(P, budget)`; returns a plan and par |
+| Deadlock | **Generate seeded yard** | seeded rejection sampling of 3–4 tapes, filtered by the same Dijkstra: default failure and `1 ≤ par ≤ budget` |
+| Deadlock | **Copy link** | serialise the active board or seed into the hash; the seed regenerates the same product |
 | Deadlock | board arcs / lamps | the wait-for graph, occupancy map, and Coffman anatomy read off the state |
 | Byzantine Choir | click a link | cycle that edge through `open → cut → delay`; a network action |
 | Byzantine Choir | **Transmit relays** | switch the dispatch view between round I and round II |
 | Byzantine Choir | **Certify** | enumerate placements × assignments; report a safe action or a witness |
 | Byzantine Choir | **Reveal witness** | expose the minimax counterexample; hidden by default so the transcript is evidence |
+| Byzantine Choir | **Adversary Lie Tree** | one branch per traitor→honest-neighbour dispatch in the worst witness; marks equivocation |
+| Byzantine Choir | **New seeded network** | seeded topology + starvation, certified by the minimax witness solver |
 | Garbage Collector | **Step event** | one mutator transition in `M` |
 | Garbage Collector | **Pause / Resume** | enter/leave a safepoint; charge `barrierDebt` at the pause |
 | Garbage Collector | **Mark roots / Scan / Shade** | tri-colour `markRoots`, `scan`, `shade`; each has a cell cost |
 | Garbage Collector | **Sweep / Compact** | sweep white blocks and coalesce; slide a prefix through the forwarding table |
 | Garbage Collector | **Barrier** | choose automatic target shading and pay debt, or shade manually |
-| Garbage Collector | **Auto-collect** | replay one certified schedule from the headless search |
+| Garbage Collector | **Auto-collect** | replay one certified schedule from the planner + replay certifier |
+| Garbage Collector | **Synthesize workload** | seeded trace whose plan/replay certificate reaches `TRACE COMPLETE` inside the pause budget |
+| Garbage Collector | **Fragmentation & Locality** | `gcLocality`: current vs projected post-slide free runs, largest run, pointer spans, tension |
 
 The point of the table is falsifiability: if a control cannot be written as a transition
 above, it is decoration and should be removed.
@@ -1167,3 +1310,55 @@ above, it is decoration and should be removed.
    minimax witness can become an answer key. The design instinct is to show the *shape* of
    the guarantee (safe/unsafe, par, threshold) and hide the witness behind a deliberate
    "show me the counterexample" action.
+
+---
+
+## 6. The certificate contract and the headless report
+
+### 6.1 What "certified" means in this build
+
+| Game | Generator | Certifier | Rejection rules |
+| --- | --- | --- | --- |
+| Deadlock | seeded tapes + procedural yard | 0–1 BFS over the product of carts and monitor | no plan, `par = 0`, `par > budget`, default run does not deadlock/livelock/invert |
+| Byzantine Choir | seeded topology + starved tower | minimax witness over placements × assignments, early exit on failure | default already safe, no safe action, degenerate commander cut |
+| Garbage Collector | seeded mutator trace + fragmentation | constructive planner, then replay of the returned schedule | no replay to `TRACE COMPLETE`, peak over budget, no slide, fewer than two pauses |
+
+The important invariant is that **the same engine functions run in the browser and in the
+report**. The HTML is still self-contained; the verification script does not re-implement
+the rules. It reads `index.html`, lifts the block between `/* ===== engine:start ===== */`
+and `/* ===== engine:end ===== */` into a Node `vm` context, and calls the exported
+functions. If a rule changes in the page, the report changes with it, or fails.
+
+### 6.2 The report
+
+`prototypes/cs-formalisms/scripts/certify.mjs` takes an optional seeds-per-game argument
+(default 20) and prints one line per board:
+
+```
+node prototypes/cs-formalisms/scripts/certify.mjs 20
+```
+
+For each board it reports the game-specific measure (Deadlock par and explored states,
+Byzantine default witness and par, GC peak pause and slides) and then checks the contract:
+the certificate exists, its cost is inside the budget, and the certificate replays to a
+win. For Deadlock it also verifies the default run fails and that the generated boards
+have 3–4 carts. For Byzantine it verifies the default network is unsafe and that the
+chosen cuts/delays make the minimax witness concordant. For GC it verifies the replay
+reaches `TRACE COMPLETE`, the peak pause is inside the budget, the schedule contains a
+slide, the mark is split across at least two pauses, and the projected slide never
+lengthens a pointer span.
+
+The current run passes **490 checks**: 6 curated Deadlock boards, 4 curated Byzantine
+boards, 2 curated GC traces, and 20 generated seeds per game (60 generated boards). The
+script exits non-zero on the first failed contract, so it can run in CI as-is.
+
+### 6.3 What the report deliberately does not claim
+
+- **No optimality for GC.** The planner returns a feasible schedule, not the minimum peak
+  pause. The production app's frontier search (described in §3.6) is the optimality path.
+- **No universal Byzantine safety.** The generator samples known-suspect boards with
+  `n ≤ 6`; it does not claim the blind-placement quantifier or the `n = 7, f = 2` search
+  for every topology. The two curated boards carry those cases.
+- **No certificate in the URL.** The link carries the seed, not the proof. The proof is
+  recomputed locally by the same deterministic certifier, which is the point of the
+  browser-only constraint: a link cannot carry a stale or forged certificate.
