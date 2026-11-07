@@ -68,6 +68,9 @@ canvas{display:block;touch-action:manipulation}
 .dw-hud button{font:inherit;background:none;border:1px solid var(--dw-ink);
   padding:4px 10px;cursor:pointer;color:var(--dw-ink);letter-spacing:.08em}
 .dw-hud button.lit{background:var(--dw-ink);color:#f4ecd8}
+.dw-hud select{font:11px/1 "IBM Plex Mono",Menlo,monospace;background:#f4ecd8;
+  border:1px solid var(--dw-ink);padding:4px 4px;color:var(--dw-ink);cursor:pointer}
+.dw-notes .note.drn{border-color:var(--dw-red)}
 .cert{font:11px/1.6 "IBM Plex Mono",Menlo,monospace;color:#41555b;letter-spacing:.02em}
 .dw-valve{position:absolute;right:18px;bottom:18px;z-index:5;user-select:none}
 #valveBtn{width:118px;height:118px;border-radius:50%;cursor:pointer;
@@ -174,9 +177,20 @@ canvas{display:block;touch-action:manipulation}
     <span>LEG <b id="dwRun">—</b></span><span class="sep">|</span>
     <span>BEACON <b id="dwBeacon">—</b></span><span class="sep">|</span>
     <span>SHIFTS <b id="dwShifts">—</b></span><span class="sep">|</span>
+    <span class="cert" id="dwDr">—</span><span class="sep">|</span>
     <span class="cert" id="dwCert">—</span>
     <span style="flex:1"></span>
+    <select id="dwLegSel" title="certified campaign legs — each one is certified live by the layered BFS">
+      <option value="-1">CAMPAIGN · AUTO CYCLE</option>
+      <option value="0">LEG I · THE SHELF</option>
+      <option value="1">LEG II · COUNTER-GYRE</option>
+      <option value="2">LEG III · SILENT THERMOCLINE</option>
+      <option value="3">LEG IV · TWIN EDDIES</option>
+      <option value="4">LEG V · THE ABYSSAL NARROWS</option>
+    </select>
     <button id="dwPlanBtn" title="overlay the certified planner course">PLOT COURSE</button>
+    <button id="dwDrBtn" title="dead-reckoning plot cone: the chart plots the believed fix, widening with unconfirmed drift; a thermocline crossing or a rationed sonar fix collapses it to a red crosshair">DEAD-RECKONING</button>
+    <button id="dwFixBtn" title="rationed beacon echo — collapse the uncertainty cone to a true fix">SONAR FIX ×3</button>
     <button id="dwSoundBtn" title="sonar + valve sounds" class="lit">SOUND ON</button>
     <button id="dwNewBtn" title="fresh run, new seed">NEW CHART</button>
   </div>
@@ -214,6 +228,14 @@ canvas{display:block;touch-action:manipulation}
       dashed plan, the beacon's echo. That is where anticipation lives: every toggle was cast
       seconds before its payoff, and everything since is its slow, deterministic maturation.
       There is no pause; the ocean does not care.</div>
+    <div class="note drn"><b><span class="no">⑥</span> DEAD-RECKONING · THE PLOT CONE</b>
+      Arm <b>DEAD-RECKONING</b> and the chart stops plotting the hull and starts plotting
+      the hull's <em>reputation</em>: an expanding stippled uncertainty ellipse grown from
+      band-only dead reckoning — the plotter's estimator knows no eddies. The cone widens
+      fastest while the hull is crossing the thermocline toll band. Crossing a sharp
+      thermocline — or spending a rationed <b>SONAR FIX</b> (three per leg) — collapses the
+      cone back to a crisp red stamped crosshair. Toggles are now scheduled against the
+      cone's growth as well as the field.</div>
   </div>
 </section>
 
@@ -242,6 +264,9 @@ canvas{display:block;touch-action:manipulation}
       <div class="lw-controls">
         <button id="strikeBtn">STRIKE ・ 一打</button>
         <button id="holdBtn" title="the loom pauses for nothing; this is a mock affordance">HOLD</button>
+        <button id="lwMountNowBtn" title="mount the cloth as the next generation's punch-card:
+the woven slack, scars and splices become the next fault schedule" style="font-family:Georgia,serif;letter-spacing:.1em;background:none;border:1px solid var(--lw-ink);color:var(--lw-ink);padding:10px 16px;cursor:pointer">MOUNT CLOTH · GEN II+</button>
+        <button id="lwExportBtn" title="download a standalone print-ready specimen sheet (SVG)" style="font-family:Georgia,serif;letter-spacing:.1em;background:none;border:1px solid var(--lw-ink);color:var(--lw-ink);padding:10px 16px;cursor:pointer">EXPORT SPECIMEN (SVG)</button>
         <span class="meta" id="lwGrade"></span>
         <span class="meta" id="lwMeta"></span>
         <span class="meta">[SPACE] or the mallet button. Nothing to catch = a blind mallet:
@@ -250,6 +275,7 @@ canvas{display:block;touch-action:manipulation}
       <div id="lwEndcard">
         <div class="hanko">機・停・止</div>
         <p id="lwEndSummary"></p>
+        <button id="lwMountEndBtn">MOUNT CLOTH AS NEXT PUNCH-CARD · GEN II+</button>
         <button id="lwNewBtn">WARP A NEW SAMPLE</button>
       </div>
     </div>
@@ -281,6 +307,16 @@ canvas{display:block;touch-action:manipulation}
       <div class="note"><b><span class="no">⑤</span> The blends ledger</b>
         The sample book registers each irreversible blend. Watch the palette drift down the
         page — that drift is the history of your timing.</div>
+      <div class="note"><b><span class="no">⑥</span> The cloth is the fault schedule</b>
+        At any checkpoint — or on framing — <b>MOUNT CLOTH · GEN II+</b> hashes the woven
+        tapestry itself into the next punch-card chain: slack picks raise the spawn pressure
+        (a slack-heavy cloth <em>is</em> a tangle-rich cloth); tear scars imprint their warp
+        columns as scar heddles where new tangles prefer to live; two scars even accelerate
+        maturation; dye splices shorten every next bobbin and the final blend carries over as
+        the <em>heirloom</em> ink. Faults are hashed with a salt taken from the cloth, so the
+        selvage is a seed: replay-by-cloth reproduces the run. <b>EXPORT SPECIMEN (SVG)</b>
+        prints the current weave as a standalone Meiji sample sheet — kentō marks, hanko,
+        seed hash, every pick.</div>
       <div class="lw-label" style="margin-top:2px">SAMPLER — FULL CLOTH RECORD</div>
       <canvas id="ledgerCv"></canvas>
       <div id="blendLedger"></div>
@@ -293,7 +329,9 @@ canvas{display:block;touch-action:manipulation}
   solver, not asserted); deterministic (all plant randomness flows from seeded integer hashes —
   no <code>Math.random()</code> inside either plant); no reskins (one visual register per app,
   the two never blend); browser-only (one file, no dependencies, no network). The playspecs these
-  mocks promise are in <a href="ARCHITECTURE.md">ARCHITECTURE.md</a> §1.8 and §2.6.
+  mocks promise are in <a href="ARCHITECTURE.md">ARCHITECTURE.md</a> §1.8 and §2.6. Deep links:
+  <code>#driftwatch</code> · <code>#loomweight</code>. Headless certification:
+  <code>node prototypes/submissive-systems/verify.cjs</code>.
 </footer>
 </div>
 
@@ -389,16 +427,39 @@ function makeEddies(rnd){
   }
   return list;
 }
-function makeLeg(seed){
+function makeLeg(seed,opts){
+  opts=opts||null;
   const rnd=mulberry32(seed>>>0);
   const leg={seed,eddies:makeEddies(rnd)};
   leg.startX=22.5;leg.startZ=22.5;     // cell-centred spawn, valve FLOOD
+  if(opts&&opts.startZ!=null)leg.startZ=opts.startZ;
   let bx=100+rnd()*140;
   if(Math.abs(bx-150)<30)bx=(bx+70);   // keep clear of the first pinnacles
   if(Math.abs(bx-330)<34)bx=(bx+60)%W; // ...and the second
+  if(opts&&opts.narrow){               // The Abyssal Narrows: one slot between the shelves
+    bx=236+rnd()*58;
+    if(Math.abs(bx-330)<34)bx=250+rnd()*40;
+  }
   leg.bx=bx;leg.bz=55+rnd()*25;
+  if(opts&&opts.deep){                 // deeper fixes: the corridor narrows toward CRUSH 96 m
+    leg.bz=70+rnd()*14;
+  }
+  if(opts&&opts.twinEddies){           // Twin Eddies: two strong counter-rotating gyres on approach
+    leg.eddies.push({cx:leg.bx*0.55,cz:32,sx:20,sz:13,A:1.0});
+    leg.eddies.push({cx:(leg.bx*0.65+W*0.4)%W,cz:86,sx:22,sz:15,A:-1.0});
+  }
   return leg;
 }
+/* ---- the five-leg certified campaign. Fixed seeds: every leg name is a
+   shareable, reproducible chart whose K is certified by the layered BFS
+   below. AUTO mode derives fresh (still-certified) seeds per run. ---- */
+const CAMPAIGN=[
+  {name:"LEG I · THE SHELF",seed:0x53F10A1,opts:{startZ:14}},
+  {name:"LEG II · COUNTER-GYRE",seed:0x53F10A2,opts:{startZ:36,deep:true}},
+  {name:"LEG III · SILENT THERMOCLINE",seed:0x53F10A3,opts:{startZ:26}},
+  {name:"LEG IV · TWIN EDDIES",seed:0x53F10A4,opts:{startZ:20,twinEddies:true}},
+  {name:"LEG V · THE ABYSSAL NARROWS",seed:0x53F10A5,opts:{startZ:58,deep:true,narrow:true}}
+];
 /* The exact integrator. o = {x,z}; vent = valve bit. Returns a status. */
 function stepState(o,leg,dt,vent){
   const f=flow(o.x,o.z,leg.eddies);
@@ -436,8 +497,11 @@ function holdFlight(leg,x,z,vent){
 }
 function solveLeg(leg){
   const NS=NXq*NZq*2;
-  const px=new Float32Array(NS).fill(-1);
-  const pz=new Float32Array(NS).fill(-1);
+  /* Float64: stored hop endpoints must be the exact flight termini — a
+     Float32 lattice would re-round every state and accumulate ~1e-5 m
+     of drift over a leg, breaking the zero-deviation replay guarantee. */
+  const px=new Float64Array(NS).fill(-1);
+  const pz=new Float64Array(NS).fill(-1);
   const layer=new Int16Array(NS).fill(-1);
   const parent=new Int32Array(NS).fill(-1);
   const viaToggle=new Uint8Array(NS);
@@ -489,13 +553,13 @@ function finalize(reached,parent,viaToggle,edges,K,px,pz){
   segs.reverse();
   return{K,segs,states:NXq*NZq*2};
 }
-function certifyLeg(seed){
+function certifyLeg(seed,opts){
   for(let t=0;t<48;t++){
     const s=(seed+t*7919)>>>0;
-    const leg=makeLeg(s),sol=solveLeg(leg);
+    const leg=makeLeg(s,opts),sol=solveLeg(leg);
     if(sol&&sol.K>=2&&sol.K<=10)return{leg,sol,tries:t+1};
   }
-  const leg=makeLeg(seed),sol=solveLeg(leg);
+  const leg=makeLeg(seed,opts),sol=solveLeg(leg);
   return{leg,sol:sol||{K:SOL.KMAX,segs:[],states:NXq*NZq*2},tries:48};
 }
 
@@ -519,8 +583,13 @@ window.addEventListener("resize",()=>resize(true));
 const st={
   leg:null,sol:null,budget:0,used:0,legNo:0,runSeed:bootSeed(),
   x:0,z:0,valve:false,trace:[],marks:[],status:"BOOT",platOn:false,
-  tries:0,dist:0,distZ:0,pingT:1,stampT:0,acc:0
+  tries:0,dist:0,distZ:0,pingT:1,stampT:0,acc:0,
+  /* dead-reckoning: the chart plots the *believed* fix, not the truth */
+  drOn:false,t:0,prevZ:0,cone:0,fixes:3,fixMarks:[],
+  estX:0,estZ:0,estTrace:[],campaignName:"",pinLeg:-1
 };
+const CONERATE=[0.5,1.15,0.6];       /* uncertainty growth m/s: jet, thermocline shear, deep */
+const EDDYLESS=[];                   /* the plotter's estimator knows no eddies */
 function stampIt(title,detail,isRed){
   const el=$("dwStamp");
   el.innerHTML=title+"<small>"+detail+"</small>";
@@ -530,11 +599,35 @@ function stampIt(title,detail,isRed){
   st.stampT=performance.now();
 }
 function hideStamp(){const el=$("dwStamp");if(el&&el.style.display==="block"&&performance.now()-st.stampT>2500)el.style.display="none";}
+function collapseCone(tag){
+  st.cone=0;
+  st.estX=st.x;st.estZ=st.z;
+  st.estTrace.push(NaN,NaN);         /* the plotted track snaps to the new fix */
+  st.fixMarks.push({x:st.x,z:st.z,tag:tag});
+  if(dwSound)AudioSys.tone(1080,0.12,"triangle",0.05,0);
+}
+function sonarFix(){
+  if(st.status!=="LIVE"||!st.drOn||!st.leg)return;
+  if(st.fixes<=0){
+    if(dwSound)AudioSys.tone(120,0.2,"sawtooth",0.05,0);
+    return;
+  }
+  st.fixes--;
+  collapseCone("SONAR FIX");
+  if(dwSound){AudioSys.tone(1180,0.16,"sine",0.07,0);AudioSys.tone(590,0.22,"sine",0.05,0.1);}
+  updateHUD();
+}
 function startLeg(){
-  const cert=certifyLeg(st.runSeed+st.legNo*911);
+  const ci=st.pinLeg>=0?st.pinLeg:st.legNo%CAMPAIGN.length;
+  const camp=CAMPAIGN[ci];
+  const seedBase=st.pinLeg>=0?camp.seed:((st.runSeed^(camp.seed>>>0))+st.legNo*911)>>>0;
+  const cert=certifyLeg(seedBase,camp.opts);
   st.leg=cert.leg;st.sol=cert.sol;st.tries=cert.tries;
+  st.campaignName=st.pinLeg>=0?camp.name+" (CERTIFIED)":camp.name;
   st.budget=cert.sol.K+2;st.used=0;st.status="LIVE";
   st.x=st.leg.startX;st.z=st.leg.startZ;st.valve=false;st.trace=[];st.marks=[];st.acc=0;
+  st.t=0;st.prevZ=st.z;st.cone=0;st.fixes=3;st.fixMarks=[];
+  st.estX=st.x;st.estZ=st.z;st.estTrace=[];
   $("valveBtn").classList.remove("pressed");
   paintBg();updateHUD();
   AudioSys.ensure();
@@ -547,7 +640,7 @@ function toggleValve(){
   if(st.status!=="LIVE")return;
   st.valve=!st.valve;
   st.used++;
-  st.marks.push({x:st.x,z:st.z,n:st.used});
+  st.marks.push({x:st.drOn?st.estX:st.x,z:st.drOn?st.estZ:st.z,n:st.used});
   if(dwSound)AudioSys.tone(st.valve?320:220,0.05,"square",0.045,0);
   if(st.used>st.budget){
     st.status="OUT-OF-BUDGET";
@@ -558,9 +651,13 @@ function toggleValve(){
 }
 function updateHUD(){
   if(!st.leg)return;
-  $("dwRun").textContent="LEG №"+String(st.legNo+1).padStart(2,"0")+" · SEED 0x"+(st.leg.seed>>>0).toString(16).toUpperCase();
+  $("dwRun").textContent="LEG №"+String(st.legNo+1).padStart(2,"0")+" · "+st.campaignName+" · SEED 0x"+(st.leg.seed>>>0).toString(16).toUpperCase();
   $("dwBeacon").textContent=Math.round(Math.sqrt(st.dist))+" m · "+Math.round(st.leg.bz)+" m deep";
   $("dwShifts").textContent=st.used+" / "+st.budget+(st.status==="LIVE"?" · "+(st.valve?"VENT":"FLOOD"):"");
+  $("dwDr").textContent=st.drOn?("DR · EST ±"+Math.round(st.cone)+" m · FIX "+st.fixes+"/3"):"DR OFF · TRUE FIX PLOTTED";
+  const fixBtn=$("dwFixBtn");
+  fixBtn.textContent="SONAR FIX ×"+st.fixes;
+  fixBtn.style.opacity=(st.drOn&&st.fixes>0)?"1":"0.45";
   const s=st.sol;
   $("dwCert").textContent="K = "+s.K+" CERTIFIED · BFS "+s.states.toLocaleString()+" VTX · SEED TRIES "+st.tries+" · GRANT "+(s.K+2);
 }
@@ -706,17 +803,54 @@ function paint(now){
     }
     ctx.restore();
   }
-  /* trace */
+  const hx=st.drOn?st.estX:st.x,hz=st.drOn?st.estZ:st.z;
+  /* trace: the *plotted* track — dead-reckoned estimate when DR mode is on */
+  const tr=st.drOn?st.estTrace:st.trace;
   ctx.strokeStyle="rgba(20,52,60,0.85)";ctx.lineWidth=1.6;
   ctx.beginPath();
   let began=false;
-  for(let i=0;i<st.trace.length;i+=2){
-    const tx=st.trace[i],tz=st.trace[i+1];
+  for(let i=0;i<tr.length;i+=2){
+    const tx=tr[i],tz=tr[i+1];
+    if(!isFinite(tx)||!isFinite(tz)){began=false;continue;}  /* fix-snap gap */
     const px=X(tx),py=Z(tz);
     if(px<-20||px>cssW+20)continue;
     if(began)ctx.lineTo(px,py);else{ctx.moveTo(px,py);began=true;}
   }
   ctx.stroke();
+  /* stamped fix crosshairs: sonar fixes + thermocline collapses */
+  ctx.font="9px 'IBM Plex Mono',Menlo,monospace";
+  for(const fm of st.fixMarks){
+    const fx=X(fm.x),fz=Z(fm.z);
+    if(fx<-20||fx>cssW+20)continue;
+    ctx.strokeStyle="rgba(167,58,43,0.95)";ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(fx-7,fz);ctx.lineTo(fx+7,fz);
+    ctx.moveTo(fx,fz-7);ctx.lineTo(fx,fz+7);ctx.stroke();
+    ctx.beginPath();ctx.arc(fx,fz,4.5,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle="rgba(167,58,43,0.95)";ctx.fillText(fm.tag,fx+9,fz-6);
+  }
+  /* the belief cone: a stippled sea of words the plotter cannot prove */
+  if(st.drOn&&st.cone>0.4){
+    const cx0=X(hx),cy0=Z(hz),rx=st.cone*1.5*s,ry=st.cone*0.62*s;
+    ctx.save();
+    ctx.setLineDash([3,3]);ctx.strokeStyle="rgba(42,90,102,0.6)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.ellipse(cx0,cy0,rx,ry,0,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle="#1e454e";
+    const t8=(st.t*8)|0;
+    for(let i=0;i<120;i++){
+      const h1=hash32(st.leg.seed,i,t8,51)/4294967296;
+      const h2=hash32(st.leg.seed,i,t8,52)*Math.PI*2;
+      const u=Math.sqrt(h1);
+      const dxp=u*rx*Math.cos(h2),dyp=u*ry*Math.sin(h2);
+      const px=cx0+dxp,py=cy0+dyp;
+      if(px>0&&px<cssW&&py>0&&py<cssH){
+        ctx.globalAlpha=0.5*(1-u*0.6);
+        ctx.fillRect(px,py,1.7,1.7);
+      }
+    }
+    ctx.globalAlpha=1;
+    ctx.restore();
+  }
   /* toggle marks */
   ctx.font="9px 'IBM Plex Mono',Menlo,monospace";
   for(const m of st.marks){
@@ -741,15 +875,58 @@ function paint(now){
   ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+7,py-7);ctx.lineTo(px+12,py-7);ctx.lineTo(px+5,py);
   ctx.closePath();ctx.fillStyle="rgba(167,58,43,0.85)";ctx.fill();
   ctx.fillStyle="rgba(167,58,43,0.95)";ctx.fillText("BEACON",px-10,py+14);
-  /* vehicle = the plotter's fix mark */
-  const vx=X(st.x),vz=Z(st.z);
-  ctx.strokeStyle="#14404a";ctx.lineWidth=1.5;
+  /* vehicle = the plotter's fix mark. In dead-reckoning mode the marker
+     plots the BELIEVED fix, amber and fat with doubt; the true hull is
+     only known where a sonar or thermocline fix has stamped its crosshair. */
+  const vx=X(hx),vz=Z(hz);
+  const unsure=st.drOn&&st.cone>8;
+  ctx.strokeStyle=unsure?"rgba(176,123,43,0.95)":"#14404a";
+  ctx.lineWidth=1.5;
   ctx.beginPath();ctx.arc(vx,vz,5,0,Math.PI*2);ctx.stroke();
   ctx.beginPath();ctx.moveTo(vx-10,vz);ctx.lineTo(vx+10,vz);ctx.moveTo(vx,vz-10);ctx.lineTo(vx,vz+10);ctx.stroke();
-  ctx.fillStyle=st.valve?"rgba(176,123,43,0.95)":"rgba(31,69,78,0.95)";
+  ctx.fillStyle=unsure?"rgba(176,123,43,0.95)":"rgba(31,69,78,0.95)";
   ctx.fillText(st.valve?"▲ VENTING":"▼ FLOODED",vx-15,vz-14);
+  if(st.drOn)ctx.fillText("DR PLOT ±"+Math.round(st.cone)+" m",vx+12,vz+12);
 }
-/* ---- simulation loop ---- */
+/* ---- simulation loop: one fixed substep of the plant + the DR estimator ---- */
+function simStep(){
+  const r=stepState(st,st.leg,STEP,st.valve);
+  st.trace.push(st.x,st.z);
+  if(st.trace.length>5200)st.trace.splice(0,400);
+  const dx=wrapDx(st.leg.bx-st.x),dz=st.leg.bz-st.z;
+  st.dist=dx*dx+dz*dz;
+  if(st.dist<64){
+    st.status="FIXING";st.legNo++;
+    stampIt("FIX CONFIRMED","beacon acquired · opening leg №"+(st.legNo+1)+" under the next certificate",false);
+    if(dwSound){AudioSys.tone(760,0.12,"triangle",0.06,0);AudioSys.tone(1010,0.18,"triangle",0.05,0.14);}
+    setTimeout(()=>{startLeg();},2400);
+    return;
+  }
+  if(r!=="ok"){
+    st.status=r;
+    const sub={BROACHED:"the hull broached the surface datum",CRUSHED:"past the hull-crush contour at 96 m",GROUNDED:"the shelf caught the hull under the thermocline"}[r];
+    stampIt(r+" · LEG LOST",sub+" · run retired · re-plotting",true);
+    if(dwSound)AudioSys.noise(0.5,0.12,0);
+    setTimeout(()=>{st.legNo++;startLeg();},2800);
+    return;
+  }
+  /* --- dead reckoning: the chart's plotted fix is band-estimated only --- */
+  st.t+=STEP;
+  if(st.drOn){
+    const eb=flow(st.estX,st.estZ,EDDYLESS);   /* band carry only; no eddy knowledge */
+    let ex=st.estX+eb[0]*STEP;
+    st.estX=ex>=W?ex-W:(ex<0?ex+W:ex);
+    st.estZ=clamp(st.estZ+(st.valve?-2.6:2.3)*STEP,2,128);
+    const zb=st.z<25?0:(st.z<55?1:2);
+    st.cone=Math.min(58,st.cone+CONERATE[zb]*STEP);   /* shear accumulates unmodeled noise fastest in the toll band */
+    for(const zb2 of[25,55]){
+      if((st.prevZ<zb2)!==(st.z<zb2)){collapseCone("THERMOCLINE FIX");break;}
+    }
+    st.prevZ=st.z;
+    st.estTrace.push(st.estX,st.estZ);
+    if(st.estTrace.length>5200)st.estTrace.splice(0,400);
+  }
+}
 let last=performance.now(),hudLast=0;
 function frame(now){
   const dt=Math.min(0.08,(now-last)/1000);last=now;
@@ -759,26 +936,7 @@ function frame(now){
     let guard=0;
     while(st.acc>=STEP&&st.status==="LIVE"&&guard++<10){
       st.acc-=STEP;
-      const r=stepState(st,st.leg,STEP,st.valve);
-      st.trace.push(st.x,st.z);
-      if(st.trace.length>5200)st.trace.splice(0,400);
-      const dx=wrapDx(st.leg.bx-st.x),dz=st.leg.bz-st.z;
-      st.dist=dx*dx+dz*dz;
-      if(st.dist<64){
-        st.status="FIXING";st.legNo++;
-        stampIt("FIX CONFIRMED","beacon acquired · opening leg №"+(st.legNo+1)+" under the next certificate",false);
-        if(dwSound){AudioSys.tone(760,0.12,"triangle",0.06,0);AudioSys.tone(1010,0.18,"triangle",0.05,0.14);}
-        setTimeout(()=>{startLeg();},2400);
-        break;
-      }
-      if(r!=="ok"){
-        st.status=r;
-        const sub={BROACHED:"the hull broached the surface datum",CRUSHED:"past the hull-crush contour at 96 m",GROUNDED:"the shelf caught the hull under the thermocline"}[r];
-        stampIt(r+" · LEG LOST",sub+" · run retired · re-plotting",true);
-        if(dwSound)AudioSys.noise(0.5,0.12,0);
-        setTimeout(()=>{st.legNo++;startLeg();},2800);
-        break;
-      }
+      simStep();
     }
     st.pingT-=dt;
     if(st.pingT<=0&&st.status==="LIVE"){
@@ -827,7 +985,26 @@ $("dwSoundBtn").addEventListener("click",function(){
   this.textContent="SOUND "+(dwSound?"ON":"OFF");
   this.classList.toggle("lit",dwSound);
 });
+$("dwDrBtn").addEventListener("click",function(){
+  st.drOn=!st.drOn;
+  this.classList.toggle("lit",st.drOn);
+  if(st.drOn){st.estX=st.x;st.estZ=st.z;st.cone=0.6;}
+  else{st.cone=0;st.fixMarks=[];}
+  updateHUD();
+});
+$("dwFixBtn").addEventListener("click",()=>sonarFix());
+$("dwLegSel").addEventListener("change",function(){
+  const v=parseInt(this.value,10);
+  st.pinLeg=v;
+  if(v>=0)st.legNo=v;   /* jump straight to that certified leg */
+  startLeg();
+});
 resize(true);startLeg();requestAnimationFrame(frame);
+/* ---- headless harness hook: the certification engine is exported for
+   scripts/verify (see ARCHITECTURE §1.8 · zero replay deviation). ---- */
+window.__DW_TEST__={makeLeg,certifyLeg,solveLeg,stepState,holdFlight,
+  SOL,HOLDN,QZ,CAMPAIGN,wrapDx,flow,floorAt,bandU,d2fixed,
+  st,simStep,startLeg,sonarFix,collapseCone,W,DEPTH};
 })();
 
 /* =====================================================================
@@ -855,10 +1032,67 @@ function shade(c,f){return"rgb("+Math.round(PAPER.r+(c.r-PAPER.r)*f)+","+Math.ro
 
 const ls={seed:0,pick:0,running:true,runningEverStarted:false,halt:false,
   tangles:[],tray:[],dry:false,dryAge:0,slackOwed:0,paleOwed:0,slubOwed:0,
-  cloth:[],deadCols:[],tears:0,splices:0,ledger:[],acc:0,lastTickPhase:0};
+  cloth:[],deadCols:[],tears:0,splices:0,ledger:[],acc:0,lastTickPhase:0,
+  /* generational weave ("the cloth is the fault schedule", §2.5) */
+  gen:1,genSalt:0,spawnThresh:130,scarHeddles:[],growthAges:[3,6,9],
+  capCut:0,parentHash:0,carryColor:null};
 
-function newSample(){
-  ls.seed=bootSeed()|1;
+/* ---- the cloth becomes the next punch-card: derive the polyrhythmic
+   fault & bobbin schedule of the next generation deterministically from
+   the finished tapestry — slack picks, knot scars, dye splices. ---- */
+function snapshotCloth(){
+  return{seed:ls.seed>>>0,gen:ls.gen,tears:ls.tears,splices:ls.splices,
+    cloth:ls.cloth.slice(),deadCols:ls.deadCols.slice(),ledger:ls.ledger.slice()};
+}
+function deriveFaultSchedule(par){
+  let h=hash32(par.seed>>>0,9127);
+  for(let i=0;i<par.cloth.length;i++){
+    const r=par.cloth[i];
+    h=hash32(h,r.kind.charCodeAt(0)|0,r.bits|0,r.color.r,(r.color.g<<8)|r.color.b,r.p|0);
+  }
+  h=hash32(h,par.tears|0,par.splices|0,par.cloth.length|0,731)>>>0;
+  const slack=par.cloth.filter(r=>r.kind==="slack").length;
+  const slubs=par.cloth.filter(r=>r.kind==="slub"||r.kind==="pale").length;
+  /* knot scars: every tear leaves its warp column in the memory of the cloth */
+  const scars=[];
+  for(const d of par.deadCols)if(!scars.includes(d.col))scars.push(d.col);
+  return{
+    parentHash:h,
+    salt:h%104729,                                   /* faults read the weaving itself */
+    spawnThresh:clamp(130+slack*4+slubs*2,130,380),  /* a slack-heavy cloth is a tangle-rich cloth */
+    growthAges:par.tears>=2?[2,5,8]:[3,6,9],         /* scarred cloth matures its faults faster */
+    scarHeddles:scars.slice(0,8),
+    capCut:Math.min(10,par.splices*2+par.tears*3),   /* dye splices shorten every next bobbin */
+    carryColor:par.ledger.length?par.ledger[par.ledger.length-1].rgb:null
+  };
+}
+function applySchedule(sch){
+  ls.genSalt=sch.salt>>>0;
+  ls.spawnThresh=sch.spawnThresh;
+  ls.scarHeddles=sch.scarHeddles.slice(0,8);
+  ls.growthAges=sch.growthAges;
+  ls.capCut=sch.capCut;
+  ls.parentHash=sch.parentHash>>>0;
+  ls.carryColor=sch.carryColor||null;
+}
+function mountCloth(){
+  if(!ls.cloth.length)return;
+  ls.running=false;
+  const par=snapshotCloth();
+  newSample(par);
+  $("lwGrade").textContent="CLOTH MOUNTED · GENERATION "+ls.gen+" · SALT 0x"+ls.genSalt.toString(16).toUpperCase();
+}
+
+function newSample(parent){
+  if(parent){ /* Gen II+: same shop, same seed chain — only the fault schedule is read off the cloth */
+    ls.gen=(parent.gen|0)+1;
+    applySchedule(deriveFaultSchedule(parent));
+  }else{
+    ls.seed=bootSeed()|1;
+    ls.gen=1;
+    applySchedule({parentHash:0,salt:0,spawnThresh:130,scarHeddles:[],
+      growthAges:[3,6,9],capCut:0,carryColor:null});
+  }
   ls.pick=0;ls.running=true;ls.halt=false;ls.tangles=[];ls.dry=false;ls.dryAge=0;
   ls.slackOwed=0;ls.paleOwed=0;ls.slubOwed=0;
   ls.cloth=[];ls.deadCols=[];ls.tears=0;ls.splices=0;ls.ledger=[];
@@ -867,8 +1101,12 @@ function newSample(){
   for(let i=pal.length-1;i>0;i--){const j=(rnd()*(i+1))|0;const t=pal[i];pal[i]=pal[j];pal[j]=t;}
   ls.tray=[];
   for(let i=0;i<5;i++){
-    const cap=22+((rnd()*13)|0);
-    ls.tray.push({dye:cap,cap:cap,color:pal[i%pal.length],name:pal[i%pal.length].name});
+    const cap=clamp(22+((rnd()*13)|0)-ls.capCut,8,34);   /* splices & tears shorten the dye */
+    if(i===0&&ls.carryColor){
+      ls.tray.push({dye:cap,cap:cap,color:ls.carryColor,name:"HEIRLOOM 織受"});
+    }else{
+      ls.tray.push({dye:cap,cap:cap,color:pal[i%pal.length],name:pal[i%pal.length].name});
+    }
   }
   ls.blendSeq=0;
   renderLedgerText();
@@ -885,7 +1123,7 @@ function forceSplice(){
   const dye=20+((hash32(ls.seed,ls.blendSeq++,401)%13)|0);
   ls.tray[0]={dye:dye,cap:dye,color:color,name:"BLEND"};
   ls.splices++;ls.paleOwed+=2;ls.dry=false;ls.dryAge=0;
-  ls.ledger.push({from:a.name+" × "+b.name,to:css(color),note:"forced"});
+  ls.ledger.push({from:a.name+" × "+b.name,to:css(color),rgb:color,note:"forced"});
   renderLedgerText();
   if(lwSound){AudioSys.tone(240,0.12,"triangle",0.04,0);AudioSys.tone(190,0.14,"triangle",0.04,0.12);}
 }
@@ -895,7 +1133,7 @@ function splice(){
   const dye=26+((hash32(ls.seed,ls.blendSeq++,401)%10)|0);
   ls.tray[0]={dye:dye,cap:dye,color:color,name:"BLEND"};
   ls.splices++;ls.dry=false;ls.dryAge=0;
-  ls.ledger.push({from:a.name+" × "+b.name,to:css(color),note:"clean"});
+  ls.ledger.push({from:a.name+" × "+b.name,to:css(color),rgb:color,note:"clean"});
   renderLedgerText();
   if(lwSound){AudioSys.tone(740,0.07,"triangle",0.05,0);AudioSys.tone(930,0.1,"triangle",0.04,0.09);}
 }
@@ -907,10 +1145,14 @@ function tick(){
   const p=ls.pick;
   const cardIdx=p%NC;
   const bits=hash32(ls.seed,cardIdx,7717)&0xFFF;
-  /* 2 · spawn (gated by distance-to-shed) */
+  /* 2 · spawn (gated by distance-to-shed; from GEN II onward the fault
+     schedule itself is hashed out of the parent cloth — §2.5) */
   const dNext=distanceToShed(p);
-  if(ls.tangles.length<2&&dNext>=4&&dNext<=9&&(hash32(ls.seed,p,cardIdx,17)%1000)<130){
-    const heddle=hash32(ls.seed,p,cardIdx,19)%NH;
+  if(ls.tangles.length<2&&dNext>=4&&dNext<=9&&(hash32(ls.seed,p,cardIdx,17,ls.genSalt)%1000)<ls.spawnThresh){
+    let heddle=hash32(ls.seed,p,cardIdx,19,ls.genSalt)%NH;
+    if(ls.scarHeddles.length&&(hash32(ls.seed,p,cardIdx,23,ls.genSalt)&1)){
+      heddle=ls.scarHeddles[hash32(ls.seed,p,cardIdx,29,ls.genSalt)%ls.scarHeddles.length];
+    }
     if(!ls.tangles.some(t=>t.heddle===heddle)){
       ls.tangles.push({heddle:heddle,w:1,birth:p});
       if(lwSound)AudioSys.tone(1240,0.05,"square",0.028,0);
@@ -923,7 +1165,7 @@ function tick(){
   let torn=null;
   for(const t of ls.tangles){
     const age=p-t.birth;
-    if(age===3||age===6||age===9)t.w++;
+    if(ls.growthAges.indexOf(age)>=0)t.w++;
     if(t.w>=4&&!shedOpen(p)&&torn===null){torn=t;}
   }
   /* 4 · bobbin */
@@ -959,7 +1201,9 @@ function haltLoom(){
   $("lwEndSummary").innerHTML=
     "After <b>"+ls.pick+"</b> picks the loom came to a halt — the third tear."+
     "<br>Tears <b>"+ls.tears+"</b> · splices <b>"+ls.splices+"</b> ("+grades+" forced) · every blend permanent."+
-    "<br>The shop frames the cloth as woven: slubs, bare columns, drifted colourway and all.";
+    "<br>The shop frames the cloth as woven: slubs, bare columns, drifted colourway and all."+
+    "<br><i>Mount this cloth as the next punch-card and its slack, scars and splices"+
+    " become the next generation's fault schedule.</i>";
   $("lwEndcard").style.display="block";
 }
 
@@ -1162,12 +1406,89 @@ function drawLedger(){
   g.strokeStyle="rgba(51,48,42,0.5)";g.lineWidth=1;
   g.beginPath();g.moveTo(4,8);g.lineTo(w-4,8);g.stroke();
 }
+/* --- SVG specimen export: a standalone print-ready Meiji textile sample
+   sheet with kentō registration marks, hanko seal, seed hash and every
+   woven pick reproduced 1:1 from the cloth ledger. --- */
+function buildSpecimenSVG(){
+  const rows=ls.cloth;
+  const cw=38,rh=11,mX=54,mY=176;
+  const clothW=NH*cw,clothH=rows.length*rh;
+  const SWm=880,SHm=Math.max(640,mY+clothH+120);
+  const seedHex="0x"+(ls.seed>>>0).toString(16).toUpperCase();
+  const parenHex="0x"+(ls.parentHash>>>0).toString(16).toUpperCase();
+  let s="";
+  s+='<?xml version="1.0" encoding="UTF-8"?>\n';
+  s+='<svg xmlns="http://www.w3.org/2000/svg" width="'+SWm+'" height="'+SHm+'" viewBox="0 0 '+SWm+" "+SHm+'" font-family="Hiragino Mincho ProN,Yu Mincho,Georgia,serif">\n';
+  s+='<rect x="0" y="0" width="'+SWm+'" height="'+SHm+'" fill="#f7f0e0"/>\n';
+  s+='<rect x="14" y="14" width="'+(SWm-28)+'" height="'+(SHm-28)+'" fill="none" stroke="#33302a" stroke-width="2"/>\n';
+  /* kentō registration marks — the corner Ls that hold the print true */
+  for(const[cxm,cym,dxm,dym]of[[30,30,1,1],[SWm-30,30,-1,1],[30,SHm-30,1,-1],[SWm-30,SHm-30,-1,-1]]){
+    s+='<path d="M '+(cxm-14*dxm)+' '+cym+' H '+cxm+' V '+(cym-14*dym)+'" fill="none" stroke="#33302a" stroke-width="1.8"/>\n';
+  }
+  /* title band */
+  s+='<text x="52" y="72" font-size="26" letter-spacing="6" fill="#33302a">織見本 · WOVEN SPECIMEN — LOOMWEIGHT</text>\n';
+  s+='<text x="52" y="94" font-size="11" letter-spacing="2" fill="#6b6151" font-family="Menlo,monospace">MEIJI TEXTILE SAMPLE SHEET · EVERY WOVEN PICK REPRODUCED 1 : 1 · NO BACKEND, NO NETWORK</text>\n';
+  s+='<text x="52" y="120" font-size="13" font-family="Menlo,monospace" fill="#33302a">SEED '+seedHex+'</text>\n';
+  s+='<text x="52" y="140" font-size="12" font-family="Menlo,monospace" fill="#6b6151">GEN '+ls.gen+(ls.gen>1?' · PARENT CLOTH <tspan fill="#b1392f">'+parenHex+'</tspan> · FAULT SALT 0x'+ls.genSalt.toString(16).toUpperCase():' · FIRST WARP')+'</text>\n';
+  s+='<text x="52" y="158" font-size="12" font-family="Menlo,monospace" fill="#6b6151">PICKS '+rows.length+' · TEARS '+ls.tears+'/3 · SPLICES '+ls.splices+'</text>\n';
+  /* hanko: vermilion seal */
+  s+='<g transform="rotate(-3 '+""+(SWm-96)+' 96)"><rect x="'+(SWm-126)+'" y="60" width="60" height="76" rx="6" fill="#b1392f"/><text x="'+(SWm-96)+'" y="118" font-size="46" fill="#fbf5e6" text-anchor="middle">織</text></g>\n';
+  /* the cloth plate */
+  s+='<rect x="'+(mX-8)+'" y="'+(mY-8)+'" width="'+(clothW+16)+'" height="'+(clothH+16)+'" fill="#fbf5e6" stroke="#a3977a"/>\n';
+  for(let i=0;i<rows.length;i++){
+    const row=rows[i],y=mY+i*rh;
+    let f=1;
+    if(row.kind==="slack")f=0.55;else if(row.kind==="slub")f=0.35;else if(row.kind==="pale")f=0.85;
+    if(row.faded)f*=0.62;
+    const fill=shade(row.color,f);
+    for(let c=0;c<NH;c++){
+      let dead=false;
+      for(const dc of ls.deadCols)if(dc.col===c&&dc.from<=row.p){dead=true;break;}
+      if(dead)continue;
+      if(row.bits>>c&1){
+        s+='<rect x="'+(mX+c*cw+1.2)+'" y="'+(y+0.7)+'" width="'+(cw-2.4)+'" height="'+(rh-1.4)+'" fill="'+fill+'"/>\n';
+      }
+    }
+    if(row.kind==="tear"){
+      s+='<rect x="'+(mX+row.tearCol*cw+14)+'" y="'+y+'" width="3.4" height="'+(rh-1)+'" fill="#b1392f"/>\n';
+    }
+    if(row.kind==="slack"){
+      s+='<path d="M '+mX+' '+(y+rh/2)+' H '+(mX+clothW)+'" stroke="rgba(51,48,42,0.5)" stroke-width="1.2" fill="none"/>\n';
+    }
+  }
+  const footY=mY+clothH+52;
+  s+='<path d="M 52 '+footY+' H '+(SWm-52)+'" stroke="#33302a" stroke-width="1.4"/>\n';
+  s+='<text x="52" y="'+(footY+24)+'" font-size="11" fill="#6b6151" font-family="Menlo,monospace">KENTŌ KENTŌ · LEGEND — dark weft rows: slack picks · pale rows: forced splices · vermilion column: tear · selvedge gaps: dead warp columns</text>\n';
+  s+='<text x="52" y="'+(footY+42)+'" font-size="11" fill="#33302a" font-family="Menlo,monospace">RE-WEAVING THIS SHEET: strike ledger '+rows.length+' picks, dye ledger '+ls.splices+' splices — the cloth is the score, and its selvedge is the seed.</text>\n';
+  s+='</svg>\n';
+  return s;
+}
+
 function renderLedgerText(){
   const holder=$("blendLedger");
-  if(!ls.ledger.length){holder.innerHTML="<i>no blends yet — the tray holds its original inks</i>";return;}
-  holder.innerHTML=ls.ledger.map((e,i)=>
+  let head="";
+  if(ls.gen>1){
+    head="GEN "+ls.gen+" · mounted from cloth 0x"+ls.parentHash.toString(16).toUpperCase()+
+      " · fault salt 0x"+ls.genSalt.toString(16).toUpperCase()+" · spawn "+ls.spawnThresh+"‰"+(ls.scarHeddles.length?" · scars @H "+ls.scarHeddles.join("/"):"")+"<br><br>";
+  }
+  if(!ls.ledger.length){holder.innerHTML=head+"<i>no blends yet — the tray holds its original inks</i>";return;}
+  holder.innerHTML=head+ls.ledger.map((e,i)=>
     "Nº"+(i+1)+" · <span class='swatch' style='background:"+e.to+"'></span>"+
     e.from+" → BLEND <i>· "+e.note+"</i>").reverse().join("<br>");
+}
+
+function exportSpecimen(){
+  const svg=buildSpecimenSVG();
+  const blob=new Blob([svg],{type:"image/svg+xml"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="loomweight-specimen-0x"+(ls.seed>>>0).toString(16)+"-gen"+ls.gen+".svg";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1200);
+  $("lwGrade").textContent="SPECIMEN EXPORTED · "+ls.pick+" PICKS · GEN "+ls.gen;
 }
 
 /* --- main loop --- */
@@ -1188,7 +1509,7 @@ let hudLast=0;
 function hudTick(now){
   if(now-hudLast<200)return;hudLast=now;
   const live=ls.tangles.map(t=>t.heddle).join(",")||"—";
-  $("lwMeta").textContent="PICK "+String(ls.pick).padStart(4,"0")+" · T"+(ls.pick%3)+"/3 · C"+(ls.pick%4)+"/4 · TEARS "+ls.tears+"/3 · TANGLES@H "+live;
+  $("lwMeta").textContent="PICK "+String(ls.pick).padStart(4,"0")+" · T"+(ls.pick%3)+"/3 · C"+(ls.pick%4)+"/4 · GEN "+ls.gen+" · TEARS "+ls.tears+"/3 · TANGLES@H "+live;
 }
 
 /* --- wiring --- */
@@ -1208,8 +1529,28 @@ $("holdBtn").addEventListener("click",function(){
 });
 $("lwNewBtn").addEventListener("click",()=>newSample());
 $("lwEndcard").addEventListener("dblclick",()=>newSample());
+$("lwMountNowBtn").addEventListener("click",()=>mountCloth());
+$("lwMountEndBtn").addEventListener("click",()=>mountCloth());
+$("lwExportBtn").addEventListener("click",()=>exportSpecimen());
 initViews();newSample();requestAnimationFrame(frame);
+/* ---- headless harness hook (loom FSM + cloth-as-schedule, §2.5/§2.6) ---- */
+window.__LW_TEST__={ls,newSample,tick,strike,shedOpen,deriveFaultSchedule,
+  snapshotCloth,mountCloth,buildSpecimenSVG,NH,SUPER,PICK};
 })();
+/* ---- deep-link routing: #driftwatch and #loomweight are first-class
+   routes so the Root Explorer can open either instrument directly. ---- */
+if(typeof location!=="undefined"){
+  window.addEventListener("hashchange",function routeHash(){
+    const h=(location.hash||"").replace(/^#/,"").toLowerCase();
+    if(h!=="driftwatch"&&h!=="loomweight")return;
+    const el=document.getElementById(h);
+    if(!el)return;
+    try{el.setAttribute("tabindex","-1");}catch(e){}
+    try{el.scrollIntoView({block:"start"});}catch(e){try{el.scrollIntoView();}catch(e2){}}
+    try{el.focus();}catch(e){}
+    document.title="Submissive Systems — "+(h==="driftwatch"?"Driftwatch":"Loomweight");
+  });
+}
 
 </script>
 </body>
