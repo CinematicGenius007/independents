@@ -389,8 +389,9 @@ before the cone swallows your next hazard."** The engine is untouched; the
 *chart* now shows a widening plume instead of a plotted dot. Paradoxically
 the felt agency drops to a rumour while the actual play tightens: toggles
 become fewer, earlier, and more charged, because every one of them is now
-scheduled against the cone's growth as well as the field. This is the
-variant to prototype after the base mock. A secondary extension: a *ledger
+scheduled against the cone's growth as well as the field. **Shipped in the
+mock** (§3.4): the plotted fix is a dead-reckoned estimate; the cone is the
+felt game. A secondary extension: a *ledger
 of beacons* (several eastward temptations at different depths, so a run is
 a drifting inventory of unanswered requests) — closer to Fogwalk's
 "one best plan" economics; I would headless-test that one before
@@ -617,10 +618,9 @@ Consequences, all of them good for the genre:
    writes the opening of the next run: damage history that transfers score
    to the world and mistakes-with-memory.
 
-Not implemented in the mock, but its design sheet takes the place of any
-"meta-progression" this batch could ever add. Keep the mock's fixed hash
-for now: it isolates and holds the rhythm variables during the walking
-phase.
+Shipped in the mock as **MOUNT CLOTH · GEN II+** (see §3.4 and the §3.3
+state additions: fault salt, spawn gate, scar heddles, growth ages, bobbin
+capacity cut, heirloom ink).
 
 ### 2.6 Playtest & certification plan (Loomweight)
 
@@ -785,18 +785,41 @@ strike-pick list) and it replays frame-identical on any machine.
 The mock is faithful to the engines above as specified: the solver runs the
 real BFS; the cloth accumulates; the colourway drifts; tears, slubs and
 slacks land in the fabric where they'll always stay; the shedding audio
-opens; the ledger of splice blends is on screen. Stubbed out (proposals,
-not implementations):
+opens; the ledger of splice blends is on screen. The stronger variants are
+no longer stubs — they both shipped in the mock, as promised in §4.4:
 
-- the dead-reckoning plot cone (§1.7) and the cloth-as-schedule spawner
-  (§2.5);
-- shareable seeds in the URL (both apps' engines take `seed` as a
-  parameter already, so the plumbing is trivial and was skipped to stay
-  mock-scope);
-- load-bearing: the battery in §1.8 /§2.6 cannot be run in a mock page,
-  since it needs the standalone engine module and a test runner (Vitest
-  with the same engine module imported in a leaf), but the numbers above
-  give the tuning targets.
+- **The dead-reckoning plot cone (§1.7) is live.** `DEAD-RECKONING` arms a
+  plotted-fix estimator that knows no eddies; the cone renders as a
+  stippled uncertainty ellipse widening under unconfirmed drift (fastest in
+  the thermocline toll band: 1.15 m/s vs 0.5/0.6 elsewhere). A sharp
+  thermocline crossing — or a rationed **SONAR FIX** (3 per leg) — collapses
+  the cone to a stamped red crosshair. The plant integrator is untouched;
+  only what the *chart* claims changed.
+- **Five certified campaign legs cycle the run** (Leg I The Shelf, II
+  Counter-Gyre, III Silent Thermocline, IV Twin Eddies, V The Abyssal
+  Narrows) at fixed shareable seeds, selectable in the plotter's HUD;
+  the selector each prints its own fresh BFS certificate.
+- **The cloth-as-schedule spawner (§2.5) is live.** `MOUNT CLOTH · GEN II+`
+  hashes the woven cloth into the next generation's punch-card chain: slack
+  rows raise the spawn gate (up to 380‰), tear scars imprint scar heddles
+  and accelerate maturation, dye splices shorten every next bobbin, and the
+  final blend carries over as the heirloom ink. A Gen II weave replays
+  bit-identically from its parent cloth (see `verify.cjs`).
+- **`EXPORT SPECIMEN (SVG)`** writes a standalone Meiji textile sample
+  sheet — kentō corner marks, vermilion hanko, seed hash, and every woven
+  pick reproduced 1:1 — for print.
+- **Deep links**: `#driftwatch` and `#loomweight` route the Root Explorer
+  straight into either instrument.
+- **The certification battery is load-bearing now**: `verify.cjs` runs the
+  page's own inline engine headlessly (sandboxed VM over stubbed canvas)
+  and asserts every campaign leg certifies in K ∈ [2,10] and *replays its
+  printed course through the game integrator with exactly zero deviation*,
+  BEACON acquired at ≤ 8 m at the exact shift count; zero policy never
+  solves; shed-attendance weaves 0 tears over 40 seeds; spam grades
+  strictly worse; Gen II replays bit-identically. It also caught a real
+  defect: the lattice stored hop endpoints in `Float32Array`, which re-rounded
+  each hop terminus and accumulated ~2.4 × 10⁻⁵ m across a leg; the lattice
+  now stores `Float64`, and the replay deviation is bit-exact zero.
 
 ## 4. Build order for the real apps
 
@@ -819,7 +842,9 @@ should be built is:
    into the real UI, not reverted to an app-safe "modern dashboard" set.
 4. **Then** reach for the stronger variants if the play-budget still allows:
    the plot cone for Driftwatch, cloth-as-schedule for Loomweight. Both
-   sharpen existing engines without touching their cores.
+   sharpen existing engines without touching their cores. *(Both shipped in
+   the prototype — see §3.4 — including the headless battery that
+   certifies them; the Float64 lattice fix it forced is recorded there.)*
 
 ## 5. Register notes (visual direction)
 
