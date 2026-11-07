@@ -1081,12 +1081,164 @@ a { color: inherit; }
 .footer a { text-decoration: none; border-bottom: 1px solid #3a342b; }
 .footer a:hover { color: #c9bda4; border-color: #c9bda4; }
 
+/* --- certified trials ---------------------------------------- */
+.trial-picker { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.trial-picker button {
+  flex: 1 1 auto;
+  min-width: 34px;
+  padding: 5px 0;
+  border: 1px solid #33251a;
+  background: #0d0805;
+  color: #a88f72;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+.trial-picker button:hover { border-color: var(--accent); color: var(--accent); }
+.trial-picker button.is-active { background: var(--accent); border-color: var(--accent); color: #160c06; }
+.trial-name {
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.par-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px dashed #33251a;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.par-line b { color: var(--accent-2); font-weight: 400; font-size: 12px; letter-spacing: .04em; }
+.par-cert { margin-left: auto; border: 1px solid #3a4a2a; color: var(--good); padding: 2px 5px; font-size: 8px; }
+.cert-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.witness-log {
+  margin: 8px 0 0;
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: 1.55;
+  color: #9c8466;
+  white-space: pre-wrap;
+}
+
+/* --- duel ---------------------------------------------------- */
+.card--duel { border-color: #2b3a3d; }
+.duel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.duel-top select {
+  border: 1px solid #33251a;
+  background: #0d0805;
+  color: #c9bda4;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .06em;
+  padding: 5px 6px;
+}
+#duel-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  border: 1px solid #2b2018;
+  background: #070402;
+  image-rendering: pixelated;
+}
+#sp-duel-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
+#sp-canvas[hidden], #sp-duel-canvas[hidden] { display: none; }
+.duel-badge {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 4px 8px;
+  border: 1px solid #2b3a3d;
+  background: rgba(7, 4, 2, .84);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #6fd6e6;
+  pointer-events: none;
+}
+.plate--spore.is-dueling .drum-grid,
+.plate--spore.is-dueling .lens-list,
+.plate--spore.is-dueling .transport--spore { opacity: .35; pointer-events: none; }
+.duel-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.strain { display: grid; gap: 2px; padding: 6px 7px; border: 1px solid #33251a; }
+.strain span { font-family: var(--mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.strain b { font-family: var(--mono); font-size: 18px; font-weight: 400; }
+.strain--a { color: #ff9a5c; border-color: #5a2c16; }
+.strain--b { color: #6fd6e6; border-color: #1d4a52; }
+.duel-round { margin: 8px 0 6px; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.duel-actions { display: flex; flex-wrap: wrap; gap: 4px; min-height: 18px; margin-bottom: 6px; }
+.duel-actions span { border: 1px solid #3a2a1c; padding: 3px 5px; font-family: var(--mono); font-size: 8px; color: #d9c3a4; }
+.duel-add { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
+.duel-add select {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid #33251a;
+  background: #0d0805;
+  color: #c9bda4;
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 4px 5px;
+}
+.duel-add .range { flex: 0 0 auto; }
+.duel-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.duel-seals { display: grid; gap: 3px; margin-top: 8px; }
+.duel-seals code { font-family: var(--mono); font-size: 8px; color: #8fb0a4; word-break: break-all; }
+.duel-log { margin: 7px 0 0; font-family: var(--mono); font-size: 9px; line-height: 1.5; color: #9c8466; white-space: pre-wrap; word-break: break-all; }
+
+/* --- herbarium ----------------------------------------------- */
+.card--herbarium .btn { margin-top: 8px; }
+.herbarium-preview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 9px; }
+.herbarium-preview canvas { width: 100%; height: auto; aspect-ratio: 1; border: 1px solid var(--rule); background: #fbf6e6; }
+.herbarium-drawer { position: fixed; inset: 0; z-index: 40; display: grid; }
+.herbarium-drawer[hidden] { display: none; }
+.herbarium-backdrop { position: absolute; inset: 0; background: rgba(20, 16, 10, .58); backdrop-filter: blur(2px); }
+.herbarium-panel {
+  position: relative;
+  margin: auto;
+  width: min(1060px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: clamp(18px, 3vw, 32px);
+  background: #f6f0dd;
+  color: #26301f;
+  border: 1px solid #a8863f;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .5);
+}
+.herbarium-head { display: flex; align-items: start; justify-content: space-between; gap: 14px; padding-bottom: 10px; border-bottom: 1px solid #c9b98f; }
+.herbarium-head h3 { margin: 4px 0 0; font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4vw, 44px); font-style: italic; }
+.herbarium-close { width: 30px; height: 30px; border: 1px solid #c9b98f; background: transparent; color: #6f6a50; font-size: 18px; line-height: 1; }
+.herbarium-close:hover { border-color: #6d2f27; color: #6d2f27; }
+.herbarium-dek { max-width: 680px; margin: 10px 0 0; font-family: var(--serif); font-style: italic; font-size: 14px; line-height: 1.45; color: #6f6a50; }
+.herbarium-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.specimen { display: grid; gap: 8px; padding: 10px; border: 1px solid #c9b98f; background: #fbf6e6; }
+.specimen-plate { width: 100%; height: auto; aspect-ratio: 1; border: 1px solid #ded1ad; background: #efe7d1; }
+.specimen-no { font-family: var(--mono); font-size: 8px; letter-spacing: .18em; text-transform: uppercase; color: #a8863f; }
+.specimen h4 { margin: 2px 0 0; font-family: var(--serif); font-weight: 400; font-size: 18px; }
+.specimen p { margin: 0; font-family: var(--serif); font-size: 11.5px; line-height: 1.4; color: #6f6a50; }
+.specimen .specimen-stats { font-family: var(--mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; color: #8b8466; }
+.specimen .btn { justify-self: start; }
+
 /* --- responsive --------------------------------------------- */
 @media (max-width: 1120px) {
   .workbench { grid-template-columns: 1fr; }
   .side-col { grid-template-columns: 1fr 1fr; align-items: start; }
   .side-col .card--link { grid-column: 1 / -1; }
   .plate-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .herbarium-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .shell { padding: 18px 14px 48px; }
@@ -1102,6 +1254,7 @@ a { color: inherit; }
   .side-col { grid-template-columns: 1fr; }
   .readout-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .plate-notes { grid-template-columns: 1fr; }
+  .herbarium-grid { grid-template-columns: 1fr; }
   .footer { display: grid; }
   .transport { gap: 6px; }
   .range input[type="range"] { width: 68px; }
@@ -1158,7 +1311,7 @@ a { color: inherit; }
         </div>
         <div class="plate-meta">
           <span>64 × 64 / torus</span>
-          <span>Trial 04 / 4 pulses</span>
+          <span>Certified trials I–V / 4 pulses</span>
         </div>
       </header>
 
@@ -1172,6 +1325,8 @@ a { color: inherit; }
             </div>
             <div class="canvas-shell canvas-shell--spore" id="sp-shell">
               <canvas id="sp-canvas" width="760" height="760" role="img" aria-label="A live 64 by 64 cellular automaton on an amber agar plate, with eight seed drums around the rim and three circular rule lenses over the surface."></canvas>
+              <canvas id="sp-duel-canvas" width="760" height="760" hidden aria-label="The shared duel plate. Amber cells belong to Strain A, cyan cells to Strain B."></canvas>
+              <div class="duel-badge" id="sp-duel-badge" hidden>Duel · shared plate · A amber / B cyan</div>
               <div class="safelight" aria-hidden="true"></div>
               <div class="grain" aria-hidden="true"></div>
             </div>
@@ -1199,16 +1354,70 @@ a { color: inherit; }
         <aside class="side-col">
           <div class="card card--trial">
             <div class="card-head">
-              <span class="eyebrow">Trial 04 / specimen card</span>
+              <span class="eyebrow">Certified trials / specimen card</span>
               <span class="tag" id="sp-verdict">In culture</span>
             </div>
-            <p class="trial-line">At <b>t+24</b>, hold the plate between <b>3.5% and 9%</b> coverage with <b>6 still lifes</b> and <b>4 oscillators</b> alive.</p>
+            <div class="trial-picker" id="sp-trials" role="group" aria-label="Choose a certified trial"></div>
+            <p class="trial-name" id="sp-trial-name">Trial I · Seam Ignition</p>
+            <p class="trial-line" id="sp-trial-line">At <b>t+24</b>, hold the plate between <b>3.5% and 9%</b> coverage with <b>6 still lifes</b> and <b>4 oscillators</b> alive.</p>
             <div class="trial-gauges">
-              <div class="trial-gauge" id="sp-g-still"><span>Still</span><b>0</b><i>/6</i></div>
-              <div class="trial-gauge" id="sp-g-osc"><span>Oscillators</span><b>0</b><i>/4</i></div>
+              <div class="trial-gauge" id="sp-g-still"><span>Still</span><b>0</b><i id="sp-g-still-n">/6</i></div>
+              <div class="trial-gauge" id="sp-g-osc"><span>Oscillators</span><b>0</b><i id="sp-g-osc-n">/4</i></div>
               <div class="trial-gauge" id="sp-g-dens"><span>Density</span><b>0.0</b><i>%</i></div>
             </div>
             <div class="score-line" id="sp-scoreline"><span>Certified score</span><b id="sp-score2">0</b><span>/ 100</span></div>
+            <div class="par-line">
+              <span>Certified par</span>
+              <b id="sp-par">—</b>
+              <span class="par-cert" id="sp-cert">witness</span>
+            </div>
+            <div class="cert-acts">
+              <button class="btn btn--small btn--primary" id="sp-witness">Show certified witness</button>
+              <button class="btn btn--small" id="sp-solve">Solve this plate</button>
+            </div>
+            <p class="witness-log" id="sp-witness-log"></p>
+          </div>
+
+          <div class="card card--duel">
+            <div class="card-head">
+              <span class="eyebrow">Duel / sealed orders</span>
+              <span class="tag" id="duel-status">Off</span>
+            </div>
+            <div class="duel-top">
+              <label class="check"><input type="checkbox" id="duel-toggle"> Duel mode</label>
+              <select id="duel-mode" aria-label="Duel opponent">
+                <option value="ai">vs Beam-Search Strain B</option>
+                <option value="local">Local pass-and-seal</option>
+              </select>
+            </div>
+            <div id="duel-body" hidden>
+              <canvas id="duel-canvas" width="320" height="320" aria-label="Shared duel plate, amber for Strain A and cyan for Strain B"></canvas>
+              <div class="duel-scores">
+                <div class="strain strain--a"><span>Strain A · Amber</span><b id="duel-a-score">0</b></div>
+                <div class="strain strain--b"><span>Strain B · Cyan</span><b id="duel-b-score">0</b></div>
+              </div>
+              <p class="duel-round" id="duel-round">Pulse 1 / 4 · commit</p>
+              <div class="duel-commit" id="duel-commit">
+                <div class="duel-actions" id="duel-actions"></div>
+                <div class="duel-add">
+                  <select id="duel-drum" aria-label="Drum to arm"></select>
+                  <label class="range">Rot <input id="duel-rot" type="range" min="0" max="31" value="0"><output id="duel-rot-out">0</output></label>
+                  <button class="btn btn--small" id="duel-arm">Arm</button>
+                </div>
+                <div class="duel-add">
+                  <select id="duel-lens" aria-label="Lens to set"></select>
+                  <select id="duel-rule" aria-label="Lens rule"></select>
+                  <button class="btn btn--small" id="duel-rule-add">Set</button>
+                </div>
+                <div class="duel-btns">
+                  <button class="btn btn--small btn--primary" id="duel-seal">Seal commit</button>
+                  <button class="btn btn--small" id="duel-reveal">Reveal pulse</button>
+                  <button class="btn btn--small" id="duel-link">Copy sealed link</button>
+                </div>
+              </div>
+              <div class="duel-seals" id="duel-seals"></div>
+              <p class="duel-log" id="duel-log"></p>
+            </div>
           </div>
 
           <div class="card">
@@ -1262,8 +1471,8 @@ a { color: inherit; }
         <article class="note">
           <span class="num">03 / The proof</span>
           <h3>Par is certified</h3>
-          <p>A level is a seed, eight rings, three presets, a target and a budget. Beam search proposes drum and lens moves; Monte-Carlo rollouts score them. A level is rejected if doing nothing wins, or if one lens appears in more than 70% of winning lines.</p>
-          <span class="failed">The solver runs headlessly; the page ships the rules, not a fake par.</span>
+          <p>A level is a seed, eight rings, three presets, a target and a budget. The page runs the same beam search and BFS replay as <code>certify.mjs</code>. Five plates ship with a verified witness and a par; the solver button re-derives a line in this tab.</p>
+          <span class="failed">Every shipped par is a replayed line, not a guess.</span>
           <svg viewBox="0 0 220 54" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".8"><circle cx="26" cy="27" r="14"/><circle cx="86" cy="27" r="14"/><circle cx="146" cy="27" r="14"/><circle cx="200" cy="27" r="10"/></g><g stroke="currentColor" stroke-width=".7"><path d="M40 27h32M100 27h32M160 27h30"/><path d="M70 24l5 3-5 3M130 24l5 3-5 3M188 24l4 3-4 3" fill="none"/></g><g font-family="monospace" font-size="6.5" fill="currentColor" text-anchor="middle"><text x="26" y="29">seed</text><text x="86" y="29">beam</text><text x="146" y="29">MCTS</text><text x="200" y="29">par</text></g></svg>
         </article>
         <article class="note">
@@ -1402,6 +1611,16 @@ a { color: inherit; }
             <p class="tool-desc" id="tr-tool-desc">Mist a patch to give the colony fresh material. The cost is added to the disturbance gauge the moment you click.</p>
           </div>
 
+          <div class="card card--herbarium">
+            <div class="card-head">
+              <span class="eyebrow">Herbarium cabinet</span>
+              <span class="hint">6 pressed specimens</span>
+            </div>
+            <p class="micro">A shelf of deterministic replay programs. Opening one replays its genome, seed and care log from zero, then verifies the checksum.</p>
+            <button class="btn btn--small btn--primary" id="tr-herbarium-open">Open the drawer</button>
+            <div class="herbarium-preview" id="tr-herbarium-preview"></div>
+          </div>
+
           <div class="card card--link">
             <div class="card-head">
               <span class="eyebrow">Fossil link</span>
@@ -1451,12 +1670,27 @@ a { color: inherit; }
           <svg viewBox="0 0 220 44" aria-hidden="true"><g font-family="monospace" font-size="6.5" fill="currentColor"><text x="4" y="10">#t1p.</text><text x="34" y="10" opacity=".7">b64url(payload)</text><text x="4" y="24">#t1s.</text><text x="34" y="24" opacity=".7">b64url(rle+deflate)</text><text x="4" y="38">checksum</text><text x="58" y="38" opacity=".7">FNV-1a / 4 bytes / replay verifies</text></g><path d="M150 6v30" stroke="currentColor" stroke-width=".6" opacity=".5"/><g fill="none" stroke="currentColor" stroke-width=".8"><rect x="156" y="7" width="58" height="28"/></g><text x="185" y="17" font-family="monospace" font-size="6.5" fill="currentColor" text-anchor="middle">browser</text><text x="185" y="27" font-family="monospace" font-size="6.5" fill="currentColor" text-anchor="middle">replay</text></svg>
         </article>
       </section>
+
+      <div class="herbarium-drawer" id="tr-herbarium" hidden>
+        <div class="herbarium-backdrop" data-herbarium-close></div>
+        <aside class="herbarium-panel" role="dialog" aria-modal="true" aria-labelledby="herbarium-title">
+          <header class="herbarium-head">
+            <div>
+              <p class="eyebrow">Cabinet no. 3 · pressed specimens</p>
+              <h3 id="herbarium-title">Herbarium</h3>
+            </div>
+            <button class="herbarium-close" data-herbarium-close aria-label="Close the herbarium">&times;</button>
+          </header>
+          <p class="herbarium-dek">Six deterministic programs. Each is a genome, a seed and a care log; pressing one replays it into the case and verifies its checksum.</p>
+          <div class="herbarium-grid" id="herbarium-grid"></div>
+        </aside>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
     <span>Two cellular instruments · no server · no account · no build step</span>
-    <span>Both simulations are real · the duel transport and headless solver are specified in <a href="./ARCHITECTURE.md">architecture</a></span>
+    <span>Both simulations are real · five certified trials · a sealed-commit duel · a herbarium of replay programs · <a href="./ARCHITECTURE.md">architecture</a></span>
   </footer>
 </div>
 <script>
@@ -1926,7 +2160,23 @@ a { color: inherit; }
     beacon: [[0, 0], [1, 0], [0, 1], [3, 2], [2, 3], [3, 3]],
     glider: [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]],
     rpent: [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]],
+    lwss: [[1, 0], [4, 0], [0, 1], [0, 2], [4, 2], [0, 3], [1, 3], [2, 3], [3, 3]],
+    acorn: [[1, 0], [3, 1], [0, 2], [1, 2], [4, 2], [5, 2], [6, 2]],
+    diehard: [[6, 0], [0, 1], [1, 1], [1, 2], [5, 2], [6, 2], [7, 2]],
+    replicator: [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [1, 2]],
+    pulsar: [
+      [2, 0], [3, 0], [4, 0], [8, 0], [9, 0], [10, 0],
+      [0, 2], [5, 2], [7, 2], [12, 2], [0, 3], [5, 3], [7, 3], [12, 3],
+      [0, 4], [5, 4], [7, 4], [12, 4], [2, 5], [3, 5], [4, 5], [8, 5], [9, 5], [10, 5],
+      [2, 7], [3, 7], [4, 7], [8, 7], [9, 7], [10, 7], [0, 8], [5, 8], [7, 8], [12, 8],
+      [0, 9], [5, 9], [7, 9], [12, 9], [0, 10], [5, 10], [7, 10], [12, 10],
+      [2, 12], [3, 12], [4, 12], [8, 12], [9, 12], [10, 12],
+    ],
   };
+  // Named sprigs pressed into a herbarium specimen. They are program-only:
+  // the live care tools stay mist / prune / stir.
+  const STAMP_NAMES = ['lwss', 'acorn', 'diehard', 'replicator', 'pulsar', 'beehive'];
+  const STAMP_PATTERNS = STAMP_NAMES.map((n) => PATTERNS[n]);
 
   function seedSpore(seed) {
     const rows = blank();
@@ -2010,7 +2260,7 @@ a { color: inherit; }
   }
 
   // --- terrarium link codec ------------------------------------
-  const CARE_COST = { mist: 5, prune: 8, stir: 12 };
+  const CARE_COST = { mist: 5, prune: 8, stir: 12, stamp: 0 };
 
   function encodeTerrariumProgram(state) {
     const out = [];
@@ -2024,7 +2274,9 @@ a { color: inherit; }
     for (const c of state.care) {
       pushVarint(out, Math.max(0, c.tick - prev));
       prev = c.tick;
-      out.push(c.type === 'mist' ? 0 : c.type === 'prune' ? 1 : 2);
+      const code = c.type === 'stamp' ? 3 + (c.pattern | 0)
+        : c.type === 'mist' ? 0 : c.type === 'prune' ? 1 : 2;
+      out.push(code & 255);
       out.push(c.x & 63, c.y & 63);
     }
     pushU32(out, fnv1a(packBoard(state.rows)));
@@ -2046,9 +2298,10 @@ a { color: inherit; }
     for (let k = 0; k < count; k++) {
       const pair = readVarint(bytes, i); i = pair[1];
       t += pair[0];
-      const type = bytes[i++] === 0 ? 'mist' : bytes[i - 1] === 1 ? 'prune' : 'stir';
+      const code = bytes[i++];
       const x = bytes[i++], y = bytes[i++];
-      care.push({ tick: t, type, x, y });
+      if (code >= 3) care.push({ tick: t, type: 'stamp', pattern: code - 3, x, y });
+      else care.push({ tick: t, type: code === 0 ? 'mist' : code === 1 ? 'prune' : 'stir', x, y });
     }
     const checksum = readU32(bytes, i);
     return { bm, sm, seed, tick, care, checksum };
@@ -2115,6 +2368,9 @@ a { color: inherit; }
         out[(y + 1) & 63] = ((src << 7n) | (src >> 57n)) & MASK;
       }
       return out;
+    } else if (c.type === 'stamp') {
+      const pat = STAMP_PATTERNS[c.pattern];
+      if (pat) stamp(rows, pat, c.x, c.y);
     }
     return rows;
   }
@@ -2163,6 +2419,1034 @@ a { color: inherit; }
     return state;
   }
   /* ==== CORE END ==== */
+
+  /* ==== SOLVER START ==== */
+  // --- certified solver: pure functions, no DOM -----------------
+  // A trial is a seed, eight drum rings, three lens presets and a target.
+  // The solver expands a beam of pulse-boundary states; each expansion
+  // applies up to three actions, steps six ticks and plants the drums.
+  // A line is certified only when a replay of the witness meets the target.
+
+  function mkRing(list) {
+    if (typeof list === 'number') return list >>> 0;
+    let v = 0;
+    for (const b of list) v |= 1 << (b & 31);
+    return v >>> 0;
+  }
+
+  const DRUM_ARCS = [
+    ['top', 0], ['top', 32], ['right', 0], ['right', 32],
+    ['bottom', 0], ['bottom', 32], ['left', 0], ['left', 32],
+  ];
+
+  function plantDrum(rows, i, ring, rot) {
+    const [side, start] = DRUM_ARCS[i];
+    for (let k = 0; k < 32; k++) {
+      const b = (k - rot + 32) % 32;
+      if (!((ring >>> b) & 1)) continue;
+      const t = (start + k) & 63;
+      if (side === 'top') setBit(rows, t, 0);
+      else if (side === 'bottom') setBit(rows, t, 63);
+      else if (side === 'left') setBit(rows, 0, t);
+      else setBit(rows, 63, t);
+    }
+  }
+
+  function buildRuleOf(lenses) {
+    const ro = new Uint8Array(CELLS);
+    const r2 = 49;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        let rid = 0;
+        for (let j = 0; j < lenses.length; j++) {
+          let dx = Math.abs(x - lenses[j].x); dx = Math.min(dx, N - dx);
+          let dy = Math.abs(y - lenses[j].y); dy = Math.min(dy, N - dy);
+          if (dx * dx + dy * dy <= r2) rid = j + 1;
+        }
+        ro[y * N + x] = rid;
+      }
+    }
+    return ro;
+  }
+
+  function rulesFor(lenses) {
+    return [PRESETS[0], ...lenses.map((l) => PRESETS[l.rule])];
+  }
+
+  function stepRowsFast(rows, regions, rules) {
+    const cm = countMasks(countNeighbours(rows));
+    const next = new BigUint64Array(N);
+    for (const [rid, region] of regions) {
+      const rule = rules[rid];
+      if (!rule) continue;
+      const born = new BigUint64Array(N);
+      const surv = new BigUint64Array(N);
+      for (let n = 0; n < 9; n++) {
+        if ((rule.bm >> n) & 1) for (let y = 0; y < N; y++) born[y] |= cm[n][y];
+        if ((rule.sm >> n) & 1) for (let y = 0; y < N; y++) surv[y] |= cm[n][y];
+      }
+      for (let y = 0; y < N; y++) {
+        const alive = rows[y];
+        next[y] |= ((born[y] & (MASK ^ alive)) | (surv[y] & alive)) & region[y];
+      }
+    }
+    return next;
+  }
+
+  function trialState(spec) {
+    return {
+      rows: seedSpore(spec.seed),
+      lenses: spec.lenses.map((l) => ({ x: l.x, y: l.y, rule: l.rule })),
+      drums: spec.drums.map((d) => ({ rot: d.rot, ring: mkRing(d.ring), armed: false })),
+      tick: 0,
+    };
+  }
+
+  function cloneTrial(s) {
+    return {
+      rows: BigUint64Array.from(s.rows),
+      lenses: s.lenses.map((l) => ({ x: l.x, y: l.y, rule: l.rule })),
+      drums: s.drums.map((d) => ({ rot: d.rot, ring: d.ring, armed: d.armed })),
+      tick: s.tick,
+    };
+  }
+
+  function applyActions(s, actions) {
+    for (const a of actions || []) {
+      if (a.t === 'arm') { s.drums[a.d].rot = a.rot & 31; s.drums[a.d].armed = true; }
+      else if (a.t === 'rule') { s.lenses[a.j].rule = a.rule; }
+      else if (a.t === 'move') { s.lenses[a.j].x = a.x & 63; s.lenses[a.j].y = a.y & 63; }
+    }
+  }
+
+  // One pulse: apply the round's actions, step six ticks, then plant.
+  function advancePulse(s, actions) {
+    applyActions(s, actions);
+    const regions = regionMasks(buildRuleOf(s.lenses));
+    const rules = rulesFor(s.lenses);
+    for (let k = 0; k < 6; k++) s.rows = stepRowsFast(s.rows, regions, rules);
+    for (let i = 0; i < 8; i++) {
+      if (s.drums[i].armed) {
+        plantDrum(s.rows, i, s.drums[i].ring, s.drums[i].rot);
+        s.drums[i].armed = false;
+      }
+    }
+    s.tick += 6;
+    return s;
+  }
+
+  function popcount(v) {
+    let n = 0;
+    while (v) { v &= v - 1n; n++; }
+    return n;
+  }
+
+  function sporeTargetScore(rows, target) {
+    const a = analyse(rows, PRESETS[0].bm, PRESETS[0].sm);
+    const density = a.biomass / CELLS;
+    const balance = clamp(100 - Math.abs(density - 0.13) * 480, 0, 100);
+    const structure = clamp(a.still * 14 + a.osc * 12 + a.ship * 28, 0, 100);
+    const score = Math.round(balance * 0.45 + structure * 0.55);
+    const pass = !!target &&
+      a.still >= target.still && a.osc >= target.osc && a.ship >= (target.ship || 0) &&
+      density >= target.density[0] && density <= target.density[1] && score >= target.score;
+    return {
+      still: a.still, osc: a.osc, ship: a.ship, biomass: a.biomass,
+      density, balance, structure, score, pass,
+    };
+  }
+
+  function quickRank(rows) {
+    const b = biomassOf(rows);
+    const density = b / CELLS;
+    const balance = clamp(100 - Math.abs(density - 0.13) * 480, 0, 100);
+    const n1 = stepRule(rows, PRESETS[0].bm, PRESETS[0].sm);
+    const n2 = stepRule(n1, PRESETS[0].bm, PRESETS[0].sm);
+    let stable = 0, near = 0, osc = 0;
+    for (let y = 0; y < N; y++) {
+      const alive = rows[y];
+      stable += popcount(alive & n2[y]);
+      near += popcount(alive & n1[y]);
+      osc += popcount(alive & (MASK ^ n1[y]) & n2[y]);
+    }
+    const struct = clamp(stable * 0.9 + near * 0.2 + osc * 2.4, 0, 100);
+    return { rank: balance * 0.34 + struct * 0.66, stable, near, osc, density };
+  }
+
+  function rotationValue(s, i, rot) {
+    const d = s.drums[i];
+    let v = 0;
+    const [side, start] = DRUM_ARCS[i];
+    for (let k = 0; k < 32; k++) {
+      const b = (k - rot + 32) % 32;
+      if (!((d.ring >>> b) & 1)) continue;
+      const t = (start + k) & 63;
+      let x, y;
+      if (side === 'top') { x = t; y = 0; }
+      else if (side === 'bottom') { x = t; y = 63; }
+      else if (side === 'left') { x = 0; y = t; }
+      else { x = 63; y = t; }
+      let lensHit = false;
+      for (const l of s.lenses) {
+        let dx = Math.abs(x - l.x); dx = Math.min(dx, N - dx);
+        let dy = Math.abs(y - l.y); dy = Math.min(dy, N - dy);
+        if (dx * dx + dy * dy <= 110) { lensHit = true; break; }
+      }
+      if (lensHit) v += 4;
+      if (getBit(s.rows, x, y)) { v -= 2; continue; }
+      let adj = 0;
+      for (let dy = -2; dy <= 2 && adj < 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          if (!dx && !dy) continue;
+          if (getBit(s.rows, (x + dx) & 63, (y + dy) & 63)) { adj++; if (adj >= 2) break; }
+        }
+      }
+      v += adj;
+    }
+    return v;
+  }
+
+  function candidateActions(s) {
+    const out = [];
+    for (let i = 0; i < 8; i++) {
+      if (s.drums[i].armed) continue;
+      let best = -1e9, bestRot = s.drums[i].rot;
+      let second = -1e9, secondRot = bestRot;
+      for (let r = 0; r < 32; r++) {
+        const v = rotationValue(s, i, r);
+        if (v > best) { second = best; secondRot = bestRot; best = v; bestRot = r; }
+        else if (v > second) { second = v; secondRot = r; }
+      }
+      out.push({ t: 'arm', d: i, rot: bestRot, _v: best });
+      out.push({ t: 'arm', d: i, rot: secondRot, _v: second - 2 });
+    }
+    for (let j = 0; j < s.lenses.length; j++) {
+      for (let r = 0; r < PRESETS.length; r++) {
+        if (r === s.lenses[j].rule) continue;
+        out.push({ t: 'rule', j, rule: r, _v: 1.2 });
+      }
+    }
+    const a = analyse(s.rows, PRESETS[0].bm, PRESETS[0].sm);
+    const centres = a.comps.slice().sort((p, q) => q.n - p.n).slice(0, 5)
+      .map((c) => ({ x: (c.x + (c.w >> 1)) & 63, y: (c.y + (c.h >> 1)) & 63, n: c.n }));
+    for (let j = 0; j < s.lenses.length; j++) {
+      const l = s.lenses[j];
+      const seen = new Set();
+      const push = (x, y, v) => {
+        const xx = x & 63, yy = y & 63;
+        const key = (xx << 6) | yy;
+        if (seen.has(key)) return;
+        seen.add(key);
+        if (xx === l.x && yy === l.y) return;
+        out.push({ t: 'move', j, x: xx, y: yy, _v: v });
+      };
+      for (const c of centres) push(c.x, c.y, 2.4 + Math.min(1, c.n / 120));
+      for (const [dx, dy] of [[-13, 0], [13, 0], [0, -13], [0, 13]]) push(l.x + dx, l.y + dy, 0.8);
+    }
+    out.sort((p, q) => q._v - p._v);
+    return out.slice(0, 18);
+  }
+
+  function cleanAction(a) {
+    if (a.t === 'arm') return { t: 'arm', d: a.d, rot: a.rot & 31 };
+    if (a.t === 'rule') return { t: 'rule', j: a.j, rule: a.rule };
+    return { t: 'move', j: a.j, x: a.x & 63, y: a.y & 63 };
+  }
+
+  function sameSlot(a, b) {
+    if (a.t !== b.t) return false;
+    if (a.t === 'arm') return a.d === b.d;
+    return a.j === b.j;
+  }
+
+  function boardKey(rows) {
+    let h = 0x811c9dc5;
+    for (let y = 0; y < N; y++) {
+      const w = rows[y];
+      h = Math.imul(h ^ Number(w & 0xffffffffn), 0x01000193);
+      h = Math.imul(h ^ Number(w >> 32n), 0x01000193);
+    }
+    return h >>> 0;
+  }
+
+  function replayWitness(spec, witness) {
+    const s = trialState(spec);
+    for (let r = 0; r < witness.length; r++) advancePulse(s, witness[r]);
+    return { state: s, score: sporeTargetScore(s.rows, spec.target) };
+  }
+
+  function witnessActionCount(witness) {
+    let n = 0;
+    for (const round of witness) n += round.length;
+    return n;
+  }
+
+  // Beam search over pulse boundaries. `beam` is the number of states held;
+  // each state may take 0-3 actions before its pulse. Returns every certified
+  // line found, with the fewest-action line first.
+  function solveTrial(spec, opts) {
+    const o = opts || {};
+    const W = o.beam || 8;
+    const ROUNDS = 4;
+    let beam = [{ state: trialState(spec), history: [], actions: 0 }];
+    const certified = [];
+    let explored = 0;
+    for (let round = 0; round < ROUNDS; round++) {
+      let level = beam.map((n) => ({ node: n, pending: cloneTrial(n.state), bundle: [] }));
+      const pool = [];
+      for (let depth = 0; depth < 3; depth++) {
+        const exp = [];
+        for (const p of level) {
+          const cands = candidateActions(p.pending);
+          for (const a of cands) {
+            if (p.bundle.some((b) => sameSlot(b, a))) continue;
+            const pending = cloneTrial(p.pending);
+            applyActions(pending, [a]);
+            const bundle = p.bundle.concat([cleanAction(a)]);
+            const result = cloneTrial(pending);
+            advancePulse(result, []);
+            const q = quickRank(result.rows);
+            exp.push({ node: p.node, pending, bundle, result, q });
+            explored++;
+          }
+        }
+        exp.sort((a, b) => b.q.rank - a.q.rank);
+        level = exp.slice(0, W);
+        for (const n of level) pool.push(n);
+        if (!level.length) break;
+      }
+      pool.sort((a, b) => b.q.rank - a.q.rank);
+      const top = pool.slice(0, Math.max(W * 3, 12));
+      for (const n of top) n.score = sporeTargetScore(n.result.rows, spec.target);
+      top.sort((a, b) => (b.score.score - b.bundle.length * 0.8) - (a.score.score - a.bundle.length * 0.8));
+      const next = [];
+      const seen = new Set();
+      for (const n of top) {
+        const key = boardKey(n.result.rows) + '|' + n.result.lenses.map((l) => l.rule + '@' + l.x + ',' + l.y).join(';');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const actions = n.node.actions + n.bundle.length;
+        const history = n.node.history.concat([n.bundle]);
+        const rec = { state: n.result, history, actions, score: n.score };
+        next.push(rec);
+        if (round === ROUNDS - 1 && n.score.pass) {
+          certified.push({ actions, witness: history, score: n.score });
+        }
+        if (next.length >= W) break;
+      }
+      beam = next;
+      if (!beam.length) break;
+    }
+    const verified = [];
+    for (const c of certified) {
+      const rep = replayWitness(spec, c.witness);
+      if (rep.score.pass) verified.push({ ...c, replay: rep.score });
+    }
+    verified.sort((a, b) => a.actions - b.actions || b.score.score - a.score.score);
+    return { best: verified[0] || null, certified: verified, explored, finalBeam: beam.map((n) => ({ actions: n.actions, score: n.score })) };
+  }
+  /* ==== SOLVER END ==== */
+
+  /* ==== DUEL START ==== */
+  // --- sealed-commit duel: pure functions ----------------------
+  // A shared plate. Strain A owns drums 0-3 and lens 0; Strain B owns
+  // drums 4-7 and lens 1. Planted cells carry a lineage; newborns inherit
+  // the majority lineage of their live parents. Each pulse both players
+  // commit up to three actions behind a SHA-256 seal, then reveal together.
+
+  const SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+
+  function sha256Hex(text) {
+    const rotr = (v, n) => ((v >>> n) | (v << (32 - n))) >>> 0;
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const bytes = new TextEncoder().encode(text);
+    const bitLen = bytes.length * 8;
+    const total = Math.ceil((bytes.length + 9) / 64) * 64;
+    const buf = new Uint8Array(total);
+    buf.set(bytes);
+    buf[bytes.length] = 0x80;
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(total - 8, Math.floor(bitLen / 0x100000000));
+    dv.setUint32(total - 4, bitLen >>> 0);
+    const w = new Uint32Array(64);
+    for (let off = 0; off < total; off += 64) {
+      for (let j = 0; j < 16; j++) w[j] = dv.getUint32(off + j * 4);
+      for (let j = 16; j < 64; j++) {
+        const x = w[j - 15], y = w[j - 2];
+        const s0 = rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3);
+        const s1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10);
+        w[j] = (w[j - 16] + s0 + w[j - 7] + s1) >>> 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let j = 0; j < 64; j++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + SHA256_K[j] + w[j]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    return H.map((v) => v.toString(16).padStart(8, '0')).join('');
+  }
+
+  function commitCanon(strain, round, actions, nonce) {
+    return JSON.stringify({ v: 1, s: strain, r: round, n: nonce, a: actions });
+  }
+
+  function commitSeal(strain, round, actions, nonce) {
+    return sha256Hex(commitCanon(strain, round, actions, nonce));
+  }
+
+  function commitVerify(commit) {
+    return commit && commitSeal(commit.strain, commit.round, commit.actions, commit.nonce) === commit.seal;
+  }
+
+  function duelInitial(seed, lenses, drums) {
+    return {
+      seed,
+      rows: seedSpore(seed),
+      owner: new Uint8Array(CELLS),
+      tick: 0,
+      round: 0,
+      lenses: lenses.map((l) => ({ x: l.x, y: l.y, rule: l.rule })),
+      drums: drums.map((d) => ({ rot: d.rot, ring: mkRing(d.ring), armed: false })),
+      done: false,
+      score: { A: null, B: null },
+    };
+  }
+
+  function duelClone(d) {
+    return {
+      seed: d.seed,
+      rows: BigUint64Array.from(d.rows),
+      owner: Uint8Array.from(d.owner),
+      tick: d.tick,
+      round: d.round,
+      lenses: d.lenses.map((l) => ({ x: l.x, y: l.y, rule: l.rule })),
+      drums: d.drums.map((x) => ({ rot: x.rot, ring: x.ring, armed: x.armed })),
+      done: d.done,
+      score: d.score,
+    };
+  }
+
+  function duelApply(d, actions) {
+    for (const a of actions || []) {
+      if (a.t === 'arm') { d.drums[a.d].rot = a.rot & 31; d.drums[a.d].armed = true; }
+      else if (a.t === 'rule') { d.lenses[a.j].rule = a.rule; }
+      else if (a.t === 'move') { d.lenses[a.j].x = a.x & 63; d.lenses[a.j].y = a.y & 63; }
+    }
+  }
+
+  function duelStep(d) {
+    const prev = d.rows;
+    const prevOwner = d.owner;
+    const next = stepRowsFast(prev, regionMasks(buildRuleOf(d.lenses)), rulesFor(d.lenses));
+    const out = new Uint8Array(CELLS);
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const i = y * N + x;
+        if (!getBit(next, x, y)) { out[i] = 0; continue; }
+        if (getBit(prev, x, y) && prevOwner[i]) { out[i] = prevOwner[i]; continue; }
+        let a = 0, b = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            const xx = (x + dx) & 63, yy = (y + dy) & 63;
+            if (!getBit(prev, xx, yy)) continue;
+            const o = prevOwner[yy * N + xx];
+            if (o === 1) a++; else if (o === 2) b++;
+          }
+        }
+        out[i] = a > b ? 1 : b > a ? 2 : 0;
+      }
+    }
+    d.rows = next;
+    d.owner = out;
+    d.tick++;
+  }
+
+  function duelPlant(d) {
+    for (let i = 0; i < 8; i++) {
+      if (!d.drums[i].armed) continue;
+      const strain = i < 4 ? 1 : 2;
+      const before = BigUint64Array.from(d.rows);
+      plantDrum(d.rows, i, d.drums[i].ring, d.drums[i].rot);
+      for (let y = 0; y < N; y++) {
+        const diff = d.rows[y] & (MASK ^ before[y]);
+        if (!diff) continue;
+        for (let x = 0; x < N; x++) {
+          if ((diff >> BigInt(63 - x)) & 1n) d.owner[y * N + x] = strain;
+        }
+      }
+      d.drums[i].armed = false;
+    }
+  }
+
+  function duelScoreFor(d, strain) {
+    const a = analyse(d.rows, PRESETS[0].bm, PRESETS[0].sm);
+    let territory = 0;
+    for (let i = 0; i < CELLS; i++) {
+      if (d.owner[i] === strain && getBit(d.rows, i & 63, i >> 6)) territory++;
+    }
+    let structure = 0;
+    for (const c of a.comps) {
+      const pts = c.kind === 'still' ? 14 : c.kind === 'osc' ? 12 : c.kind === 'ship' ? 28 : 0;
+      if (!pts) continue;
+      let mine = 0, total = 0;
+      for (let y = c.y; y < c.y + c.h; y++) {
+        for (let x = c.x; x < c.x + c.w; x++) {
+          const xx = x & 63, yy = y & 63;
+          if (!getBit(d.rows, xx, yy)) continue;
+          total++;
+          if (d.owner[yy * N + xx] === strain) mine++;
+        }
+      }
+      if (total) structure += pts * (mine / total);
+    }
+    const density = territory / CELLS;
+    const balance = clamp(100 - Math.abs(density - 0.13) * 480, 0, 100);
+    const structureCapped = clamp(structure, 0, 100);
+    return {
+      territory, structure: Math.round(structure), balance,
+      score: Math.round(balance * 0.45 + structureCapped * 0.55),
+    };
+  }
+
+  function duelReplay(seed, lenses, drums, history) {
+    const d = duelInitial(seed, lenses, drums);
+    for (const round of history) {
+      duelApply(d, round.A.actions);
+      duelApply(d, round.B.actions);
+      for (let k = 0; k < 6; k++) duelStep(d);
+      duelPlant(d);
+      d.round++;
+    }
+    return d;
+  }
+
+  // A cheap rollout score for the bot: territory plus a two-tick stability
+  // proxy, so the bot can price many bundles before one full classification.
+  function duelCheap(d, strain) {
+    let territory = 0;
+    for (let i = 0; i < CELLS; i++) {
+      if (d.owner[i] === strain && getBit(d.rows, i & 63, i >> 6)) territory++;
+    }
+    const q = quickRank(d.rows);
+    return territory * 0.6 + q.rank * 0.8;
+  }
+
+  function duelArmCandidates(d, strain) {
+    const own = strain === 1 ? [0, 1, 2, 3] : [4, 5, 6, 7];
+    const out = [];
+    for (const i of own) {
+      if (d.drums[i].armed) continue;
+      let best = -1e9, bestRot = d.drums[i].rot;
+      for (let r = 0; r < 32; r++) {
+        const v = rotationValue(d, i, r);
+        if (v > best) { best = v; bestRot = r; }
+      }
+      out.push({ t: 'arm', d: i, rot: bestRot, _v: best });
+    }
+    return out;
+  }
+
+  // Bounded beam/rollout for one strain's sealed commit.
+  function duelBotCommit(d, strain, beamWidth) {
+    const own = strain === 1 ? [0, 1, 2, 3] : [4, 5, 6, 7];
+    const lens = strain === 1 ? 0 : 1;
+    const arms = duelArmCandidates(d, strain);
+    const lensActs = [];
+    for (let r = 0; r < PRESETS.length; r++) {
+      if (r === d.lenses[lens].rule) continue;
+      lensActs.push({ t: 'rule', j: lens, rule: r });
+    }
+    const bundles = [[]];
+    for (let i = 0; i < arms.length; i++) {
+      bundles.push([arms[i]]);
+      for (let j = i + 1; j < arms.length; j++) {
+        bundles.push([arms[i], arms[j]]);
+        for (let k = j + 1; k < arms.length; k++) bundles.push([arms[i], arms[j], arms[k]]);
+      }
+    }
+    for (const la of lensActs) {
+      bundles.push([la]);
+      for (let i = 0; i < arms.length; i++) bundles.push([arms[i], la]);
+      for (let i = 0; i < arms.length; i++) for (let j = i + 1; j < arms.length; j++) bundles.push([arms[i], arms[j], la]);
+    }
+    const priced = [];
+    for (const b of bundles) {
+      const copy = duelClone(d);
+      duelApply(copy, b);
+      for (let k = 0; k < 6; k++) duelStep(copy);
+      duelPlant(copy);
+      priced.push({ actions: b, cheap: duelCheap(copy, strain), state: copy });
+    }
+    priced.sort((p, q) => q.cheap - p.cheap);
+    const top = priced.slice(0, beamWidth || 6);
+    for (const p of top) p.full = duelScoreFor(p.state, strain);
+    top.sort((p, q) => q.full.score - p.full.score);
+    return top.length ? top[0].actions : [];
+  }
+  /* ==== DUEL END ==== */
+
+
+  /* ==== TRIALS START ==== */
+  // The five certified trial plates. Each is a seed, eight drum rings,
+  // three lens presets and a target. The witnesses are written by
+  // `node certify.mjs --write`; they are replayed, never trusted.
+  const TRIAL_DRUMS = [
+    { rot: 3, ring: [2, 3, 4, 17] },
+    { rot: 9, ring: [7, 8, 21, 22, 23] },
+    { rot: 1, ring: [1, 11, 12, 13] },
+    { rot: 14, ring: [5, 6, 7, 25] },
+    { rot: 6, ring: [0, 1, 2, 16, 17] },
+    { rot: 21, ring: [9, 10, 27] },
+    { rot: 4, ring: [3, 4, 19, 20, 21] },
+    { rot: 18, ring: [12, 13, 14, 30] },
+  ];
+
+  const TRIAL_SPECS = [
+    {
+      id: 'trial-1', numeral: 'I', name: 'Seam Ignition',
+      dek: 'A balanced plate. Light the seam without boiling the agar.',
+      seed: 0x9e3779b9,
+      lenses: [{ x: 19, y: 20, rule: 1 }, { x: 45, y: 25, rule: 2 }, { x: 32, y: 47, rule: 3 }],
+      drums: TRIAL_DRUMS,
+      target: { still: 6, osc: 4, ship: 0, density: [0.035, 0.09], score: 80 },
+    },
+    {
+      id: 'trial-2', numeral: 'II', name: 'HighLife Nursery',
+      dek: 'Two HighLife lenses over a quiet seed. The nursery wants oscillators, not ash.',
+      seed: 0x77777777,
+      lenses: [{ x: 16, y: 18, rule: 1 }, { x: 48, y: 20, rule: 1 }, { x: 30, y: 46, rule: 0 }],
+      drums: TRIAL_DRUMS,
+      target: { still: 2, osc: 8, ship: 0, density: [0.028, 0.09], score: 78 },
+    },
+    {
+      id: 'trial-3', numeral: 'III', name: 'Day & Night Shear',
+      dek: 'Two Day/Night lenses shear the plate. A ship has to cross the seam.',
+      seed: 0xccccdddd,
+      lenses: [{ x: 20, y: 16, rule: 2 }, { x: 46, y: 30, rule: 2 }, { x: 30, y: 50, rule: 0 }],
+      drums: TRIAL_DRUMS,
+      target: { still: 3, osc: 5, ship: 1, density: [0.03, 0.09], score: 78 },
+    },
+    {
+      id: 'trial-4', numeral: 'IV', name: 'Ash Starvation',
+      dek: 'Seeds and Maze starve the plate into ash: still lifes, no churn.',
+      seed: 0x31415926,
+      lenses: [{ x: 18, y: 22, rule: 3 }, { x: 44, y: 22, rule: 4 }, { x: 32, y: 48, rule: 0 }],
+      drums: TRIAL_DRUMS,
+      target: { still: 8, osc: 1, ship: 2, density: [0.05, 0.075], score: 85 },
+    },
+    {
+      id: 'trial-5', numeral: 'V', name: 'Oscillator Crown',
+      dek: 'A high-entropy seed under plain Conway. Crown it with oscillators.',
+      seed: 0x88888888,
+      lenses: [{ x: 22, y: 18, rule: 0 }, { x: 42, y: 26, rule: 0 }, { x: 32, y: 46, rule: 0 }],
+      drums: TRIAL_DRUMS,
+      target: { still: 2, osc: 8, ship: 1, density: [0.035, 0.09], score: 82 },
+    },
+  ];
+
+  /* ==== CERTIFIED START ==== */
+  const CERTIFIED = {
+  "trial-1": {
+    "version": 1,
+    "seed": "0x9e3779b9",
+    "reachable": true,
+    "par": {
+      "pulses": 4,
+      "actions": 7
+    },
+    "nullScore": 82,
+    "bestScore": 85,
+    "lensUse": {
+      "highlife": 1,
+      "daynight": 1,
+      "seeds": 1
+    },
+    "bfsFinal": true,
+    "bfsDepth": 1,
+    "replay": true,
+    "verifiedLines": 8,
+    "explored": 1867,
+    "result": {
+      "still": 6,
+      "osc": 11,
+      "ship": 0,
+      "density": 0.0608,
+      "score": 85
+    },
+    "witness": [
+      [
+        {
+          "t": "arm",
+          "d": 1,
+          "rot": 25
+        },
+        {
+          "t": "arm",
+          "d": 4,
+          "rot": 10
+        },
+        {
+          "t": "arm",
+          "d": 6,
+          "rot": 6
+        }
+      ],
+      [
+        {
+          "t": "arm",
+          "d": 2,
+          "rot": 14
+        }
+      ],
+      [
+        {
+          "t": "move",
+          "j": 1,
+          "x": 47,
+          "y": 46
+        },
+        {
+          "t": "arm",
+          "d": 6,
+          "rot": 25
+        }
+      ],
+      [
+        {
+          "t": "move",
+          "j": 2,
+          "x": 49,
+          "y": 46
+        }
+      ]
+    ]
+  },
+  "trial-2": {
+    "version": 1,
+    "seed": "0x77777777",
+    "reachable": true,
+    "par": {
+      "pulses": 4,
+      "actions": 6
+    },
+    "nullScore": 77,
+    "bestScore": 79,
+    "lensUse": {
+      "conway": 1,
+      "highlife": 1
+    },
+    "bfsFinal": true,
+    "bfsDepth": 1,
+    "replay": true,
+    "verifiedLines": 4,
+    "explored": 1893,
+    "result": {
+      "still": 2,
+      "osc": 8,
+      "ship": 0,
+      "density": 0.0305,
+      "score": 79
+    },
+    "witness": [
+      [
+        {
+          "t": "arm",
+          "d": 6,
+          "rot": 0
+        },
+        {
+          "t": "arm",
+          "d": 1,
+          "rot": 12
+        }
+      ],
+      [
+        {
+          "t": "arm",
+          "d": 1,
+          "rot": 22
+        }
+      ],
+      [
+        {
+          "t": "move",
+          "j": 0,
+          "x": 47,
+          "y": 46
+        },
+        {
+          "t": "arm",
+          "d": 6,
+          "rot": 14
+        }
+      ],
+      [
+        {
+          "t": "arm",
+          "d": 4,
+          "rot": 0
+        }
+      ]
+    ]
+  },
+  "trial-3": {
+    "version": 1,
+    "seed": "0xccccdddd",
+    "reachable": true,
+    "par": {
+      "pulses": 4,
+      "actions": 6
+    },
+    "nullScore": 78,
+    "bestScore": 79,
+    "lensUse": {
+      "conway": 1,
+      "daynight": 1
+    },
+    "bfsFinal": true,
+    "bfsDepth": 1,
+    "replay": true,
+    "verifiedLines": 4,
+    "explored": 1998,
+    "result": {
+      "still": 3,
+      "osc": 5,
+      "ship": 2,
+      "density": 0.0349,
+      "score": 79
+    },
+    "witness": [
+      [
+        {
+          "t": "arm",
+          "d": 6,
+          "rot": 5
+        },
+        {
+          "t": "arm",
+          "d": 4,
+          "rot": 5
+        }
+      ],
+      [
+        {
+          "t": "arm",
+          "d": 4,
+          "rot": 18
+        }
+      ],
+      [
+        {
+          "t": "arm",
+          "d": 1,
+          "rot": 15
+        },
+        {
+          "t": "arm",
+          "d": 3,
+          "rot": 23
+        }
+      ],
+      [
+        {
+          "t": "arm",
+          "d": 2,
+          "rot": 12
+        }
+      ]
+    ]
+  },
+  "trial-4": {
+    "version": 1,
+    "seed": "0x31415926",
+    "reachable": true,
+    "par": {
+      "pulses": 4,
+      "actions": 8
+    },
+    "nullScore": 76,
+    "bestScore": 86,
+    "lensUse": {
+      "conway": 1,
+      "seeds": 1,
+      "maze": 1
+    },
+    "bfsFinal": true,
+    "bfsDepth": 1,
+    "replay": true,
+    "verifiedLines": 9,
+    "explored": 1889,
+    "result": {
+      "still": 8,
+      "osc": 1,
+      "ship": 2,
+      "density": 0.0671,
+      "score": 86
+    },
+    "witness": [
+      [
+        {
+          "t": "move",
+          "j": 1,
+          "x": 47,
+          "y": 47
+        },
+        {
+          "t": "arm",
+          "d": 1,
+          "rot": 17
+        }
+      ],
+      [
+        {
+          "t": "arm",
+          "d": 6,
+          "rot": 22
+        },
+        {
+          "t": "arm",
+          "d": 1,
+          "rot": 14
+        }
+      ],
+      [
+        {
+          "t": "move",
+          "j": 0,
+          "x": 38,
+          "y": 0
+        },
+        {
+          "t": "arm",
+          "d": 4,
+          "rot": 28
+        },
+        {
+          "t": "arm",
+          "d": 0,
+          "rot": 27
+        }
+      ],
+      [
+        {
+          "t": "move",
+          "j": 0,
+          "x": 28,
+          "y": 26
+        }
+      ]
+    ]
+  },
+  "trial-5": {
+    "version": 1,
+    "seed": "0x88888888",
+    "reachable": true,
+    "par": {
+      "pulses": 4,
+      "actions": 8
+    },
+    "nullScore": 81,
+    "bestScore": 83,
+    "lensUse": {
+      "conway": 1
+    },
+    "bfsFinal": true,
+    "bfsDepth": 1,
+    "replay": true,
+    "verifiedLines": 8,
+    "explored": 1998,
+    "result": {
+      "still": 2,
+      "osc": 8,
+      "ship": 1,
+      "density": 0.0515,
+      "score": 83
+    },
+    "witness": [
+      [
+        {
+          "t": "arm",
+          "d": 6,
+          "rot": 22
+        },
+        {
+          "t": "arm",
+          "d": 1,
+          "rot": 29
+        },
+        {
+          "t": "arm",
+          "d": 4,
+          "rot": 28
+        }
+      ],
+      [
+        {
+          "t": "arm",
+          "d": 1,
+          "rot": 0
+        },
+        {
+          "t": "arm",
+          "d": 4,
+          "rot": 9
+        }
+      ],
+      [
+        {
+          "t": "arm",
+          "d": 6,
+          "rot": 4
+        },
+        {
+          "t": "arm",
+          "d": 0,
+          "rot": 7
+        }
+      ],
+      [
+        {
+          "t": "arm",
+          "d": 4,
+          "rot": 6
+        }
+      ]
+    ]
+  }
+};
+  /* ==== CERTIFIED END ==== */
+  /* ==== TRIALS END ==== */
+
+  /* ==== HERBARIUM START ==== */
+  // Six pressed specimens. Each `program` is a real t1p payload: genome,
+  // seed, age and care log. Pressing a card decodes it and replays it.
+  const HERBARIUM = [
+    { id: 'glider-archipelago', no: '01', name: 'Glider Archipelago', sub: 'Three gliders set loose on a warm plate.', genome: 'conway', age: 60, seed: '324508639', program: 't1p.AQgADADfm1cTPAAAAwADCAgAAygMAAMWLGKVS0c', stats: {"biomass": 164, "still": 10, "osc": 3, "ship": 2, "species": 7} },
+    { id: 'pulsar-cathedral', no: '02', name: 'Pulsar Cathedral', sub: 'A period-3 nave, stamped and left alone.', genome: 'conway', age: 30, seed: '2654435769', program: 't1p.AQgADAC5eTeeHgAAAQAHGBiYvaCh', stats: {"biomass": 230, "still": 5, "osc": 9, "ship": 0, "species": 6} },
+    { id: 'twin-bee-symbiont', no: '03', name: 'Twin-Bee Symbiont', sub: 'Two hives in a slow Conway meadow.', genome: 'conway', age: 40, seed: '1374583355', program: 't1p.AQgADAA7eu5RKAAAAgAIEhIACCYmXTnODQ', stats: {"biomass": 143, "still": 9, "osc": 4, "ship": 0, "species": 5} },
+    { id: 'replicator-spore', no: '04', name: 'Replicator Spore', sub: 'A HighLife spore that keeps copying itself.', genome: 'highlife', age: 60, seed: '2004318071', program: 't1p.AUgADAB3d3d3PAAAAQAGHh7UiGeA', stats: {"biomass": 258, "still": 4, "osc": 3, "ship": 2, "species": 5} },
+    { id: 'slow-coral', no: '05', name: 'Slow Coral', sub: 'An acorn grown into a reef over eighty ages.', genome: 'conway', age: 80, seed: '826366246', program: 't1p.AQgADAAmWUExUAAAAQAEHBzgTQMO', stats: {"biomass": 329, "still": 7, "osc": 8, "ship": 1, "species": 6} },
+    { id: 'high-entropy-broth', no: '06', name: 'High-Entropy Broth', sub: 'Seven sprigs in a Day/Night ferment.', genome: 'daynight', age: 30, seed: '2290649224', program: 't1p.AcgB2AGIiIiIHgAABwADCAgABBQOAAUkCgAGLhgAAwwoAAQeMAAFMCxvrNWV', stats: {"biomass": 108, "still": 2, "osc": 3, "ship": 0, "species": 4} },
+  ];
+  /* ==== HERBARIUM END ==== */
 
   // ============================================================
   // SHARED UI
@@ -2222,6 +3506,11 @@ a { color: inherit; }
     selectedDrum: 0,
     hoverDrum: -1,
     drag: null,
+    trial: TRIAL_SPECS[0],
+    target: TRIAL_SPECS[0].target,
+    witness: null,
+    witnessMode: false,
+    solving: false,
     lenses: [
       { x: 19, y: 20, rule: 1 },
       { x: 45, y: 25, rule: 2 },
@@ -2334,6 +3623,7 @@ a { color: inherit; }
     if (sp.tick % 6 === 0) {
       pulseSpore();
       sp.budget = 3;
+      if (sp.witness) applyWitnessRound();
       if (sp.tick === 6 && !sp.acted) {
         sp.running = false;
         sp.pulseMsg = 'FIRST PULSE · PLAN THE NEXT SIX';
@@ -2343,7 +3633,11 @@ a { color: inherit; }
     if (sp.tick >= 24) {
       sp.done = true;
       sp.running = false;
-      sp.pulseMsg = 'TRIAL CLOSED · T+24';
+      sp.analysis = analyse(sp.rows, PRESETS[0].bm, PRESETS[0].sm);
+      const pass = sporePass();
+      sp.pulseMsg = sp.witness
+        ? 'WITNESS CLOSED · ' + (pass ? 'CERTIFIED' : 'MISSED') + ' · ' + sporeScore().score + '/100'
+        : 'TRIAL CLOSED · T+24';
       sp.pulseUntil = performance.now() + 3000;
       queueSporeHash(0);
     }
@@ -2372,7 +3666,9 @@ a { color: inherit; }
 
   function sporePass() {
     const s = sporeScore();
-    return s.still >= 6 && s.osc >= 4 && s.density >= 0.035 && s.density <= 0.09 && s.score >= 80;
+    const t = sp.target || TRIAL_SPECS[0].target;
+    return s.still >= t.still && s.osc >= t.osc && s.ship >= (t.ship || 0) &&
+      s.density >= t.density[0] && s.density <= t.density[1] && s.score >= t.score;
   }
 
   function updateSporeUI() {
@@ -2390,9 +3686,11 @@ a { color: inherit; }
     $('sp-g-still').querySelector('b').textContent = s.still;
     $('sp-g-osc').querySelector('b').textContent = s.osc;
     $('sp-g-dens').querySelector('b').textContent = (s.density * 100).toFixed(1);
-    $('sp-g-still').classList.toggle('is-met', s.still >= 6);
-    $('sp-g-osc').classList.toggle('is-met', s.osc >= 4);
-    $('sp-g-dens').classList.toggle('is-met', s.density >= 0.035 && s.density <= 0.09);
+    const t = sp.target || TRIAL_SPECS[0].target;
+    $('sp-g-still').classList.toggle('is-met', s.still >= t.still);
+    $('sp-g-osc').classList.toggle('is-met', s.osc >= t.osc);
+    $('sp-g-dens').classList.toggle('is-met', s.density >= t.density[0] && s.density <= t.density[1]);
+    $('sp-g-dens').title = 'Target band ' + trialBand(t);
 
     const pass = sp.done && sporePass();
     const verdict = $('sp-verdict');
@@ -2414,6 +3712,7 @@ a { color: inherit; }
 
   function rotateDrum(i, delta) {
     if (sp.done) return;
+    stopWitness();
     sp.acted = true;
     sp.drums[i].rot = (sp.drums[i].rot + delta + 32) % 32;
     sp.selectedDrum = i;
@@ -2424,6 +3723,7 @@ a { color: inherit; }
 
   function armDrum(i) {
     if (sp.done) return;
+    stopWitness();
     sp.acted = true;
     const d = sp.drums[i];
     sp.selectedDrum = i;
@@ -2535,6 +3835,7 @@ a { color: inherit; }
       if (!sel) return;
       const j = Number(sel.dataset.lens);
       if (sp.done) { renderLenses(); return; }
+      stopWitness();
       if (sp.budget <= 0) {
         sp.pulseMsg = 'NO ACTIONS · LET THE LOOP RUN';
         sp.pulseUntil = performance.now() + 1500;
@@ -2550,6 +3851,682 @@ a { color: inherit; }
       updateSporeUI();
       state.spDirty = true;
       queueSporeHash(200);
+    });
+  }
+
+  // ============================================================
+  // CERTIFIED TRIALS
+  // ============================================================
+  function buildTrialPicker() {
+    const wrap = $('sp-trials');
+    wrap.innerHTML = '';
+    for (const spec of TRIAL_SPECS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = spec.numeral;
+      b.title = spec.name;
+      b.dataset.trial = spec.id;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => loadTrial(spec));
+      wrap.appendChild(b);
+    }
+  }
+
+  function trialBand(t) {
+    return (t.density[0] * 100).toFixed(1) + '–' + (t.density[1] * 100).toFixed(1) + '%';
+  }
+
+  function updateTrialCard() {
+    const spec = sp.trial;
+    const t = spec.target;
+    $('sp-trial-name').textContent = 'Trial ' + spec.numeral + ' · ' + spec.name;
+    let line = 'At <b>t+24</b>, hold the plate between <b>' + trialBand(t) + '</b> coverage with <b>' +
+      t.still + ' still lifes</b> and <b>' + t.osc + ' oscillators</b>';
+    if (t.ship) line += ' and <b>' + t.ship + ' ship' + (t.ship > 1 ? 's' : '') + '</b>';
+    line += '; score ≥ <b>' + t.score + '</b>.';
+    $('sp-trial-line').innerHTML = line;
+    $('sp-g-still-n').textContent = '/' + t.still;
+    $('sp-g-osc-n').textContent = '/' + t.osc;
+    const cert = CERTIFIED[spec.id];
+    if (cert) {
+      $('sp-par').textContent = cert.par.actions + ' actions / ' + cert.par.pulses + ' pulses';
+      $('sp-cert').textContent = cert.bfsFinal ? 'BFS + replay' : 'replay';
+      $('sp-cert').classList.add('is-ok');
+      $('sp-cert').title = 'seed ' + cert.seed + ' · null score ' + cert.nullScore +
+        ' · ' + cert.verifiedLines + ' verified lines · ' + cert.explored + ' nodes';
+    } else {
+      $('sp-par').textContent = 'uncertified';
+      $('sp-cert').textContent = '—';
+    }
+    [...$('sp-trials').children].forEach((b) => {
+      const on = b.dataset.trial === spec.id;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function loadTrial(spec) {
+    stopWitness();
+    exitDuelIfActive();
+    sp.trial = spec;
+    sp.target = spec.target;
+    sp.seed = spec.seed;
+    sp.rows = seedSpore(spec.seed);
+    sp.age = new Uint8Array(CELLS);
+    sp.tick = 0;
+    sp.budget = 3;
+    sp.done = false;
+    sp.running = false;
+    sp.acted = false;
+    sp.lenses = spec.lenses.map((l) => ({ x: l.x, y: l.y, rule: l.rule }));
+    sp.drums = spec.drums.map((d) => ({ rot: d.rot, ring: mkRing(d.ring), armed: false }));
+    sp.analysis = analyse(sp.rows, PRESETS[0].bm, PRESETS[0].sm);
+    sp.pulseMsg = 'TRIAL ' + spec.numeral + ' · ' + spec.name.toUpperCase();
+    sp.pulseUntil = performance.now() + 2000;
+    updateSporeRules();
+    computeGhost();
+    updateTrialCard();
+    updateSporeUI();
+    state.spDirty = true;
+    queueSporeHash(100);
+  }
+
+  function describeAction(a) {
+    if (a.t === 'arm') return 'D' + (a.d + 1) + ' @' + a.rot;
+    if (a.t === 'rule') return 'L' + (a.j + 1) + '→' + PRESETS[a.rule].short;
+    return 'L' + (a.j + 1) + ' @' + a.x + ',' + a.y;
+  }
+
+  function updateWitnessLog() {
+    const w = sp.witness;
+    const el = $('sp-witness-log');
+    if (!w) { el.textContent = ''; return; }
+    const lines = w.rounds.map((round, i) => {
+      const mark = i < w.index ? '▸' : '·';
+      const acts = round.length ? round.map(describeAction).join(' · ') : 'pass';
+      return mark + ' P' + (i + 1) + '  ' + acts;
+    });
+    el.textContent = lines.join('\n');
+  }
+
+  function applyWitnessRound() {
+    const w = sp.witness;
+    if (!w || w.index >= w.rounds.length) return;
+    const round = w.rounds[w.index++];
+    for (const a of round) {
+      if (a.t === 'arm') { sp.drums[a.d].rot = a.rot; sp.drums[a.d].armed = true; }
+      else if (a.t === 'rule') sp.lenses[a.j].rule = a.rule;
+      else if (a.t === 'move') { sp.lenses[a.j].x = a.x; sp.lenses[a.j].y = a.y; }
+    }
+    sp.budget = Math.max(0, 3 - round.length);
+    sp.acted = true;
+    updateSporeRules();
+    computeGhost();
+    renderDrums();
+    renderLenses();
+    updateWitnessLog();
+  }
+
+  function startWitness() {
+    const spec = sp.trial;
+    const cert = CERTIFIED[spec.id];
+    if (!cert) return;
+    loadTrial(spec);
+    sp.witness = { spec, rounds: cert.witness, index: 0 };
+    sp.witnessMode = true;
+    sp.running = true;
+    sp.acted = true;
+    sp.speed = 10;
+    $('sp-speed').value = '10';
+    $('sp-speed-out').textContent = '10/s';
+    applyWitnessRound();
+    sp.pulseMsg = 'WITNESS · PAR ' + cert.par.actions + ' ACTIONS';
+    sp.pulseUntil = performance.now() + 2200;
+    updateSporeUI();
+    state.spDirty = true;
+  }
+
+  function stopWitness() {
+    if (!sp.witness) return;
+    sp.witness = null;
+    sp.witnessMode = false;
+    const el = $('sp-witness-log');
+    if (el) el.textContent = '';
+  }
+
+  function liveSolve() {
+    if (sp.solving) return;
+    sp.solving = true;
+    const btn = $('sp-solve');
+    btn.disabled = true;
+    btn.textContent = 'Solving…';
+    $('sp-witness-log').textContent = 'beam search running in this page…';
+    setTimeout(() => {
+      const started = performance.now();
+      const result = solveTrial(sp.trial, { beam: 10 });
+      const ms = Math.round(performance.now() - started);
+      sp.solving = false;
+      btn.disabled = false;
+      btn.textContent = 'Solve this plate';
+      if (result.best) {
+        $('sp-witness-log').textContent =
+          'LIVE SOLVE · ' + ms + ' ms · ' + result.explored + ' nodes · par ' +
+          result.best.actions + ' actions · score ' + result.best.score.score + '\n' +
+          result.best.witness.map((round, i) =>
+            'P' + (i + 1) + '  ' + (round.length ? round.map(describeAction).join(' · ') : 'pass')
+          ).join('\n');
+      } else {
+        $('sp-witness-log').textContent =
+          'LIVE SOLVE · ' + ms + ' ms · ' + result.explored + ' nodes · no certified line at beam 6';
+      }
+    }, 40);
+  }
+
+  // ============================================================
+  // DUEL
+  // ============================================================
+  const duel = {
+    active: false,
+    mode: 'ai',
+    phase: 'off',
+    awaiting: 'A',
+    board: null,
+    history: [],
+    pending: { A: [], B: [] },
+    commit: { A: null, B: null },
+    log: '',
+    running: false,
+    acc: 0,
+    speed: 5,
+  };
+
+  function randomNonce() {
+    const a = new Uint8Array(8);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (let i = 0; i < 8; i++) a[i] = (Math.random() * 256) | 0;
+    return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function countTerritory(b, strain) {
+    let n = 0;
+    for (let i = 0; i < CELLS; i++) {
+      if (b.owner[i] === strain && getBit(b.rows, i & 63, i >> 6)) n++;
+    }
+    return n;
+  }
+
+  function startDuel() {
+    stopWitness();
+    sp.running = false;
+    duel.active = true;
+    duel.mode = $('duel-mode').value;
+    const base = sp.trial;
+    const seed = (base.seed ^ 0x5eed1234) >>> 0;
+    duel.board = duelInitial(seed, base.lenses, base.drums);
+    duel.history = [];
+    duel.pending = { A: [], B: [] };
+    duel.commit = { A: null, B: null };
+    duel.phase = 'commit';
+    duel.awaiting = 'A';
+    duel.running = false;
+    duel.acc = 0;
+    duel.log = 'DUEL OPEN · shared plate · ' +
+      (duel.mode === 'ai' ? 'Strain B is a beam-search bot' : 'pass the device after sealing');
+    $('duel-body').hidden = false;
+    $('duel-toggle').checked = true;
+    $('sp-canvas').hidden = true;
+    $('sp-duel-canvas').hidden = false;
+    $('sp-duel-badge').hidden = false;
+    $('plate-spore').classList.add('is-dueling');
+    buildDuelControls();
+    renderDuel();
+    fitDuelCanvas();
+    state.spDirty = true;
+  }
+
+  function stopDuel() {
+    duel.active = false;
+    duel.running = false;
+    duel.phase = 'off';
+    $('duel-body').hidden = true;
+    $('duel-status').textContent = 'Off';
+    $('sp-canvas').hidden = false;
+    $('sp-duel-canvas').hidden = true;
+    $('sp-duel-badge').hidden = true;
+    $('plate-spore').classList.remove('is-dueling');
+    updateSporeUI();
+    state.spDirty = true;
+  }
+
+  function exitDuelIfActive() {
+    if (!duel.active) return;
+    $('duel-toggle').checked = false;
+    stopDuel();
+  }
+
+  function buildDuelControls() {
+    if (!duel.active) return;
+    const strain = duel.awaiting === 'B' ? 2 : 1;
+    const own = strain === 1 ? [0, 1, 2, 3] : [4, 5, 6, 7];
+    const lens = strain === 1 ? 0 : 1;
+    const drum = $('duel-drum');
+    const keep = drum.value;
+    drum.innerHTML = own.map((i) => '<option value="' + i + '">D' + (i + 1) + ' · ' + (i < 4 ? 'A' : 'B') + '</option>').join('');
+    if (own.some((i) => String(i) === keep)) drum.value = keep;
+    $('duel-lens').innerHTML = '<option value="' + lens + '">L' + (lens + 1) + ' · ' + (strain === 1 ? 'A' : 'B') + '</option>';
+    $('duel-rule').innerHTML = PRESETS.map((p, i) => '<option value="' + i + '">' + p.short + ' · ' + p.label + '</option>').join('');
+  }
+
+  function addDuelAction(a) {
+    if (duel.phase !== 'commit') return;
+    const strain = duel.awaiting;
+    const list = duel.pending[strain];
+    if (list.length >= 3) { duel.log = 'COMMIT FULL · THREE ACTIONS'; renderDuel(); return; }
+    if (list.some((b) => sameSlot(b, a))) { duel.log = 'THAT SLOT IS ALREADY COMMITTED'; renderDuel(); return; }
+    list.push(cleanAction(a));
+    duel.log = strain + ' · ' + describeAction(a) + ' · ' + list.length + '/3';
+    renderDuel();
+  }
+
+  function sealDuel() {
+    if (duel.phase !== 'commit') return;
+    const strain = duel.awaiting;
+    if (duel.commit[strain]) return;
+    const actions = duel.pending[strain].map(cleanAction);
+    const nonce = randomNonce();
+    const commit = { strain, round: duel.board.round, actions, nonce };
+    commit.seal = commitSeal(strain, commit.round, actions, commit.nonce);
+    duel.commit[strain] = commit;
+    duel.pending[strain] = [];
+    duel.log = strain + ' SEALED · ' + commit.seal.slice(0, 16) + '… · ' + actions.length + ' actions hidden';
+    if (duel.mode === 'ai' && strain === 'A') {
+      const botActions = duelBotCommit(duel.board, 2, 6).map(cleanAction);
+      const bnonce = randomNonce();
+      const bcommit = { strain: 'B', round: duel.board.round, actions: botActions, nonce: bnonce };
+      bcommit.seal = commitSeal('B', bcommit.round, botActions, bcommit.nonce);
+      duel.commit.B = bcommit;
+      duel.log += '\nSTRAIN B SEALED · ' + bcommit.seal.slice(0, 16) + '… · beam-search commit';
+      duel.awaiting = 'B';
+    } else if (strain === 'A') {
+      duel.awaiting = 'B';
+      duel.log += '\nPASS THE DEVICE · Strain B to commit';
+    }
+    buildDuelControls();
+    renderDuel();
+    drawDuel();
+  }
+
+  function revealDuel() {
+    const A = duel.commit.A;
+    const B = duel.commit.B;
+    if (!A || !B) return;
+    if (!commitVerify(A) || !commitVerify(B)) {
+      duel.log = 'SEAL VERIFICATION FAILED · REVEAL REFUSED';
+      renderDuel();
+      return;
+    }
+    duel.history.push({ A, B });
+    duelApply(duel.board, A.actions);
+    duelApply(duel.board, B.actions);
+    duel.board.round++;
+    duel.commit = { A: null, B: null };
+    duel.phase = 'run';
+    duel.running = true;
+    duel.acc = 0;
+    duel.awaiting = 'A';
+    duel.log = 'REVEAL · A ' + A.actions.length + ' / B ' + B.actions.length +
+      ' actions · six ticks run to the pulse';
+    buildDuelControls();
+    renderDuel();
+    drawDuel();
+  }
+
+  function duelTick() {
+    if (!duel.active || !duel.running) return;
+    duelStep(duel.board);
+    if (duel.board.tick % 6 === 0) {
+      duelPlant(duel.board);
+      if (duel.board.round >= 4) {
+        duel.board.done = true;
+        duel.board.score = {
+          A: duelScoreFor(duel.board, 1),
+          B: duelScoreFor(duel.board, 2),
+        };
+        duel.running = false;
+        duel.phase = 'done';
+        const a = duel.board.score.A.score;
+        const b = duel.board.score.B.score;
+        duel.log = 'TRIAL CLOSED · A ' + a + ' / B ' + b + ' · ' +
+          (a === b ? 'the plate is shared' : a > b ? 'Strain A takes the plate' : 'Strain B takes the plate');
+      } else {
+        duel.running = false;
+        duel.phase = 'commit';
+        duel.awaiting = 'A';
+        duel.log = 'PULSE ' + (duel.board.round + 1) + ' · commit up to three actions';
+        buildDuelControls();
+      }
+    }
+    renderDuel();
+    drawDuel();
+  }
+
+  function renderDuel() {
+    if (!duel.active || !duel.board) return;
+    const b = duel.board;
+    const done = duel.phase === 'done';
+    const strain = duel.awaiting;
+    $('duel-status').textContent = done ? 'Closed' : duel.phase === 'run' ? 'Running' : 'Commit';
+    $('duel-round').textContent = 'Pulse ' + Math.min(4, b.round + 1) + ' / 4 · ' +
+      (done ? 'closed' : duel.phase === 'run' ? 'revealing' : strain + ' to commit');
+    $('duel-a-score').textContent = done ? b.score.A.score : countTerritory(b, 1);
+    $('duel-b-score').textContent = done ? b.score.B.score : countTerritory(b, 2);
+    const list = duel.pending[strain] || [];
+    const sealedNow = !!duel.commit[strain];
+    $('duel-actions').innerHTML = sealedNow
+      ? '<span>sealed · hidden until reveal</span>'
+      : list.length
+        ? list.map((a) => '<span>' + describeAction(a) + '</span>').join('')
+        : '<span style="opacity:.45">no actions yet · three max</span>';
+    const row = (name, c) => c
+      ? '<code>' + name + ' · ' + c.seal.slice(0, 20) + '… · ' + (commitVerify(c) ? 'verified' : 'BAD SEAL') + '</code>'
+      : '<code>' + name + ' · — unsealed</code>';
+    $('duel-seals').innerHTML = row('A', duel.commit.A) + row('B', duel.commit.B);
+    $('duel-seal').disabled = duel.phase !== 'commit' || !list.length || sealedNow;
+    $('duel-reveal').disabled = !(duel.commit.A && duel.commit.B) || duel.phase !== 'commit';
+    $('duel-link').disabled = !(duel.commit.A || duel.commit.B);
+    $('duel-commit').hidden = duel.phase !== 'commit';
+    $('duel-arm').disabled = duel.phase !== 'commit' || sealedNow || list.length >= 3;
+    $('duel-rule-add').disabled = duel.phase !== 'commit' || sealedNow || list.length >= 3;
+    $('duel-log').textContent = duel.log;
+  }
+
+  function drawDuelOn(canvas) {
+    if (!canvas || !duel.active || !duel.board) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const cell = w / N;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0a0604';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(255,230,190,.055)';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i += 8) {
+      const p = i * cell;
+      ctx.moveTo(p, 0); ctx.lineTo(p, h);
+      ctx.moveTo(0, p); ctx.lineTo(w, p);
+    }
+    ctx.stroke();
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        if (!getBit(duel.board.rows, x, y)) continue;
+        const o = duel.board.owner[y * N + x];
+        ctx.fillStyle = o === 1 ? '#ff9a5c' : o === 2 ? '#6fd6e6' : '#c9bda4';
+        ctx.fillRect(x * cell, y * cell, Math.max(1.5, cell), Math.max(1.5, cell));
+      }
+    }
+    for (let j = 0; j < duel.board.lenses.length; j++) {
+      const l = duel.board.lenses[j];
+      const p = PRESETS[l.rule];
+      const cx = (l.x + 0.5) * cell;
+      const cy = (l.y + 0.5) * cell;
+      const rad = 7 * cell;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, TAU);
+      ctx.fillStyle = hexA(p.tint, 0.06);
+      ctx.fill();
+      ctx.strokeStyle = hexA(p.tint, 0.5);
+      ctx.lineWidth = 0.9;
+      ctx.setLineDash([2, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (let i = 0; i < 8; i++) {
+      const d = duel.board.drums[i];
+      const col = i < 4 ? '#ff9a5c' : '#6fd6e6';
+      const [side, start] = DRUM_ARCS[i];
+      for (let k = 0; k < 32; k++) {
+        const bitIndex = (k - d.rot + 32) % 32;
+        if (!((d.ring >>> bitIndex) & 1)) continue;
+        const t = (start + k) & 63;
+        let x, y;
+        if (side === 'top') { x = t; y = 0; }
+        else if (side === 'bottom') { x = t; y = 63; }
+        else if (side === 'left') { x = 0; y = t; }
+        else { x = 63; y = t; }
+        ctx.fillStyle = d.armed ? col : hexA(col, 0.42);
+        ctx.fillRect(x * cell, y * cell, Math.max(2, cell), Math.max(2, cell));
+      }
+    }
+  }
+
+  function drawDuel() {
+    drawDuelOn($('duel-canvas'));
+    drawDuelOn($('sp-duel-canvas'));
+  }
+
+  function fitDuelCanvas() {
+    const canvas = $('sp-duel-canvas');
+    if (!canvas) return;
+    const shell = $('sp-shell');
+    const css = Math.max(260, shell.clientWidth - 10);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const px = Math.floor(css * dpr);
+    if (canvas.width !== px) {
+      canvas.width = px;
+      canvas.height = px;
+    }
+    drawDuel();
+  }
+
+  function encodeDuelProgram(d) {
+    const payload = {
+      v: 1,
+      seed: d.board.seed,
+      lenses: d.board.lenses,
+      drums: d.board.drums.map((x) => ({ rot: x.rot, ring: x.ring })),
+      history: d.history,
+      pending: d.commit,
+    };
+    return 'duel.' + b64url(new TextEncoder().encode(JSON.stringify(payload)));
+  }
+
+  function decodeDuelProgram(str) {
+    const raw = str.startsWith('duel.') ? str.slice(5) : str;
+    return JSON.parse(new TextDecoder().decode(unb64url(raw)));
+  }
+
+  async function copyDuelLink() {
+    const payload = encodeDuelProgram(duel);
+    const url = location.href.split('#')[0] + '#sporefront&seal=' + payload;
+    try {
+      await navigator.clipboard.writeText(url);
+      duel.log = 'SEALED LINK COPIED · ' + url.length + ' characters';
+    } catch {
+      duel.log = url;
+    }
+    renderDuel();
+  }
+
+  function restoreDuel(str) {
+    try {
+      const p = decodeDuelProgram(str);
+      const drums = p.drums.map((d) => ({ rot: d.rot, ring: d.ring }));
+      const board = duelReplay(p.seed, p.lenses, drums, p.history || []);
+      duel.active = true;
+      duel.mode = 'local';
+      duel.board = board;
+      duel.history = p.history || [];
+      duel.commit = p.pending || { A: null, B: null };
+      duel.pending = { A: [], B: [] };
+      duel.phase = 'commit';
+      duel.awaiting = duel.commit.A ? 'B' : 'A';
+      duel.running = false;
+      duel.log = 'SEALED LINK RESTORED · tick ' + board.tick + ' · ' +
+        (duel.commit.A ? 'A sealed, B to commit' : 'A to commit');
+      $('duel-toggle').checked = true;
+      $('duel-mode').value = 'local';
+      $('duel-body').hidden = false;
+      $('sp-canvas').hidden = true;
+      $('sp-duel-canvas').hidden = false;
+      $('sp-duel-badge').hidden = false;
+      $('plate-spore').classList.add('is-dueling');
+      sp.running = false;
+      buildDuelControls();
+      renderDuel();
+      fitDuelCanvas();
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function wireDuel() {
+    $('duel-toggle').addEventListener('change', (e) => {
+      if (e.target.checked) startDuel(); else stopDuel();
+    });
+    $('duel-mode').addEventListener('change', () => {
+      duel.mode = $('duel-mode').value;
+      if (duel.active) startDuel();
+    });
+    $('duel-rot').addEventListener('input', (e) => {
+      $('duel-rot-out').textContent = e.target.value;
+    });
+    $('duel-arm').addEventListener('click', () => {
+      addDuelAction({ t: 'arm', d: Number($('duel-drum').value), rot: Number($('duel-rot').value) });
+    });
+    $('duel-rule-add').addEventListener('click', () => {
+      addDuelAction({ t: 'rule', j: Number($('duel-lens').value), rule: Number($('duel-rule').value) });
+    });
+    $('duel-seal').addEventListener('click', sealDuel);
+    $('duel-reveal').addEventListener('click', revealDuel);
+    $('duel-link').addEventListener('click', copyDuelLink);
+  }
+
+  // ============================================================
+  // HERBARIUM
+  // ============================================================
+  let herbariumBuilt = false;
+
+  function genomeName(id) {
+    const p = PRESETS.find((x) => x.id === id);
+    return p ? p.label : id;
+  }
+
+  function specimenRows(spec) {
+    if (spec._rows) return spec._rows;
+    const p = decodeTerrariumProgram(unb64url(spec.program.slice(4)));
+    const sim = simulateTerrarium({ bm: p.bm, sm: p.sm, seed: p.seed, tick: p.tick, care: p.care });
+    spec._rows = sim.rows;
+    spec._ok = p.checksum === fnv1a(packBoard(sim.rows));
+    return spec._rows;
+  }
+
+  function drawSpecimenPlate(canvas, spec, big) {
+    const rows = specimenRows(spec);
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#efe7d1';
+    ctx.fillRect(0, 0, w, h);
+    const cell = w / N;
+    const a = analyse(rows, PRESETS[0].bm, PRESETS[0].sm);
+    const col = { 1: '#6f7f45', 2: '#b08d3f', 3: '#7a3a2f', 4: '#4f6b3f' };
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        if (!getBit(rows, x, y)) continue;
+        const k = a.cls[y * N + x] || 4;
+        ctx.fillStyle = col[k] || '#4f6b3f';
+        ctx.fillRect(x * cell, y * cell, Math.max(1, cell), Math.max(1, cell));
+      }
+    }
+    if (big) {
+      ctx.strokeStyle = 'rgba(60,50,30,.2)';
+      ctx.lineWidth = 0.5;
+      ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+    }
+  }
+
+  function buildHerbarium() {
+    if (herbariumBuilt) return;
+    herbariumBuilt = true;
+    const grid = $('herbarium-grid');
+    grid.innerHTML = '';
+    for (const spec of HERBARIUM) {
+      const card = document.createElement('article');
+      card.className = 'specimen';
+      card.dataset.specimen = spec.id;
+      card.innerHTML =
+        '<canvas class="specimen-plate" width="180" height="180" aria-hidden="true"></canvas>' +
+        '<span class="specimen-no">No. ' + spec.no + ' · ' + genomeName(spec.genome) + '</span>' +
+        '<h4>' + spec.name + '</h4>' +
+        '<p>' + spec.sub + '</p>' +
+        '<p class="specimen-stats">age ' + spec.age + ' · ' + spec.stats.species + ' species · ' +
+        spec.stats.still + ' still · ' + spec.stats.osc + ' osc</p>' +
+        '<button class="btn btn--small" data-press="' + spec.id + '">Press into case</button>';
+      grid.appendChild(card);
+    }
+    grid.onclick = (e) => {
+      const btn = e.target.closest('[data-press]');
+      if (btn) pressSpecimen(btn.dataset.press);
+    };
+    for (const spec of HERBARIUM) {
+      const canvas = grid.querySelector('[data-specimen="' + spec.id + '"] canvas');
+      if (canvas) drawSpecimenPlate(canvas, spec, true);
+    }
+  }
+
+  function openHerbarium() {
+    const drawer = $('tr-herbarium');
+    drawer.hidden = false;
+    drawer.setAttribute('aria-hidden', 'false');
+    buildHerbarium();
+  }
+
+  function closeHerbarium() {
+    const drawer = $('tr-herbarium');
+    drawer.hidden = true;
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+
+  async function pressSpecimen(id) {
+    const spec = HERBARIUM.find((s) => s.id === id);
+    if (!spec) return;
+    closeHerbarium();
+    activateTab('fern', false);
+    specimenRows(spec);
+    await restoreTerrarium(spec.program);
+    tr.notice = 'PRESSED · ' + spec.name.toUpperCase();
+    tr.noticeUntil = performance.now() + 2800;
+    $('tr-restored').textContent = 'Herbarium · ' + spec.name + ' · program replayed' +
+      (spec._ok === false ? ' · checksum mismatch' : ' · checksum verified');
+    $('tr-restored').classList.toggle('is-bad', spec._ok === false);
+    updateTerrariumUI();
+    state.trDirty = true;
+  }
+
+  function drawHerbariumPreview() {
+    const wrap = $('tr-herbarium-preview');
+    if (!wrap || wrap.children.length) return;
+    for (const spec of HERBARIUM) {
+      const c = document.createElement('canvas');
+      c.width = 60;
+      c.height = 60;
+      c.title = spec.name;
+      wrap.appendChild(c);
+      drawSpecimenPlate(c, spec, false);
+    }
+  }
+
+  function wireHerbarium() {
+    $('tr-herbarium-open').addEventListener('click', openHerbarium);
+    document.querySelectorAll('[data-herbarium-close]').forEach((el) => {
+      el.addEventListener('click', closeHerbarium);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$('tr-herbarium').hidden) closeHerbarium();
     });
   }
 
@@ -2575,6 +4552,7 @@ a { color: inherit; }
     spCtx = canvas.getContext('2d');
     if (!spNoise) spNoise = makeNoiseCanvas(0x51ee7, true);
     layoutDrums();
+    if (duel.active) fitDuelCanvas();
     state.spDirty = true;
   }
 
@@ -2871,6 +4849,7 @@ a { color: inherit; }
       const p = pointOn(canvas, e);
       const j = hitLens(p);
       if (j >= 0 && !sp.done) {
+        stopWitness();
         sp.drag = { j, ox: sp.lenses[j].x, oy: sp.lenses[j].y, moved: false };
         canvas.setPointerCapture(e.pointerId);
         canvas.style.cursor = 'grabbing';
@@ -2934,24 +4913,12 @@ a { color: inherit; }
     });
   }
 
-  function resetSpore(newSeed) {
-    if (newSeed) sp.seed = (Math.imul(sp.seed, 1664525) + 1013904223) >>> 0;
-    sp.rows = seedSpore(sp.seed);
-    sp.age = new Uint8Array(CELLS);
-    sp.tick = 0;
-    sp.budget = 3;
-    sp.done = false;
-    sp.running = true;
-    sp.acted = false;
-    sp.pulseMsg = 'NEW PLATE · ' + hex8(sp.seed).slice(0, 4);
+  function resetSpore() {
+    loadTrial(sp.trial);
+    sp.pulseMsg = 'TRIAL ' + sp.trial.numeral + ' RESET';
     sp.pulseUntil = performance.now() + 1800;
-    for (const d of sp.drums) d.armed = false;
-    sp.analysis = analyse(sp.rows, PRESETS[0].bm, PRESETS[0].sm);
-    updateSporeRules();
-    computeGhost();
     updateSporeUI();
     state.spDirty = true;
-    queueSporeHash(100);
   }
 
   // --- spore link ---------------------------------------------
@@ -3400,6 +5367,8 @@ a { color: inherit; }
       const payload = z ? await inflateRaw(bytes) : bytes;
       if (!payload) throw new Error('inflate');
       const d = decodeSpore(payload);
+      sp.witness = null;
+      sp.witnessMode = false;
       sp.seed = d.seed;
       sp.tick = d.tick;
       sp.budget = clamp(d.budget, 0, 3);
@@ -3516,14 +5485,46 @@ a { color: inherit; }
 
   function wireTabs() {
     document.querySelectorAll('.tab').forEach((tab) => {
-      tab.addEventListener('click', () => activateTab(tab.dataset.tab, false));
+      tab.addEventListener('click', () => {
+        activateTab(tab.dataset.tab, false);
+        const want = tab.dataset.tab === 'spore' ? '#sporefront' : '#terrarium';
+        if (location.hash !== want) history.replaceState(null, '', want);
+      });
       tab.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         e.preventDefault();
         const next = tab.dataset.tab === 'spore' ? 'fern' : 'spore';
         activateTab(next, true);
+        history.replaceState(null, '', next === 'spore' ? '#sporefront' : '#terrarium');
       });
     });
+  }
+
+  function handleRoute() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (!h) return;
+    if (h === 'sporefront' || h === 'spore') { activateTab('spore', false); return; }
+    if (h === 'terrarium' || h === 'fern') { activateTab('fern', false); return; }
+    if (h.startsWith('sporefront&seal=')) {
+      activateTab('spore', false);
+      restoreDuel(h.slice('sporefront&seal='.length));
+      return;
+    }
+    if (h.startsWith('s1')) {
+      activateTab('spore', false);
+      restoreSpore(h).then(() => { fitSpore(); });
+      return;
+    }
+    if (h.startsWith('t1')) {
+      activateTab('fern', false);
+      restoreTerrarium(h).then(() => { fitFern(); });
+      return;
+    }
+    if (h.startsWith('herb.')) {
+      activateTab('fern', false);
+      openHerbarium();
+      pressSpecimen(h.slice(5));
+    }
   }
 
   function wireSpore() {
@@ -3541,7 +5542,7 @@ a { color: inherit; }
       sp.running = false;
       tickSpore();
     });
-    $('sp-reset').addEventListener('click', () => resetSpore(true));
+    $('sp-reset').addEventListener('click', () => resetSpore());
     $('sp-speed').addEventListener('input', (e) => {
       sp.speed = Number(e.target.value);
       $('sp-speed-out').textContent = sp.speed + '/s';
@@ -3555,6 +5556,8 @@ a { color: inherit; }
       state.spDirty = true;
     });
     $('sp-copy').addEventListener('click', copySpore);
+    $('sp-witness').addEventListener('click', startWitness);
+    $('sp-solve').addEventListener('click', liveSolve);
     wireSporeCanvas();
   }
 
@@ -3625,6 +5628,11 @@ a { color: inherit; }
         let guard = 0;
         while (trAcc >= 1 && guard++ < 8) { trAcc -= 1; tickTerrarium(); }
       }
+      if (duel.active && duel.running) {
+        duel.acc += dt * duel.speed;
+        let guard = 0;
+        while (duel.acc >= 1 && guard++ < 8 && duel.running) { duel.acc -= 1; duelTick(); }
+      }
     }
     if (sp.pulseMsg && now >= sp.pulseUntil) { sp.pulseMsg = ''; state.spDirty = true; }
     if (state.active === 'spore' && state.spDirty && now - lastDraw > 30) {
@@ -3652,10 +5660,14 @@ a { color: inherit; }
     tr.analysis = analyse(tr.rows, tr.genome.bm, tr.genome.sm);
 
     buildSporeControls();
+    buildTrialPicker();
+    updateTrialCard();
     buildGenomeControls();
     wireTabs();
     wireSpore();
     wireTerrarium();
+    wireDuel();
+    wireHerbarium();
     updateSporeUI();
     updateTerrariumUI();
     fitSpore();
@@ -3663,27 +5675,9 @@ a { color: inherit; }
     refreshSporeHash(true);
     refreshTerrariumHash(true);
 
-    const hash = location.hash.slice(1);
-    if (hash) {
-      if (hash.startsWith('s1')) {
-        activateTab('spore', false);
-        restoreSpore(hash).then(() => { fitSpore(); });
-      } else if (hash.startsWith('t1')) {
-        activateTab('fern', false);
-        restoreTerrarium(hash).then(() => { fitFern(); });
-      }
-    }
-
-    window.addEventListener('hashchange', () => {
-      const h = location.hash.slice(1);
-      if (h.startsWith('s1')) {
-        activateTab('spore', false);
-        restoreSpore(h).then(() => fitSpore());
-      } else if (h.startsWith('t1')) {
-        activateTab('fern', false);
-        restoreTerrarium(h).then(() => fitFern());
-      }
-    });
+    handleRoute();
+    window.addEventListener('hashchange', handleRoute);
+    setTimeout(drawHerbariumPreview, 500);
 
     const ro = new ResizeObserver(() => {
       if (state.active === 'spore') fitSpore(); else fitFern();

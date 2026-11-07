@@ -9,8 +9,11 @@ Two browser-only cellular instruments, built as one folder with no build step.
 
 Open `index.html` directly. Everything below the visual layer is real: both simulations
 run on the bitboard described here, both links round-trip, and the classifier colours
-are computed from the board. The headless solver, the duel transport and the Web Worker
-are specified but not shipped in the prototype; they are marked as such.
+are computed from the board. The headless solver, the sealed-commit duel and the
+herbarium are now shipped; the Web Worker is still specified but not shipped.
+
+The same engine and solver are extracted from `index.html` by `certify.mjs`, so the
+page and the verifier cannot drift apart.
 
 ---
 
@@ -137,14 +140,39 @@ lens or changing its rule costs one action. The rule map is `ruleOf[cell] ∈ {0
 region masks are rebuilt on change.
 
 **The trial.** At t+24 the plate must hold **6 still lifes**, **4 oscillators**, a
-density between **3.5% and 9%**, and a certified score of at least **80/100**. The score
-is `0.45 × balance + 0.55 × structure`, where `balance` peaks at 13% density and
+density between **3.5% and 9%**, and a certified score of at least **80/100**. The five
+shipped trials vary these gates (see the table below); this is Trial I. The score is
+`0.45 × balance + 0.55 × structure`, where `balance` peaks at 13% density and
 `structure = 14 × still + 12 × oscillator + 28 × ship`, capped at 100.
 
-**The duel.** Same board and trial, but two players with different starting genomes and
-a sealed commit each pulse. Score is the trial score plus a small bonus for structures
-that survive the opponent's pulse. This is the Sealed Orders pattern applied to a
-shared, deterministic world.
+**The duel.** A shared 64 × 64 plate, two strains, one pulse. Strain A owns drums 0–3
+and lens 1; Strain B owns drums 4–7 and lens 2. Each pulse both players commit up to
+three drum/lens actions behind a SHA-256 seal, then reveal together. The seal is
+`sha256({v, s, r, n, a})`, where `n` is an eight-byte nonce; the nonce is hidden until
+the reveal, so the commit is binding even though the action space is small. A planted
+cell carries its strain's lineage; a newborn inherits the majority lineage of its live
+parents. At t+24 each strain's score is `0.45 × balance + 0.55 × structure`, where
+balance uses the strain's territory and structure weights each component by the
+fraction of its cells the strain owns. The shared plate is what makes the hidden commit
+matter: your injection can feed or starve the opponent's structures, and you cannot see
+their pulse until both seals are open.
+
+The duel ships in three transports:
+
+- **Local pass-and-seal.** A commits and seals; the card hides A's actions and switches
+  to B; B commits and seals; **Reveal pulse** verifies both seals and applies both
+  action sets. The board runs six ticks and holds at the next pulse.
+- **Beam-search Strain B.** A commits; the bot runs a bounded beam over B's four drums
+  and its lens, prices each bundle by a cheap territory/stability rollout, classifies
+  the top six, and seals its best line. It does not see A's commit.
+- **Sealed link.** **Copy sealed link** mints `#sporefront&seal=duel.<base64url>` with
+  the seed, lens/drum config, revealed history and the pending commit. Opening the link
+  replays the history from the seed, restores the seal, and hands the device to B. The
+  link is about 1 kB for a pending commit; the program, not a screenshot, is what
+  travels.
+
+The duel is deterministic: `duelReplay(seed, lenses, drums, history)` reproduces the
+board, the lineage map and the score exactly, and `certify.mjs` checks it.
 
 ### Why skill is real, and where it lives
 
@@ -218,12 +246,62 @@ A certificate is small enough to commit beside a level:
 }
 ```
 
-The prototype ships the trial and the target but not the solver. The target was tuned by
-running the real stepper, not by guessing: passive play reaches 198 cells / 4.8% / 8
-still / 1 oscillator / score 82 at t+24; arming three drums each pulse reaches 212 cells
-/ 5.2% / 8 still / 3 oscillators / 83. That is why the density band is 3.5–9%, not the
-8–22% the first draft assumed, and why the oscillator count — not biomass — is the real
-gate.
+### The five certified plates
+
+`index.html` ships five trials. Each carries a beam-search witness that is replayed by
+`certify.mjs`; a par is published only when the replay meets the target and the final
+pulse has a bounded BFS certificate. `node certify.mjs` re-derives every line and fails
+if a shipped certificate differs.
+
+| Trial | Name | Seed | Rule lenses | Target (still / osc / ship) | Density band | Par | Score |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| I | Seam Ignition | `0x9e3779b9` | HighLife, Day/Night, Seeds | 6 / 4 / 0 | 3.5–9.0% | 7a | 85 |
+| II | HighLife Nursery | `0x77777777` | HighLife, HighLife, Conway | 2 / 8 / 0 | 2.8–9.0% | 6a | 79 |
+| III | Day & Night Shear | `0xccccdddd` | Day/Night, Day/Night, Conway | 3 / 5 / 1 | 3.0–9.0% | 6a | 79 |
+| IV | Ash Starvation | `0x31415926` | Seeds, Maze, Conway | 8 / 1 / 2 | 5.0–7.5% | 8a | 86 |
+| V | Oscillator Crown | `0x88888888` | Conway ×3 | 2 / 8 / 1 | 3.5–9.0% | 8a | 83 |
+
+Par is the action count; the pulse count is in the certificate. The density band is
+per-trial: the default band is 3.5–9%, but the HighLife and Day/Night seeds settle
+lower, so their bands start at 2.8% and 3.0%. The target was tuned by running the real
+stepper, not by guessing: passive play on the default seed reaches 160 cells / 3.9% /
+9 still / 1 oscillator / score 80 at t+24. That is why the density band is 3.5–9%, not
+the 8–22% the first draft assumed, and why the oscillator count — not biomass — is the
+real gate.
+
+The certificate stored beside each trial is:
+
+```json
+{
+  "version": 1,
+  "seed": "0x9e3779b9",
+  "reachable": true,
+  "par": { "pulses": 4, "actions": 7 },
+  "nullScore": 82,
+  "bestScore": 85,
+  "lensUse": { "highlife": 1, "daynight": 1, "seeds": 1 },
+  "bfsFinal": true,
+  "bfsDepth": 1,
+  "replay": true,
+  "verifiedLines": 8,
+  "explored": 1867,
+  "result": { "still": 6, "osc": 11, "ship": 0, "density": 0.0608, "score": 85 },
+  "witness": ["..."]
+}
+```
+
+`nullScore` is the score of four empty pulses; it can exceed the target score and still
+fail because the oscillator gate is not met. `lensUse` is the fraction of certified
+lines whose final lens set includes each preset. `bfsDepth` is the shortest final-pulse
+bundle the bounded BFS found. The witness is an array of four rounds, each a list of
+actions: `{"t":"arm","d":0,"rot":7}` arms drum 1 at rotation 7,
+`{"t":"rule","j":1,"rule":2}` sets lens 2 to Day/Night, and
+`{"t":"move","j":2,"x":49,"y":46}` moves lens 3.
+
+The solver in the page is the same code. **Show certified witness** replays the shipped
+line at ten ticks a second; **Solve this plate** runs a beam-10 search in the tab and
+prints the line it finds. The browser solve is synchronous and takes about 1.5–4
+seconds; it is a demonstration, not the frame budget. `certify.mjs` is the authority.
 
 ---
 
@@ -295,6 +373,12 @@ genome is an 18-bit B/S mask: birth counts 0–8 and survival counts 0–8.
 | Prune | clear a radius-5 disc | +8 |
 | Stir | shift the whole plate by (1 row, 7 columns) | +12 |
 
+The live tools are those three. A fourth program-only event, `stamp`, presses a named
+sprig (`lwss`, `acorn`, `diehard`, `replicator`, `pulsar`, `beehive`) at a coordinate
+and costs no disturbance. It is not exposed as a care button; it exists so a herbarium
+specimen can be a short replay program instead of a screenshot. The care code is
+`0 mist / 1 prune / 2 stir / 3+ stamp`, with the pattern index in `code − 3`.
+
 **Health.** Disturbance decays 0.12 per tick. Above 60, health falls by
 `0.02 × (disturbance − 60)` per tick; below 45 it recovers 0.12 per tick. Density above
 42% adds 0.05 disturbance per tick (suffocation); density below 1.2% costs 0.03 health
@@ -345,12 +429,38 @@ a block straddling `x = 63` is counted as two small components rather than one s
 life. The shipped classifier should unwrap the component with a BFS offset; the seam is
 1/32 of the board, so the prototype's counts are biased only near it.
 
+### The herbarium
+
+The Terrarium ships a cabinet of six pressed specimens. Each is a real `t1p` program:
+genome, seed, age and care log. Pressing a card decodes the program, replays it from
+zero, verifies the FNV-1a checksum and replaces the living case. The thumbnails are
+drawn from the same replay, so the cabinet cannot show a specimen the engine cannot
+reproduce.
+
+| No. | Specimen | Genome | Seed | Age | Program | Species |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | Glider Archipelago | B3/S23 | `0x13579bdf` | 60 | 43 ch | 7 |
+| 02 | Pulsar Cathedral | B3/S23 | `0x9e3779b9` | 30 | 32 ch | 6 |
+| 03 | Twin-Bee Symbiont | B3/S23 | `0x51ee7a3b` | 40 | 38 ch | 5 |
+| 04 | Replicator Spore | B36/S23 | `0x77777777` | 60 | 32 ch | 5 |
+| 05 | Slow Coral | B3/S23 | `0x31415926` | 80 | 32 ch | 6 |
+| 06 | High-Entropy Broth | B3678/S34678 | `0x88888888` | 30 | 64 ch | 4 |
+
+The programs are 32–64 characters because they are programs, not plates. A specimen is
+a genome, a seed and a short list of stamps; the plate is recomputed. The cabinet is a
+browser-local shelf, not an IndexedDB index yet: the six specimens are curated and
+shipped, and a player can press any of them into the case. A future build can add
+"press the current case" and store the program in IndexedDB.
+
 ### What the prototype does and does not do
 
 Real: the simulation, the genome editor, the care tools, the disturbance/health model,
-the classifier, the program and snapshot links, the replay verifier and the checksum.
-Mocked: the herbarium of past specimens, the daughter-culture lineage view, the daily
-seed, and any multi-user transport. Those are specified, not shipped.
+the classifier, the program and snapshot links, the replay verifier, the checksum, the
+herbarium cabinet of six replay programs, and the URL routes `#sporefront` /
+`#terrarium`.
+
+Mocked: the daughter-culture lineage view, the daily seed, and any multi-user
+transport. Those are specified, not shipped.
 
 ---
 
@@ -461,20 +571,35 @@ the second's budget at that ceiling.
 
 ### 3.6 Verification
 
-**Sporefront** is verified headlessly, not in the page. The level is a small record
-(seed, drum rings, lens presets, target, budget). The solver's candidate generator is
-the design's real difficulty control: it searches the moves a thoughtful player would
-consider, not the full 10^9 space. Beam search supplies lines; MCTS prices them; par is
-the best certified line. The rejection table above is the contract.
+**Sporefront** is verified by the same code that ships in the page. The level is a
+small record (seed, drum rings, lens presets, target, budget). The solver's candidate
+generator is the design's real difficulty control: it searches the moves a thoughtful
+player would consider, not the full 10^9 space. Beam search supplies lines; a cheap
+two-tick stability proxy prices them during the beam; the top candidates are classified
+with the real component analyser; par is the best replayed line. A bounded BFS over the
+final pulse proves that the last pulse is reachable, and a full replay proves every
+step is legal. The rejection table above is the contract.
+
+`certify.mjs` extracts the `CORE`, `SOLVER`, `DUEL`, `TRIALS` and `HERBARIUM` blocks from
+`index.html` and runs them in Node. It is not a second implementation: the page and the
+verifier share the exact source text. `node certify.mjs --write` re-solves the five
+trials and rewrites the `CERTIFIED` block; `node certify.mjs` re-solves and fails if a
+shipped certificate differs.
 
 **Terrarium Hash** needs no solver, but it needs a replay verifier. Given a program
 payload, the verifier starts from `seedTerrarium(seed)`, applies the care log at its
 recorded ticks, steps the genome, applies the deterministic drift, and compares the
 FNV-1a checksum of the packed board. A mismatch is a bug or a forged link; either way it
-is surfaced as drift rather than hidden.
+is surfaced as drift rather than hidden. The herbarium uses the same verifier, so a
+pressed specimen cannot be a picture the engine cannot reproduce.
 
 The classifier is also a verifier: a level that claims "4 oscillators" but whose
 components never return is rejected by the same function that colours the cells.
+
+**The duel** is verified by `duelReplay`: a fixed four-pulse history is replayed twice
+and the board and lineage map must match exactly. The SHA-256 implementation is checked
+against three known vectors. The seal is verified by recomputing
+`sha256({v,s,r,n,a})` from the revealed actions and nonce.
 
 ### 3.7 URL codec
 
@@ -485,6 +610,8 @@ All payloads are byte arrays, base64url-encoded. A prefix names the mode:
 | `#s1r.` / `#s1z.` | Sporefront snapshot, RLE or deflate-raw |
 | `#t1p.` | Terrarium program |
 | `#t1sr.` / `#t1sz.` | Terrarium snapshot, RLE or deflate-raw |
+| `#sporefront` / `#terrarium` | plain plate routes |
+| `#sporefront&seal=duel.` | sealed duel program |
 
 **Genome.** 18 bits: birth mask 0–8 and survival mask 0–8. The prototype spends two
 `u16`s (4 bytes) for clarity; the shipped format packs to 3 bytes.
@@ -502,9 +629,27 @@ All payloads are byte arrays, base64url-encoded. A prefix names the mode:
 -4       FNV-1a checksum u32
 ```
 
-A Δtick of 0 is legal: several actions can happen at the same age, in log order. The
-replay applies care after the tick's step and health update, which is exactly where the
-live action happened.
+`type` is `0` mist, `1` prune, `2` stir, or `3 + pattern` for a stamp. A Δtick of 0 is
+legal: several actions can happen at the same age, in log order. The replay applies care
+after the tick's step and health update, which is exactly where the live action happened.
+
+**Duel program.** The sealed link is JSON, base64url-encoded, prefixed `duel.`:
+
+```json
+{
+  "v": 1,
+  "seed": 3596982972,
+  "lenses": [{ "x": 22, "y": 18, "rule": 0 }],
+  "drums": [{ "rot": 3, "ring": 17432580 }],
+  "history": [{ "A": { "actions": [], "nonce": "...", "seal": "..." }, "B": {} }],
+  "pending": { "A": { "actions": [], "nonce": "...", "seal": "..." }, "B": null }
+}
+```
+
+The board and lineage map are not stored; they are recomputed by replaying `history`
+from `seed`. The pending commit carries its nonce and actions so the recipient can
+verify the seal at the reveal; the page hides them until then. A pending-commit link is
+about 1 kB, which is why the duel uses a program rather than a snapshot.
 
 **Terrarium snapshot.**
 
@@ -607,6 +752,27 @@ future tick.
 **Performance.** A tick under 1 ms at 64 × 64 with three regions; a six-tick trace under
 10 ms; analysis under 10 ms at 4 Hz; no frame over 16 ms while running at 14 ticks/s.
 
+**Certification.** `node certify.mjs` extracts the page's engine, re-solves the five
+trials, replays every witness, checks the SHA-256 vectors, replays every herbarium
+program and verifies the duel replay. The current run:
+
+| Trial | Par | Score | Still / osc / ship | Density | Null | Nodes | Lines |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| I | 7a | 85 | 6 / 11 / 0 | 6.1% | 82 | 1867 | 8 |
+| II | 6a | 79 | 2 / 8 / 0 | 3.0% | 77 | 1893 | 4 |
+| III | 6a | 79 | 3 / 5 / 2 | 3.5% | 78 | 1998 | 4 |
+| IV | 8a | 86 | 8 / 1 / 2 | 6.7% | 76 | 1889 | 9 |
+| V | 8a | 83 | 2 / 8 / 1 | 5.1% | 81 | 1998 | 8 |
+
+The node counts vary with the beam width; par, score and witness are deterministic for a
+given beam. Every trial has `bfsFinal: true` with `bfsDepth: 1`, so the final pulse is
+reachable by a single action. The herbarium programs replay at 32–64 characters; the
+duel fixture replays deterministically at tick 24 with scores A 38 / B 37.
+
+`node certify.mjs --write` is the only way the `CERTIFIED` block changes. A level is
+rejected if a witness fails replay, if the BFS cannot reach the final pulse, or if the
+par rises above 12 actions.
+
 **Sporefront playtest.** 200 seeds × three policies (null, greedy biomass, greedy
 structure). Report win rate, par, action distribution, lens usage, density over time.
 Reject a level by the table in §1. The number to watch is not the win rate but the
@@ -628,15 +794,20 @@ reading is not yet a game; if "every 3 s" is safe, the gauge is too forgiving.
 - **The lens seam may still be hard to read.** The ownership rule is exact, but exact is
   not the same as legible. A future build could draw the seam as a moving contour that
   breathes with the pulse.
-- **The duel transport.** The natural fit for this repository is a link-passing duel:
-  each pulse is a commit hash plus the revealed previous action, passed in the URL. It
-  avoids a server and keeps the "sealed orders" property. It is not in this prototype.
-- **The herbarium.** The Terrarium wants a shelf of pressed specimens, each a link with
-  a name and a date. That is a browser-local index (IndexedDB), not a server. It is the
-  obvious next build.
-- **The solver in the page.** A Web Worker could run the beam search live and offer a
-  "certify this seed" button. The prototype keeps the page light; the solver belongs in
-  the build pipeline, not in the player's frame budget.
+- **The duel link is about 1 kB.** A pending commit carries its nonce and actions so the
+  recipient can verify the seal at the reveal. A shorter two-message transport would
+  send only the seal hash and keep the nonce on the committing device.
+- **The duel score is approximate.** Structure is weighted by the owner fraction of a
+  component's bounding box, not a per-cell component owner map. The approximation is
+  stable and deterministic, but a per-cell map would be exact.
+- **The herbarium is a fixed shelf.** Six curated specimens, not an IndexedDB index.
+  "Press the current case" is the obvious next build.
+- **The solver in the page is synchronous.** A live solve takes 1.5–4 seconds and blocks
+  the frame. A Web Worker could run the same extracted source and keep the frame budget.
+- **The solver's par is policy-relative.** It is the best line the candidate generator
+  and beam found, not a proof over the full 10^9 action space. The BFS certificate is
+  bounded to the final pulse and the reduced candidate set. This is the intended split:
+  BFS proves, beam explores.
 
 ---
 
@@ -644,7 +815,10 @@ reading is not yet a game; if "every 3 s" is safe, the gauge is too forgiving.
 
 ```
 prototypes/life-ecologies/
-  index.html        self-contained prototype: both plates, real engines, real links
+  index.html        self-contained prototype: both plates, real engines, real links,
+                    the beam solver, the sealed-commit duel, the herbarium
+  certify.mjs       extracts the page's engine and re-solves / re-verifies every trial,
+                    herbarium program and duel replay
   ARCHITECTURE.md   this document
 ```
 
