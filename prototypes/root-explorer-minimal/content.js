@@ -1,6 +1,6 @@
 /* The whole copy deck. Nineteen tracks, written for a first-time visitor: what it is, what you do, who plays, how long.
    No engineering vocabulary lives on the page; the formal lineage stays in each project's own README.
-   side A = LIVE (the nine apps that exist), side B = ROADMAP (the ten concepts in the workshop). */
+   the 'A' group = LIVE (the nine apps that exist), the 'B' group = ROADMAP (the ten concepts in the workshop). */
 
 export const SITE = {
   title: 'INDEPENDENTS',
@@ -8,8 +8,8 @@ export const SITE = {
   catalog: 'IND-LP-019',
   headline: 'Nineteen small games, one record.',
   lede: 'Each one opens in a browser tab, with nothing to install and no account. Nine are ready to play today. Ten are still in the workshop.',
-  sideA: { key: 'LIVE', count: 9, long: 'Side A', note: 'Ready to play' },
-  sideB: { key: 'ROADMAP', count: 10, long: 'Side B', note: 'In the workshop' },
+  sideA: { key: 'LIVE', count: 9, note: 'Ready to play' },
+  sideB: { key: 'ROADMAP', count: 10, note: 'In the workshop' },
 };
 
 /* slug, title, side, sitting (mm:ss on the leader), word on the plate, hook, what you do, who plays, try-next, where it opens */

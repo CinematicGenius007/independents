@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#151516">
 <link rel="icon" href="data:,">
 <title>Independents — nineteen small games, one record</title>
-<meta name="description" content="Independents is a spiral that never stops climbing. Nineteen small browser games hang along it as plates: nine you can play today (Side A), ten still in the workshop (Side B). Watch it rise, scroll or drag to speed it up, and point at a plate to play with it.">
+<meta name="description" content="Independents is a spiral that never stops climbing. Nineteen small browser games hang along it as plates: nine you can play today (live), ten still in the workshop (roadmap). Watch it rise, scroll or drag to speed it up, and point at a plate to play with it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
@@ -67,13 +67,22 @@ body:not([data-mode="map"]) #cover { opacity: 0; transform: translate(-30px, -48
 #cover h1 { margin: 0 0 18px; font-size: clamp(30px, 3.9vw, 56px); line-height: 1.06; letter-spacing: -.01em; font-weight: 600; }
 #cover h1 em { font-style: normal; color: var(--acc); }
 .lede { margin: 0 0 30px; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.65; max-width: 44ch; color: rgba(234,232,227,.82); }
-.sidebtn { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 14px; width: 100%; padding: 16px 0 15px; text-align: left; border-top: 1px solid var(--hair2); transition: color .2s, padding .25s; }
+.sidebtns { display: grid; grid-template-columns: auto minmax(18px, 1fr) auto auto auto auto; column-gap: 14px; }
+.sidebtn { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; width: 100%; padding: 16px 0 15px; text-align: left; border-top: 1px solid var(--hair2); transition: color .2s, padding .25s; }
 .sidebtn:last-of-type { border-bottom: 1px solid var(--hair2); }
 .sidebtn b { font-size: 13px; letter-spacing: .24em; font-weight: 700; }
 .sidebtn .lead { align-self: center; }
-.sidebtn span { font-size: 13px; letter-spacing: .06em; color: var(--mute); transition: color .2s; }
+.sidebtn span { font-size: 13px; letter-spacing: .06em; color: var(--mute); transition: color .2s; white-space: nowrap; }
+.sidebtn .ct { font-variant-numeric: tabular-nums; text-align: right; }
+.sidebtn .dot { text-align: center; }
+.sidebtn .arr { text-align: right; }
 .sidebtn:hover { color: var(--acc); padding-left: 8px; }
 .sidebtn:hover span { color: var(--chalk); }
+/* the five right-hand columns (count · dot · action · arrow) are one shared grid, so 09 and 10 stack exactly; without subgrid, fixed widths do the same */
+@supports not (grid-template-columns: subgrid) {
+  .sidebtns { display: block; }
+  .sidebtn { grid-template-columns: auto minmax(18px, 1fr) 2ch 1ch 14ch 1.5ch; column-gap: 14px; }
+}
 .lead { height: 1px; background: var(--hair); min-width: 18px; }
 .hint { margin: 22px 0 0; font-size: 11px; letter-spacing: .18em; color: var(--mute); text-transform: uppercase; display: flex; gap: 10px; align-items: center; }
 .hint i { width: 22px; height: 1px; background: var(--acc); display: inline-block; animation: nudge 2.4s ease-in-out infinite; }
@@ -186,7 +195,7 @@ body.nogl #closeIdx { display: none; }
   body:not([data-mode="map"]) #cover { transform: translateY(-20px); }
   .eyebrow { margin-bottom: 10px; } #cover h1 { font-size: 28px; margin-bottom: 10px; } .lede { font-size: 12.5px; line-height: 1.55; margin-bottom: 0; max-width: none; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   #cover .sidebtns { position: fixed; left: var(--pad); right: var(--pad); bottom: calc(var(--safeB) + 70px); }
-  .sidebtn { padding: 14px 0 13px; min-height: 52px; } .sidebtn b { font-size: 12px; } .sidebtn span { font-size: 12px; }
+  .sidebtn { padding: 14px 0 13px; min-height: 52px; } .sidebtn b { font-size: 12px; } .sidebtn span { font-size: 12px; } .sidebtns { column-gap: 10px; } .sidebtn { column-gap: 10px; }
   #cover .hint { position: fixed; left: var(--pad); right: var(--pad); bottom: calc(var(--safeB) + 26px); margin: 0; font-size: 10.5px; letter-spacing: .14em; justify-content: center; }
   body:not([data-mode="map"]) #cover .sidebtns, body:not([data-mode="map"]) #cover .hint { visibility: hidden; }
   #foot { display: none; }
@@ -213,7 +222,7 @@ body.nogl #closeIdx { display: none; }
   <header id="top">
     <a class="mark" href="./" aria-label="Independents — scattered works"><b>INDEPENDENTS</b><span>— SCATTERED WORKS</span></a>
     <div class="tools" id="tools">
-      <div id="sides" role="group" aria-label="Choose a side">
+      <div id="sides" role="group" aria-label="Choose live or roadmap">
         <button type="button" data-side="A" aria-pressed="false">LIVE <em>09</em></button>
         <button type="button" data-side="B" aria-pressed="false">ROADMAP <em>10</em></button>
       </div>
@@ -227,8 +236,8 @@ body.nogl #closeIdx { display: none; }
     <h1>Nineteen small games, <em>one&nbsp;record.</em></h1>
     <p class="lede">Each one opens in a browser tab, with nothing to install and no account. Nine are ready to play today. Ten are still in the workshop.</p>
     <div class="sidebtns">
-      <button type="button" class="sidebtn" data-go="0"><b>SIDE A</b><i class="lead"></i><span>09 · PLAY NOW →</span></button>
-      <button type="button" class="sidebtn" data-go="9"><b>SIDE B</b><i class="lead"></i><span>10 · THE WORKSHOP →</span></button>
+      <button type="button" class="sidebtn" data-go="0"><b>LIVE</b><i class="lead"></i><span class="ct">09</span><span class="dot">·</span><span class="act">PLAY NOW</span><span class="arr">→</span></button>
+      <button type="button" class="sidebtn" data-go="9"><b>ROADMAP</b><i class="lead"></i><span class="ct">10</span><span class="dot">·</span><span class="act">THE WORKSHOP</span><span class="arr">→</span></button>
     </div>
     <p class="hint"><i></i><span id="coverHint">Watch it climb, then pick a plate. Or just scroll.</span></p>
   </section>
@@ -240,14 +249,14 @@ body.nogl #closeIdx { display: none; }
   <div id="foot">
     <div id="hintline">SCROLL · DRAG UP / DOWN · ← →<br>CLICK A PLATE TO PLAY WITH IT</div>
     <nav id="rail" aria-label="Tracks"></nav>
-    <div id="catalog">IND-LP-019<br>SIDE A · LIVE · 09 &nbsp; SIDE B · ROADMAP · 10</div>
+    <div id="catalog">IND-LP-019<br>LIVE · 09 &nbsp; ROADMAP · 10</div>
   </div>
 </div>
 
 <section id="index" aria-label="All nineteen games">
   <header><span>THE TRACKLIST</span><button type="button" id="closeIdx">CLOSE ✕</button></header>
-  <h2>SIDE A — LIVE <small>PLAY THESE TODAY</small></h2><ol id="sideA"></ol>
-  <h2>SIDE B — ROADMAP <small>STILL IN THE WORKSHOP</small></h2><ol id="sideB"></ol>
+  <h2>LIVE <small>PLAY THESE TODAY</small></h2><ol id="live"></ol>
+  <h2>ROADMAP <small>STILL IN THE WORKSHOP</small></h2><ol id="roadmap"></ol>
 </section>
 <div id="tip"></div>
 <div id="toast" role="status"></div>

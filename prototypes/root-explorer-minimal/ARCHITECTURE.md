@@ -34,12 +34,12 @@ title to a running time, breathing negative space, one accent (`#EE6A3C`).
 The metaphor is still the sleeve's own (a record, a groove, two sides) but the groove no longer lies flat. It has been
 unwound into a **helix**, and the plates hang along it like cards threaded on a string.
 
-- **The thread** is a 1px chalk hairline following the helix (`updateThread`). Side A (live) is solid; Side B (roadmap) is
+- **The thread** is a 1px chalk hairline following the helix (`updateThread`). The LIVE run is solid; the ROADMAP run is
   dashed; between them is a run-out gap marked by two small accent ticks. It is rebuilt every frame from the flow, so the dashes
   ride up with the plates, and it fades out at both ends of the loop so it never visibly starts or stops.
 - **The plates** are the same 5 × 6.25 world-unit plates as before, hanging `LIFT = 1.1` above their station on a post, with
   a paper-cut back layer and a small **station ring** where the post meets the thread (the ring turns accent orange on the
-  plate you point at, or the one you stand in front of). Their face is a `CanvasTexture` (§3). Side B plates keep dashed frames.
+  plate you point at, or the one you stand in front of). Their face is a `CanvasTexture` (§3). ROADMAP plates keep dashed frames.
 - **Volume without a floor.** Nothing is drawn underneath the spiral. The depth comes from the helix itself: plates on the
   front arc are close, large and bright; plates winding round the back are small and dim (perspective, a depth-based brightness
   `lit`, and a fog that thickens behind the axis). Every plate also **fans like a carousel**: it turns toward you by `0.95 · sin φ`
@@ -48,7 +48,7 @@ unwound into a **helix**, and the plates hang along it like cards threaded on a 
 
 ### 1.1 The geometry
 
-Station `k` has a coordinate `q`: its index, plus `0.7` for Side B (the gap). The loop has length `LOOP = q₁₉ + 1.8 = 20.5`
+Station `k` has a coordinate `q`: its index, plus `0.7` for ROADMAP plates (the gap). The loop has length `LOOP = q₁₉ + 1.8 = 20.5`
 stations; the 1.8 is the seam where the loop closes. A single number, **`flow`**, says how far the spiral has risen. A plate sits at
 
     s  = (q + flow) mod LOOP                    how far up the helix it is
@@ -102,7 +102,7 @@ the camera leaning a little toward the pointer, and every plate already animatin
 | Hover | the flow eases to a crawl, the plate lifts and a tooltip names it; move off and the rise picks up gently | the plate leans toward the cursor and its preview reacts |
 | Click / tap | the camera glides in front of that plate (WALK) | on the current plate: **pokes** the preview; on another plate: flies to it |
 | Keys | `→ ↓ ← ↑ PgDn D` step in front of the plate nearest the middle of the screen; `M` toggles | `→ ↓ ← ↑ A D`, `Home`, `End`, `Enter` opens, `Esc` rises to MAP, `I` the tracklist |
-| Buttons | `SIDE A` / `SIDE B` on the cover, `INDEX` | `LIVE / ROADMAP` switch, ‹ › on the card, `TRY NEXT`, the 19-tick rail, `OPEN` |
+| Buttons | `LIVE` / `ROADMAP` doors on the cover, `INDEX` | `LIVE / ROADMAP` switch, ‹ › on the card, `TRY NEXT`, the 19-tick rail, `OPEN` |
 
 Pointer events are used for mouse, pen and touch alike. The canvas is `touch-action: none`; the index sheet is the only
 thing that scrolls. Reduced motion stiffens every spring and turns the auto-rise off (the spiral stays put until you scrub it) along with the intro glide.
@@ -155,8 +155,10 @@ choreographed. None of them is the game, and none carries debug controls. The ga
 - **TRY NEXT** replaces the old lineage graph with one human suggestion per track.
 
 Information architecture, over a full-screen world: *cover* (what is this, two doors) → *card* (the one track in
-front of you) → *index* (the whole tracklist as liner notes, with the one-line hook under every title). Side A = **LIVE · 09**,
-Side B = **ROADMAP · 10** everywhere: the switch, the rail, the groove, the plate frames, the index headings.
+front of you) → *index* (the whole tracklist as liner notes, with the one-line hook under every title). **LIVE · 09** and
+**ROADMAP · 10** everywhere (the words "Side A / Side B" were dropped in the cover polish): the switch, the rail, the groove, the plate frames, the index headings.
+
+The two cover doors are one shared grid (`.sidebtns` with `subgrid` rows), so `09` and `10`, the dots, the action labels and the arrows each sit in one strict column however long `PLAY NOW` or `THE WORKSHOP` is. `verify.cjs` measures their left and right edges on desktop and on the phone.
 
 ## 5. The phone (390 × 844)
 

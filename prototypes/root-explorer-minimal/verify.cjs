@@ -36,6 +36,9 @@
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path"), cp = require("child_process");
 let pw; try { pw = require("playwright"); } catch (e) { pw = require(path.join(cp.execSync("npm root -g").toString().trim(), "playwright")); }
+/* the cover's two buttons: 09 and 10 (and the dots, actions and arrows) must sit in one strict column whatever the action text widths are */
+const ALIGN = () => { const g = n => document.querySelector('#cover .sidebtn[data-go="' + n + '"]'), q = (b, c) => b.querySelector(c).getBoundingClientRect(), a = g(0), b = g(9); return { nums: [a.querySelector(".ct").textContent, b.querySelector(".ct").textContent], cols: ["b", ".ct", ".dot", ".act", ".arr"].map(c => [c, +q(a, c).left.toFixed(2), +q(b, c).left.toFixed(2), +q(a, c).right.toFixed(2), +q(b, c).right.toFixed(2)]), text: document.body.innerText }; };
+const alignOk = r => r.nums[0] === "09" && r.nums[1] === "10" && r.cols.every(([c, al, bl, ar, br]) => al === bl && (c === "b" || ar === br));
 const ROOT = path.resolve(__dirname, "..", ".."), SHOTS = process.env.SHOTS || "";
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".md": "text/plain" };
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0].split("#")[0])); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); r.end(d); }); });
@@ -80,7 +83,7 @@ const BANNED = /\b(state hash|tick|60 ?hz|bfs|černý|cerny|lamport|lindenmayer|
   console.log("\n[2] nineteen tracks, written for a first-time visitor");
   const rows = await I(() => [...document.querySelectorAll("a.trk")].map(a => ({ n: a.querySelector(".n").textContent, t: a.querySelector(".t").textContent, d: a.querySelector(".d").textContent, sub: a.querySelector(".sub").textContent, href: a.getAttribute("href"), slug: a.dataset.slug, side: a.closest("ol").id, lead: getComputedStyle(a.querySelector(".lead")).height })));
   ok(rows.length === 19 && rows.map(r => r.n).join() === Array.from({ length: 19 }, (_, i) => String(i + 1).padStart(2, "0")).join(), "tracklist has 19 real rows numbered 01..19");
-  ok(rows.slice(0, 9).every(r => r.side === "sideA") && rows.slice(9).every(r => r.side === "sideB"), "nine LIVE (Side A) then ten ROADMAP (Side B)");
+  ok(rows.slice(0, 9).every(r => r.side === "live") && rows.slice(9).every(r => r.side === "roadmap"), "nine LIVE then ten ROADMAP");
   ok(rows.every(r => r.lead === "1px"), "every row keeps its 1px hairline leader (the liner-notes soul)");
   ok(/fogwalk/i.test(rows[0].t) && rows[0].d === "05:00" && /bloomwright/i.test(rows[1].t) && rows[1].d === "04:12", "running times sit on the leaders: 01 FOGWALK 05:00, 02 BLOOMWRIGHT 04:12", rows.slice(0, 2));
   const missing = rows.filter(r => r.slug !== "longhaul" && !fs.existsSync(path.resolve(ROOT, "prototypes", "root-explorer-minimal", r.href.split("#")[0])));
@@ -109,6 +112,9 @@ const BANNED = /\b(state hash|tick|60 ?hz|bfs|černý|cerny|lamport|lindenmayer|
   const cov = await I(() => { const g = id => getComputedStyle(document.querySelector(id)); return { cover: g("#cover").opacity, card: g("#card").visibility, h1: document.querySelector("#cover h1").textContent, ctaA: !!document.querySelector('#cover [data-go="0"]'), ctaB: !!document.querySelector('#cover [data-go="9"]') }; });
   ok(cov.cover === "1" && cov.card === "hidden" && /Nineteen small games/.test(cov.h1) && cov.ctaA && cov.ctaB, "first moment: a clear headline, the two side buttons, the record already alive behind it", cov);
   await shot("01-cover-map");
+  const al = await I(ALIGN);
+  ok(alignOk(al), "desktop cover: 09 and 10 share exactly the same left and right edges, and so do the dots, actions and arrows (one column)", al.cols);
+  ok(!/side\s*[ab]\b/i.test(al.text), "nothing on the page says Side A or Side B any more", al.text.match(/side\s*[ab]\b/ig));
   /* ---- the spiral: no disc, a thread, a rising helix ---- */
   const sc = await I(() => __independents.scene()), s1 = await st();
   ok(sc.flatDiscs === 0 && sc.recMeshes === 0 && sc.threadLines === 3, "the flat record disc is gone: no circular mesh in the scene, only the thread (solid, dashed, gap ticks) and the plates", sc);
@@ -172,8 +178,8 @@ const BANNED = /\b(state hash|tick|60 ?hz|bfs|černý|cerny|lamport|lindenmayer|
   await page.mouse.click(railBox.x, railBox.y); await step(240); s = await st(); ok(s.cur === 12, "the rail of nineteen ticks flies to any track", s.cur);
   const sideLive = await I(() => document.querySelector('#sides [data-side="A"]').getAttribute("aria-pressed")), sideRoad = await I(() => document.querySelector('#sides [data-side="B"]').getAttribute("aria-pressed"));
   ok(sideRoad === "true" && sideLive === "false", "the LIVE / ROADMAP switch follows the camera (track 13 is ROADMAP)", [sideLive, sideRoad]);
-  await page.click('#sides [data-side="A"]'); await step(200); s = await st(); ok(s.cur === 0, "choosing LIVE flies to Side A", s.cur);
-  await page.click('#sides [data-side="B"]'); await step(200); s = await st(); ok(s.cur === 9, "choosing ROADMAP flies to Side B", s.cur);
+  await page.click('#sides [data-side="A"]'); await step(200); s = await st(); ok(s.cur === 0, "choosing LIVE flies to the first live plate", s.cur);
+  await page.click('#sides [data-side="B"]'); await step(200); s = await st(); ok(s.cur === 9, "choosing ROADMAP flies to the first roadmap plate", s.cur);
   await page.click("#card .nav[data-step='1']"); await step(80); s = await st(); const n1 = s.cur; await page.click("#card .nav[data-step='-1']"); await step(80); s = await st(); ok(n1 === 10 && s.cur === 9, "the card's next / previous buttons travel", [n1, s.cur]);
   const like = await I(() => document.querySelector("#card [data-like]").dataset.like); await page.click("#card [data-like]"); await step(160); s = await st(); ok(s.cur === +like, "TRY NEXT flies to the suggested neighbour", [like, s.cur]);
   /* the plate answers a click */
@@ -183,7 +189,7 @@ const BANNED = /\b(state hash|tick|60 ?hz|bfs|černý|cerny|lamport|lindenmayer|
   await I(() => __independents.go(0)); await step(120); await page.mouse.move(520, 450); await sleep(650); await page.mouse.wheel(0, -120); await sleep(300); await step(90); s = await st(); ok(s.mode === "map", "wheel-up at track 01 returns to the whole record", s.mode);
   await page.keyboard.press("m"); await step(150); s = await st(); ok(s.mode === "walk", "M toggles between the map and the last track", s.mode);
   await page.keyboard.press("Escape"); await step(150); s = await st(); ok(s.mode === "map", "Esc rises back to the map", s.mode);
-  await page.click('#cover [data-go="9"]'); await step(200); s = await st(); ok(s.mode === "walk" && s.cur === 9, "the cover's SIDE B button dives into track 10", { mode: s.mode, cur: s.cur });
+  await page.click('#cover [data-go="9"]'); await step(200); s = await st(); ok(s.mode === "walk" && s.cur === 9, "the cover's ROADMAP button dives into track 10", { mode: s.mode, cur: s.cur });
   await I(() => __independents.go(5)); await step(160, true); await page.mouse.move(520, 450); await step(40, true); await shot("04-walk-6");
   await I(() => __independents.go(16)); await step(200, true); await shot("05-walk-17");
 
@@ -199,7 +205,7 @@ const BANNED = /\b(state hash|tick|60 ?hz|bfs|černý|cerny|lamport|lindenmayer|
 
   console.log("\n[6] the index (tracklist)");
   await I(() => __independents.toMap()); await step(100); await page.keyboard.press("i"); await css(); const ix = await I(() => { const r = document.querySelector("#index").getBoundingClientRect(); return { l: r.left, w: r.width, op: document.body.classList.contains("index-open"), h2: [...document.querySelectorAll("#index h2")].map(h => h.textContent) }; });
-  ok(ix.op && ix.l >= -1 && ix.w <= 600 && ix.h2.length === 2 && /LIVE/.test(ix.h2[0]) && /ROADMAP/.test(ix.h2[1]), "I opens the tracklist: SIDE A — LIVE, SIDE B — ROADMAP", ix); await shot("06-index");
+  ok(ix.op && ix.l >= -1 && ix.w <= 600 && ix.h2.length === 2 && /LIVE/.test(ix.h2[0]) && /ROADMAP/.test(ix.h2[1]), "I opens the tracklist: LIVE, then ROADMAP, with no Side A / Side B wording", ix); await shot("06-index");
   await page.click('a.trk[data-slug="driftwatch"]'); await step(200); s = await st(); ok(s.cur === 11 && s.mode === "walk" && !s.indexOpen, "a row flies to its plate and closes the sheet", s);
   await page.keyboard.press("i"); await css(); await page.keyboard.press("Escape"); await css(); ok(!(await st()).indexOpen, "Esc closes the tracklist");
 
@@ -215,9 +221,11 @@ const BANNED = /\b(state hash|tick|60 ?hz|bfs|černý|cerny|lamport|lindenmayer|
   ok(ov.sw <= ov.iw && ov.sh <= ov.ih && ov.phone && ov.canvas[0] === 390 && ov.canvas[1] === 844, "no sideways or vertical page scroll; the canvas is 390 x 844", ov);
   const cv = await mI(() => ({ h1: document.querySelector("#cover h1").getBoundingClientRect().bottom, sideA: document.querySelector('#cover [data-go="0"]').getBoundingClientRect(), sideB: document.querySelector('#cover [data-go="9"]').getBoundingClientRect(), tb: [...document.querySelectorAll(".tb")].map(b => b.getBoundingClientRect().height), cx: __independents.state().layout })); await mshot("07-phone-cover");
   ok(cv.sideA.height >= 44 && cv.sideB.height >= 44 && cv.tb.every(h => h >= 44) && cv.sideA.left >= 0 && cv.sideA.right <= 390, "phone cover: headline, two 44px side buttons and 44px MAP / INDEX", cv);
+  const mal = await mI(ALIGN);
+  ok(alignOk(mal), "phone cover: 09 and 10 share exactly the same left and right edges (one column)", mal.cols);
   await touch("touchStart", 195, 640); await touch("touchEnd"); await mstep(5); /* an empty tap on the cover does nothing odd */
   await m.tap('#cover [data-go="0"]'); await mstep(260, true); await mcss(); let ms = await mst();
-  ok(ms.mode === "walk" && ms.cur === 0, "tapping SIDE A dives into track 01", { mode: ms.mode, cur: ms.cur });
+  ok(ms.mode === "walk" && ms.cur === 0, "tapping LIVE dives into track 01", { mode: ms.mode, cur: ms.cur });
   const dock = await mI(() => { const d = document.querySelector("#dock").getBoundingClientRect(), side = document.querySelector("#dock #sides"), els = [...document.querySelectorAll("#dock button, #dock a")].filter(b => b.getBoundingClientRect().width > 0).map(b => [b.className || b.dataset.side, Math.round(b.getBoundingClientRect().height), Math.round(b.getBoundingClientRect().width)]); return { top: d.top, bottom: d.bottom, w: d.width, sideInDock: !!side, els, visible: getComputedStyle(document.querySelector("#card")).visibility }; });
   ok(dock.sideInDock && dock.bottom <= 844 && dock.w <= 390 && dock.top > 380, "the LIVE / ROADMAP switch moves into the bottom sheet; the sheet stays in the lower half", dock);
   ok(dock.els.length >= 5 && dock.els.every(e => e[1] >= 44), "every control in the sheet is at least 44px tall", dock.els.filter(e => e[1] < 44));
@@ -227,7 +235,7 @@ const BANNED = /\b(state hash|tick|60 ?hz|bfs|černý|cerny|lamport|lindenmayer|
   await swipe(300, 420, 300, 190); ms = await mst(); ok(ms.cur === 2, "swiping up also travels forward", ms.cur);
   await swipe(100, 330, 300, 330); ms = await mst(); ok(ms.cur === 1, "swiping right goes back", ms.cur);
   const pl2 = await mI(() => __independents.projectPlate(__independents.state().cur)); const pk0 = (await mst()).pokes; await m.touchscreen.tap(pl2.x, pl2.y); await mstep(8); ok((await mst()).pokes === pk0 + 1, "tapping the plate pokes the preview", [(await mst()).pokes, pk0]);
-  await m.tap('#dock #sides [data-side="B"]'); await mstep(200, true); ms = await mst(); ok(ms.cur === 9, "tapping ROADMAP in the sheet goes to Side B", ms.cur);
+  await m.tap('#dock #sides [data-side="B"]'); await mstep(200, true); ms = await mst(); ok(ms.cur === 9, "tapping ROADMAP in the sheet goes to the first roadmap plate", ms.cur);
   await m.tap("#card .nav[data-step='1']"); await mstep(80); ok((await mst()).cur === 10, "the sheet's next button works with a thumb");
   await m.tap("#mapBtn"); await mstep(220, true); await mcss(); ms = await mst(); ok(ms.mode === "map", "MAP rises back over the record", ms.mode);
   const dockHidden = await mI(() => getComputedStyle(document.querySelector("#dock")).opacity); ok(dockHidden === "0", "the sheet gets out of the way in the map", dockHidden); await mshot("09-phone-map");
