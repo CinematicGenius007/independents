@@ -1,0 +1,13 @@
+flowchart LR
+  subgraph N1[Night one: the harbour lies]
+    H1[Harbour] -->|shows A green| A1[Keeper A]
+    H1 -->|shows B red| B1[Keeper B]
+    B1 -->|honestly repeats red| A1
+  end
+  subgraph N2[Night two: keeper B lies]
+    H2[Harbour] -->|shows A green| A2[Keeper A]
+    H2 -->|shows B green| B2[Keeper B]
+    B2 -->|falsely repeats red| A2
+  end
+  A1 -->|sees green plus red| X[Same view on both nights, so A must act the same, and one night ends in a split]
+  A2 -->|sees green plus red| X

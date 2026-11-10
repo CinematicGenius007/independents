@@ -1,0 +1,7 @@
+flowchart TD
+  S[Surface: a world, its art and the player's verbs] -->|maps each verb to| I[Interventions: cut, delay, connect, trust, seal, extra round, patience]
+  I -->|edit a plain| B[Board: nodes, channels, protocol, faults]
+  B -->|compiled into every path a message can take| E[Engine: one world run with the EIG tree]
+  A[Adversary: exact worst case over liars and their messages] -->|chooses what each liar says| E
+  E -->|decisions, ledger, ballots, lie tree| V[Views the surface and the inspector read]
+  A -->|safe with proof, unsafe with witness, or unknown| C[Certifier: par over a move menu]
