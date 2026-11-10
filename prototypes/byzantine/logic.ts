@@ -438,7 +438,33 @@ export function judge(boardOrNet: Board | Net, opts: JudgeOptions = {}): Verdict
     if (!(e instanceof OutOfBudget)) throw e
     return { status: best ? 'unsafe' : 'unknown', witness: best, placements: places.length, evaluations: ctr.n, reason: best ? undefined : 'search budget exhausted' }
   }
-  return { status: best ? 'unsafe' : 'safe', witness: best, placements: places.length, evaluations: ctr.n }
+  return { status: best ? 'unsafe' : 'safe', witness: best ? simplify(net, best) : null, placements: places.length, evaluations: ctr.n }
+}
+
+/**
+ * The smallest lie that still does the damage. Greedily turns each lie back
+ * into the honest message, latest round first, keeping it honest whenever the
+ * harm does not drop. Same harm, fewest lies — so the inspector shows the
+ * equivocation that matters instead of a corner where the liar lies to everyone.
+ */
+export function simplify(net: Net, w: Witness): Witness {
+  const keys = Object.keys(w.choices).sort((a, b) => net.byKey.get(b)!.hops - net.byKey.get(a)!.hops || a.localeCompare(b))
+  const choices = { ...w.choices }
+  let current = w
+  for (const key of keys) {
+    const trial = { ...choices }
+    delete trial[key]
+    const r = run(net, w.traitors, (p) => (p.key in trial ? trial[p.key] : undefined))
+    const h = harm(net, r)
+    if (h.harm >= w.harm) {
+      delete choices[key]
+      current = { traitors: w.traitors, choices: {}, harm: h.harm, kind: h.kind, run: r }
+    }
+  }
+  // Report every lever (honest ones included) so the lie tree can show contradictions.
+  const all: Record<string, Said> = {}
+  for (const l of levers(net, w.traitors)) all[l.path.key] = current.run.said.get(l.path.key) ?? null
+  return { ...current, choices: all }
 }
 
 function tick(ctr: { n: number; budget: number }) {

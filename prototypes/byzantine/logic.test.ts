@@ -169,3 +169,19 @@ test('generator is deterministic and certified', () => {
   assert.equal(a.cert.baseline, 'unsafe')
   assert.ok(a.cert.par !== null && a.cert.par >= 1)
 })
+
+test('witnesses are simplified to the smallest lie that still does the damage', () => {
+  const ids = ['H', 'W', 'P', 'S', 'E']
+  const b: Board = {
+    id: 'night3', nodes: ids.map((id) => ({ id })), links: mesh(ids, [['H', 'E'], ['W', 'E']]),
+    source: 'H', order: 1, protocol: { depth: 1, fallback: 0 }, faults: { f: 1, mode: 'known', suspects: ['P'] },
+  }
+  const v = judge(b)
+  assert.equal(v.status, 'unsafe')
+  const tree = lieTree(v.witness!)
+  const lies = tree.filter((r) => r.lie)
+  assert.equal(lies.length, 1)
+  assert.equal(lies[0].receiver, 'E')
+  // The one lie sits next to honest messages from the same tower: an equivocation.
+  assert.ok(tree.every((r) => r.contradiction))
+})

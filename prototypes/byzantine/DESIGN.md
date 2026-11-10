@@ -254,6 +254,7 @@ they cannot disagree with the verdict:
 
 | View | Function | What it shows |
 | --- | --- | --- |
+| Simplest witness | `simplify(net, witness)` | `judge` returns witnesses already simplified: every lie that is not needed for the harm is turned back into the honest message. Without this the worst case is a corner where the liar lies to everyone, which hides the equivocation. With it, the Paper board (Artboard C) shows exactly one lie, to East Reef, beside two honest messages from the same tower. |
 | Lie tree | `lieTree(witness)` | One branch per tailored message: sender, receiver, claim, what was said vs what was heard, and a contradiction flag when one sender tells two honest nodes different things about the same claim. |
 | Message matrix | `ledger(run)` | Every attempted delivery with its arrival round and fate. |
 | Ballots | `ballots(run, j)` | The top-level votes node `j` weighed: "two green, one red". The surface uses this for the player view. |
@@ -358,6 +359,7 @@ precomputed certificates for curated boards (re-checked in the browser when chea
 - **No randomness in the network.** Loss and probabilistic delay would turn
   certificates into probabilities. Deliberately out of scope until the
   deterministic game is fun.
+- **Design files.** Paper file "Fish Night", page "Game 2 — Sector Light (design iteration)": A (world, cast and naming), B (player mode, second watch), C (inspector overlay). The numbers in C are real engine output for the board drawn in B.
 - **Which world?** Sector Light vs Murmur is open until Artboard B is played as a
   paper prototype.
 - **What the player does between watches** (§4) is the big open design question.
