@@ -1,0 +1,34 @@
+{
+  "name": "chess",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && pnpm run pack-source",
+    "pack-source": "tar -czf dist/source.tar.gz --exclude public/data --exclude .DS_Store LICENSE README.md index.html package.json pnpm-lock.yaml pnpm-workspace.yaml public scripts src test tsconfig.json vite.config.ts wrangler.jsonc",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "pnpm build && wrangler deploy"
+  },
+  "packageManager": "pnpm@11.10.0",
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "chess.js": "^1.4.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "stockfish": "^19.0.2",
+    "ts-fsrs": "6.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "~5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7",
+    "wrangler": "4.148.0"
+  }
+}
