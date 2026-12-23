@@ -4,6 +4,7 @@ import { loadOpenings, openingName } from '../data.ts'
 import { LEVELS, answer, verdict } from '../engine.ts'
 import { VALUE, find, grid } from '../game/grid.ts'
 import { START, fromUci, plies, turnOf } from '../game/line.ts'
+import { moment, moments } from '../game/moments.ts'
 import { go } from '../router.tsx'
 import { tap } from '../sound.ts'
 import { saveGame, setting, useStore } from '../store.ts'
@@ -90,11 +91,13 @@ export function Play() {
   const heading = over ? over.winner === null ? 'A draw' : over.winner === you ? 'You won' : `${level.name} won`
     : !on ? from ? 'Play from this position' : 'Play a game' : stuck ? 'The engine did not load' : !mine ? `${level.name} is thinking` : new Chess(fen).inCheck() ? 'You are in check' : 'Your move'
   const foe = you === 'w' ? 'b' : 'w'
+  const names = settings.coach === 'ideas' || settings.coach === 'answer'
+  const seen = useMemo(() => moments(g.plies.slice(1).map(p => p.move), names), [g.plies, names])
   return (
     <Table
       above={<><span>{on ? `${level.name}, ${sideName(foe)}` : sideName(foe)}</span><span className="soft">{lead(fen, foe)}</span></>}
       below={<><span>You, {sideName(you)}{mine ? ', to move' : ''}</span><span className="soft">{lead(fen, you)}</span></>}
-      board={<Board fen={fen} flip={you === 'b'} last={g.now.move} moves={mine ? g.moves : undefined} onMove={u => { tap(g.moves.find(m => m.to === u.slice(2, 4))?.captured ? 'jump' : 'step'); g.add(u) }} strokes={eye.marks.strokes ?? strokes} rings={eye.marks.rings} />}>
+      board={<Board fen={fen} flip={you === 'b'} last={g.now.move} say={moment(g.now.move, names)} moves={mine ? g.moves : undefined} onMove={u => { tap(g.moves.find(m => m.to === u.slice(2, 4))?.captured ? 'jump' : 'step'); g.add(u) }} strokes={eye.marks.strokes ?? strokes} rings={eye.marks.rings} />}>
       <h1>{heading}</h1>
       {on && name && <p className="soft">{name}</p>}
       {stuck && <><p>It needs one download of about 2 MB. Check your connection.</p><button className="btn" onClick={() => location.reload()}>Reload</button></>}
@@ -116,7 +119,7 @@ export function Play() {
         {mine && (settings.coach === 'ideas' || settings.coach === 'answer') && (eye.all.length ? eye.list : <p>Nothing special yet. Bring out a piece and look after your king.</p>)}
         <div className="foot stack">
           <CoachChoice />
-          <Moves list={g.text} black={turnOf(g.plies[0].fen) === 'b'} />
+          <Moves list={g.text} seen={seen} black={turnOf(g.plies[0].fen) === 'b'} />
           <div className="row"><button className="btn mist small" disabled={g.plies.length < (g.turn === you ? 3 : 2)} onClick={() => { g.back(g.turn === you ? 2 : 1); setTries(tries + 1) }}>Take back</button><button className="btn mist small" onClick={() => setResigned(true)}>Resign</button></div>
         </div>
       </>}

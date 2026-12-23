@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { COLOUR, mark, painting, piece, plate, still, xy } from '../art/paint.ts'
 import type { T } from '../game/grid.ts'
+import type { Moment } from '../game/moments.ts'
 import { Link, usePath } from '../router.tsx'
 import type { Stroke } from './Board.tsx'
 
@@ -69,16 +70,17 @@ export function Choice<V extends string>({ label, value, options, onChange }: { 
     </fieldset>
   )
 }
-export function Moves({ list, at, onPick, black, notes }: { list: string[]; at?: number; onPick?(ply: number): void; black?: boolean; notes?: Record<number, string> }) {
+export function Moves({ list, at, onPick, black, notes, seen }: { list: string[]; at?: number; onPick?(ply: number): void; black?: boolean; notes?: Record<number, string>; /** What was worth noticing, by place in the list. */ seen?: Record<number, Moment> }) {
   const off = black ? 1 : 0
   const box = useRef<HTMLOListElement>(null)
   const now = at ?? list.length
   useEffect(() => { const li = box.current?.children[now - 1] as HTMLElement | undefined; if (li && box.current) box.current.scrollTop = li.offsetTop - box.current.offsetTop - 80 }, [now])
+  const line = (i: number) => { const c = notes?.[i] ?? seen?.[i]?.c; return c ? { boxShadow: `inset 0 -3px ${c}` } : undefined }
   return (
     <ol className="moves" ref={box}>{list.map((m, i) => (
       <li key={i}>{((i + off) % 2 === 0 || !i) && <span>{Math.floor((i + off) / 2) + 1}{(i + off) % 2 ? '\u2026' : ''}</span>}{onPick
-        ? <button type="button" aria-current={at === i + 1 || undefined} style={notes?.[i] ? { boxShadow: `inset 0 -3px ${notes[i]}` } : undefined} onClick={() => onPick(i + 1)}>{m}</button>
-        : <b>{m}</b>}</li>
+        ? <button type="button" aria-current={at === i + 1 || undefined} style={line(i)} title={seen?.[i]?.name} onClick={() => onPick(i + 1)}>{m}</button>
+        : <b style={line(i)} title={seen?.[i]?.name}>{m}</b>}</li>
     ))}</ol>
   )
 }
