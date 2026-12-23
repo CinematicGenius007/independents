@@ -1,0 +1,17 @@
+{
+  "name": "accounts",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply accounts --local && wrangler dev --var DEV:1 --port 8793 --inspector-port 9293",
+    "deploy": "wrangler d1 migrations apply accounts --remote && wrangler deploy",
+    "type-check": "tsc --noEmit && tsc --noEmit -p client",
+    "test": "vitest run && vitest run --config vitest.client.config.ts",
+    "sync-client": "node scripts/sync-client.mjs"
+  },
+  "packageManager": "pnpm@11.10.0",
+  "dependencies": { "@simplewebauthn/server": "14.2.1" },
+  "devDependencies": { "@cloudflare/vitest-plugin": "^1.3.6", "@cloudflare/workers-types": "^5.20261007.1", "@types/react": "^18.3.33", "react": "^18.3.1", "typescript": "^5.9.3", "vitest": "^4.1.0", "wrangler": "4.148.0" }
+}
