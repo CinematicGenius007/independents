@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "checkers-backend",
+  "account_id": "7ba8903b01eb5ef9dde5d081179d3811",
+  "main": "src/checkers.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 },
+  // A move costs about a millisecond. This stops a runaway loop from costing money.
+  "limits": { "cpu_ms": 200 },
+  "vars": { "ALLOWED_ORIGINS": "https://checkers.cinematicgenius007.com" },
+  "ratelimits": [
+    { "name": "CREATE", "namespace_id": "4201", "simple": { "limit": 8, "period": 60 } },
+    { "name": "CONNECT", "namespace_id": "4202", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "TABLES", "class_name": "Table" },
+      { "name": "LOBBY", "class_name": "Lobby" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Table", "Lobby"] }],
+  "routes": [{ "pattern": "checkers-backend.cinematicgenius007.com", "custom_domain": true }]
+}
