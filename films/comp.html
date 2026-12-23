@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:Fam;src:url(fonts/fam700.ttf)}@font-face{font-family:Cor;src:url(fonts/corben.ttf)}@font-face{font-family:Ret;src:url(fonts/rethink700.ttf)}
+*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;overflow:hidden;position:relative;background:#000}#f{position:absolute;inset:0;width:1920px;height:1080px}
+.t{position:absolute;white-space:nowrap;line-height:1;transform-origin:50% 60%}.t i{display:inline-block;font-style:normal;white-space:pre}
+.s{padding:.3em .5em .34em;border-radius:.24em}.bar{position:absolute;left:0;width:1920px}
+</style><img id=f><div id=o></div><div id=w></div><script>
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),back=(x,s=2)=>x<=0?0:x>=1?1:1+(s+1)*(x-1)**3+s*(x-1)**2,ez=x=>x<.5?4*x**3:1-(-2*x+2)**3/2
+const B1=.4815,B2=.46
+const F={
+chess:{font:'Fam',ls:'-.03em',sc:[['game',12.48],['gallery',8*B1],['app',7*B1],['end',4.2]],pal:['#EF5034','#F5B82E','#17161F','#6DB6E3','#0E7F69','#F08BB2'],
+ tx:[{a:.25,b:2.0,s:'it’s just',x:1240,y:36,z:145,c:'#17161F'},{a:.5,b:2.0,s:'chess',x:1240,y:172,z:145,c:'#17161F'},
+ {a:2.9,b:7.6,s:'every piece leaves paint',x:90,y:875,z:84,k:'#17161F',c:'#fff',r:-2},
+ {a:8.66,b:9.55,s:'checkmate',x:960,y:90,z:330,c:'#EF5034',m:1,slam:1},
+ {a:10.75,b:12.4,s:'so now',x:110,y:330,z:150,c:'#17161F'},{a:10.95,b:12.4,s:'it’s a',x:110,y:475,z:150,c:'#17161F'},{a:11.15,b:12.4,s:'painting',x:110,y:620,z:150,c:'#2B35B8'},
+ {g:1,a:1.1,b:3.75,s:'1,093 master games on the wall',x:960,y:885,z:84,k:'#2B35B8',c:'#fff',m:1,r:-1.5},
+ {g:2,a:.5,b:3.25,s:'79,166 puzzles, all free',x:960,y:885,z:84,k:'#17161F',c:'#fff',m:1,r:1.5},
+ {g:3,a:1.5,b:9,s:'chess.cinematicgenius007.com',x:960,y:735,z:92,c:'#fff',m:1},{g:3,a:1.9,b:9,s:'free, open source, no email or password',x:960,y:860,z:50,c:'#DAD4FF',m:1,ls:'-.01em'}]},
+checkers:{font:'Cor',ls:'-.02em',sc:[['hop',2.55+8*B2],['weave',8*B2],['line',6*B2],['app2',8*B2],['end2',4.4]],pal:['#B4232E','#F8F5EE','#16513F','#E5A62B','#1C2547','#8FB4D3'],
+ tx:[{a:.2,b:1.35,s:'give one button away',x:960,y:800,z:92,k:'#1C2547',c:'#F8F5EE',m:1,r:-1.5},{a:1.5,b:2.45,s:'they grab it. oops',x:960,y:800,z:92,k:'#B4232E',c:'#F8F5EE',m:1,r:1.5},
+ ...[1,2,3,4,5].map(k=>({a:2.55+B2*k-.05,b:k<5?2.55+B2*(k+1)-.05:5.45,s:''+k,x:1640,y:60,z:k<5?230:300,c:'#F8F5EE',disc:k<5?'#1C2547':'#B4232E',m:1,slam:1})),
+ {g:1,a:.75,b:3.6,s:'every game weaves its own tartan',x:960,y:835,z:80,k:'#F8F5EE',c:'#B4232E',m:1,r:-1.5},
+ {g:2,a:.35,b:2.7,s:'laundry day',x:960,y:800,z:110,k:'#1C2547',c:'#F8F5EE',m:1,r:1.5},
+ {g:3,a:.45,b:1.95,s:'12,301 sneaky shots to find',x:960,y:840,z:80,k:'#B4232E',c:'#F8F5EE',m:1,r:-1.5},{g:3,a:2.0,b:3.6,s:'6,408,836 endings, all solved',x:960,y:840,z:80,k:'#16513F',c:'#F8F5EE',m:1,r:1.5},
+ {g:4,a:1.4,b:9,s:'checkers.cinematicgenius007.com',x:960,y:760,z:84,c:'#1C2547',m:1,f:'Ret',ls:'-.03em'},{g:4,a:1.8,b:9,s:'free, open source, no email or password',x:960,y:875,z:48,c:'#1C2547',m:1,f:'Ret',ls:'-.01em'}]}}
+let C,T=[],cuts=[]
+async function init(n){C=F[n];let s=0;C.at=C.sc.map(([k,d])=>{const a=s;s+=d;return a});cuts=C.at.slice(1);C.total=s
+ for(const q of C.tx){q.off=q.g?C.at[q.g]:0;const e=document.createElement('div');e.className='t'+(q.k?' s':'');e.style.cssText=`font:${q.z}px ${q.f||C.font};letter-spacing:${q.ls||C.ls};color:${q.c};top:${q.y}px;left:${q.x}px;${q.k?`background:${q.k};`:''}${q.disc?`background:${q.disc};border-radius:50%;width:1.45em;height:1.45em;line-height:1.4em;text-align:center;`:''}`
+  e.innerHTML=[...q.s].map(c=>`<i>${c}</i>`).join('');o.append(e);q.e=e;q.i=[...e.children]}
+ for(let i=0;i<6;i++){const d=document.createElement('div');d.className='bar';d.style.cssText=`top:${i*180-1}px;height:182px;background:${C.pal[i]}`;w.append(d)}
+ await document.fonts.ready;return{total:C.total,at:C.at,cues:C.tx.map(q=>[q.a+q.off,q.slam?1:0])}}
+async function seek(t){let k=C.at.length-1;while(k&&C.at[k]>t+1e-6)k--;const src=`fr/${C.sc[k][0]}/${String(Math.max(0,Math.min(Math.round(C.sc[k][1]*30)-1,Math.round((t-C.at[k])*30)))).padStart(4,'0')}.jpg`
+ if(f.getAttribute('src')!==src){f.src=src;await f.decode()}
+ for(const q of C.tx){const u=t-q.off-q.a,v=q.b+q.off-t,on=u>=0&&v>0;q.e.style.display=on?'':'none';if(!on)continue
+  const ex=back(cl(v/.16),0),mx=q.m?'translateX(-50%) ':''
+  if(q.k){const p=back(cl(u/.34),2.4)*ex;q.e.style.transform=mx+`rotate(${q.r+(1-cl(u/.34))*-9+Math.sin(t*3)*.35}deg) scale(${p})`}
+  else if(q.slam){const p=1+1.3*(1-cl(u/.12))**2+.05*Math.exp(-u*7)*Math.sin(u*45);q.e.style.transform=mx+`rotate(-3deg) scale(${p*ex})`}
+  else{q.e.style.transform=mx+`scale(${ex})`;q.i.forEach((i,n)=>{const p=cl((u-n*.022)/.3),b=back(p,2.6);i.style.transform=`translateY(${(1-b)*90}px) rotate(${(1-b)*(n%2?14:-14)}deg)`;i.style.opacity=p>0?1:0})}}
+ let c=cuts.find(c=>Math.abs(t-c)<.36);[...w.children].forEach((d,i)=>{if(c==null){d.style.display='none';return}d.style.display='';const l=(i%3)*.035,u=(t-c+l-.035),x=u<0?-(1-ez(cl((u+.29)/.27)))*104:ez(cl((u-.03)/.27))*104;d.style.transform=`translateX(${(i%2?-1:1)*x}%)`})}
+</script>
