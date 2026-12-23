@@ -1,9 +1,11 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
+import { Chess } from 'chess.js'
 import { COLOUR, ground, mark, piece, squareAt, xy } from '../art/paint.ts'
 import type { MarkStyle } from '../art/paint.ts'
 import { NAME, at as index, file, grid, name, rank, sq } from '../game/grid.ts'
 import type { T } from '../game/grid.ts'
+import type { Moment } from '../game/moments.ts'
 import { useStore } from '../store.ts'
 
 /** Only what the board needs from a move. A full move from chess.js fits. */
@@ -20,9 +22,21 @@ interface Props extends Marks {
   onMove?(uci: string): void
   onSquare?(s: string): void
   label?: string
+  /** What was worth noticing in the last move. Shown next to it for a moment. */
+  say?: Moment | null
 }
 const Art = memo(({ s }: { s: string }) => <g dangerouslySetInnerHTML={{ __html: s }} />)
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+/** The king that is in check and the pieces that give it. Lessons show boards without kings, which are never in check. */
+function checked(fen: string): { king: string; by: string[]; mate: boolean } | null {
+  try {
+    const c = new Chess(fen)
+    if (!c.inCheck()) return null
+    const king = c.findPiece({ type: 'k', color: c.turn() })[0]
+    return { king, by: c.attackers(king, c.turn() === 'w' ? 'b' : 'w'), mate: c.isCheckmate() }
+  } catch { return null }
+}
+const RED = '#EF5034'
 const ALL = Array.from({ length: 64 }, (_, i) => name(i))
 /** For long-range pieces only the last square of each direction gets a stroke. */
 function ends(from: string, to: string[]): string[] {
@@ -39,9 +53,10 @@ function ends(from: string, to: string[]): string[] {
   return [...far.values()]
 }
 
-export function Board({ fen, flip = false, last, moves, onMove, onSquare, strokes, rings, tint, goals, label }: Props) {
+export function Board({ fen, flip = false, last, moves, onMove, onSquare, strokes, rings, tint, goals, label, say }: Props) {
   const { settings } = useStore()
   const g = useMemo(() => grid(fen), [fen])
+  const check = useMemo(() => checked(fen), [fen])
   const [held, setHeld] = useState('')
   const [ask, setAsk] = useState<{ from: string; to: string } | null>(null)
   const [focus, setFocus] = useState('')
@@ -79,8 +94,9 @@ export function Board({ fen, flip = false, last, moves, onMove, onSquare, stroke
     }
   }, [g, last, flip])
 
-  const floor = useMemo(() => ground(flip, settings.coords, { ...(last ? { [last.from]: '#F9E3A9', [last.to]: '#F9E3A9' } : {}), ...tint }), [flip, settings.coords, last, tint])
+  const floor = useMemo(() => ground(flip, settings.coords, { ...(last ? { [last.from]: '#F9E3A9', [last.to]: '#F9E3A9' } : {}), ...(check ? { [check.king]: RED } : {}), ...tint }), [flip, settings.coords, last, tint, check])
   const under = useMemo(() => (strokes ?? []).map(({ t, from, to, ...s }) => mark(t, xy(from, flip), xy(to, flip), { op: 0.92, ...s })).join(''), [strokes, flip])
+  const threat = useMemo(() => (check?.by ?? []).map(s => mark(g[index(s)]!.t, xy(s, flip), xy(check!.king, flip), { c: RED, k: 0.6, op: 0.9 })).join(''), [check, g, flip])
   const targets = useMemo(() => [...new Set(live?.filter(m => m.from === held).map(m => m.to))], [live, held])
   const shapes = useMemo(() => {
     const p = held ? g[index(held)] : null
@@ -142,7 +158,7 @@ export function Board({ fen, flip = false, last, moves, onMove, onSquare, stroke
     <div ref={box} className={`board${usable ? ' usable' : ''}`} role="group" aria-label={label ?? 'Chess board'}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => setDrag(null)}>
       <svg viewBox="0 0 800 800" aria-hidden="true">
-        <Art s={floor} /><Art s={under} /><Art s={shapes} />
+        <Art s={floor} /><Art s={threat} /><Art s={under} /><Art s={shapes} />
         {goals?.map(s => { const [x, y] = xy(s, flip); return <path key={s} d={`M${x} ${y - 26}L${x + 26} ${y}L${x} ${y + 26}L${x - 26} ${y}Z`} fill="#F5B82E" stroke="#17161F" strokeWidth="4" /> })}
         {held && <rect x={xy(held, flip)[0] - 47} y={xy(held, flip)[1] - 47} width="94" height="94" fill="none" stroke="#17161F" strokeWidth="6" />}
         {ghost && <g className="ghost" transform={`translate(${xy(ghost.at, flip).join(' ')})`} dangerouslySetInnerHTML={{ __html: piece(ghost.t, ghost.w, !settings.bases) }} />}
@@ -159,12 +175,14 @@ export function Board({ fen, flip = false, last, moves, onMove, onSquare, stroke
         })}
         {rings?.map(r => { const [x, y] = xy(r.at, flip); return <rect key={r.at + r.c} x={x - 46} y={y - 46} width="92" height="92" fill="none" stroke={r.c} strokeWidth="8" /> })}
         {targets.map(s => { const [x, y] = xy(s, flip); return g[index(s)] ? <path key={s} d={`M${x - 46} ${y - 26}V${y - 46}H${x - 26}M${x + 26} ${y - 46}H${x + 46}V${y - 26}M${x + 46} ${y + 26}V${y + 46}H${x + 26}M${x - 26} ${y + 46}H${x - 46}V${y + 26}`} fill="none" stroke={COLOUR.q} strokeWidth="8" /> : <circle key={s} cx={x} cy={y} r="13" fill="#17161F" stroke="#fff" strokeWidth="5" /> })}
+        {say && last && <Sticker key={fen} say={say} at={xy(last.to, flip)} king={check && xy(check.king, flip)} stay={!!check?.mate} />}
       </svg>
+      {(say || check) && <p className="sr" role="status">{[say?.name, check && !check.mate ? `The king on ${check.king} is in check` : ''].filter(Boolean).join('. ')}</p>}
       {usable && ALL.map((s, i) => {
         const [x, y] = xy(s, flip)
         const p = g[i]
         return <button key={s} type="button" data-sq={s} tabIndex={s === tabStop ? 0 : -1} style={{ left: `${x / 8 - 6.25}%`, top: `${y / 8 - 6.25}%` }}
-          aria-label={`${s}, ${p ? `${p.c === 'w' ? 'white' : 'black'} ${NAME[p.t]}` : 'empty'}${targets.includes(s) ? ', can move here' : ''}`}
+          aria-label={`${s}, ${p ? `${p.c === 'w' ? 'white' : 'black'} ${NAME[p.t]}` : 'empty'}${check?.king === s ? ', in check' : ''}${targets.includes(s) ? ', can move here' : ''}`}
           onFocus={() => setFocus(s)} onKeyDown={e => keys(e, s)} onClick={() => press(s)} />
       })}
       {ask && <div className="promote" role="dialog" aria-label="Promote to" onPointerDown={e => e.stopPropagation()}>
@@ -173,4 +191,15 @@ export function Board({ fen, flip = false, last, moves, onMove, onSquare, stroke
       </div>}
     </div>
   )
+}
+/** A small label beside the square a piece landed on. It fades so that it never hides the board for long. */
+function Sticker({ say, at: [x, y], king, stay }: { say: Moment; at: readonly [number, number]; king: readonly [number, number] | null; stay: boolean }) {
+  const [gone, setGone] = useState(false)
+  useEffect(() => { if (stay) return; const t = setTimeout(() => setGone(true), 2400); return () => clearTimeout(t) }, [stay])
+  if (gone) return null
+  const w = say.name.length * 17 + 64
+  // Above the piece if there is room, and never over the king in check.
+  const spots = [-108, 54].filter(d => y + d > 0 && y + d < 746).flatMap(d => [x - w / 2, x + 50, x - 50 - w].map(l => [Math.min(Math.max(l, 6), 794 - w), y + d]))
+  const [left, top] = spots.find(([l, t]) => !king || l > king[0] + 46 || l + w < king[0] - 46 || t > king[1] + 46 || t + 54 < king[1] - 46) ?? spots[0]
+  return <g className={stay ? 'sticker stay' : 'sticker'}><rect x={left} y={top} width={w} height="54" rx="6" fill="#17161F" /><rect x={left + 14} y={top + 17} width="20" height="20" fill={say.c} /><text x={left + 46} y={top + 38} textLength={w - 64} lengthAdjust="spacingAndGlyphs">{say.name}</text></g>
 }

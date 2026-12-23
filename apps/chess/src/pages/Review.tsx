@@ -5,6 +5,7 @@ import { loadOpenings, openingName, themeName } from '../data.ts'
 import { search, verdict } from '../engine.ts'
 import { epd, number, plies, say, turnOf, uci } from '../game/line.ts'
 import { mateNames } from '../game/mates.ts'
+import { moment } from '../game/moments.ts'
 import { motifs } from '../game/see.ts'
 import type { Motif } from '../game/see.ts'
 import { Link, go } from '../router.tsx'
@@ -114,13 +115,13 @@ export function Review({ id }: { id: string }) {
         <section className="stack"><h3>The end</h3><p>{game.why === 'checkmate' ? `${end.move!.san} and mate.` : `${verdict(seen[seen.length - 1].v)} when it stopped.`}</p><button className="btn mist small" onClick={() => show(all.length - 1)}>Show me</button></section>
       </div>}
       <div className="after" id="board">
-        <div className="stack"><div style={{ width: '100%', maxWidth: 640 }}><Board fen={now.fen} last={now.move} flip={game.you === 'b'} strokes={strokes} /></div></div>
+        <div className="stack"><div style={{ width: '100%', maxWidth: 640 }}><Board fen={now.fen} last={now.move} say={moment(now.move, true)} flip={game.you === 'b'} strokes={strokes} /></div></div>
         <div className="stack"><h2>{at ? `After ${number(at - 1, turnOf(all[0].fen))} ${now.move!.san}` : 'The start'}</h2>
           <p>{seen[at] ? `${verdict(seen[at].v)}.` : ''} {best && at < all.length - 1 ? `Best now is ${say(now.fen, seen[at].best, 1)[0]}, drawn on the board.${left > 90 ? ` The game went ${all[at + 1].move!.san} instead.` : uci(all[at + 1].move!) === best ? ' That is what was played.' : ''}` : ''}</p>
           <Stepper at={at} n={all.length - 1} set={setAt} />
           <Moves list={game.moves} at={at} onPick={setAt} notes={notes} black={turnOf(all[0].fen) === 'b'} />
           <p className="soft">A red line under a move is a big mistake, a yellow one a smaller one.</p>
-          <div className="row"><Link className="btn mist small" to={`/study?${game.start ? `fen=${encodeURIComponent(game.start)}&` : ''}m=${all.slice(1).map(p => uci(p.move!)).join(',')}&at=${at}`}>Study from here</Link><button className="link" onClick={() => { dropGame(id); go('/wall') }}>Take it off the wall for good</button></div>
+          <div className="row"><Link className="btn mist small" to={`/study?game=${id}&at=${at}`}>Study from here</Link><button className="link" onClick={() => { dropGame(id); go('/wall') }}>Take it off the wall for good</button></div>
         </div>
       </div>
     </main>

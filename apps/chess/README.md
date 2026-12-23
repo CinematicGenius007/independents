@@ -18,6 +18,7 @@ Design: [Paper file](https://app.paper.design/file/01MAEN4HPG3G2Q6JR91Q8ZB303/Pa
 | Masters | 26 famous games and 1,067 more that end in mate, each as a painting |
 | Field guide | 107 patterns and 37 named mates, found in any position |
 | Play | Eight strengths, with a coach that says nothing, nudges, explains or shows the move |
+| On the board | A king in check turns red, with a line from the piece that attacks it. Checks, mates, promotions and tactics are named as they happen and underlined in the move list |
 | Study | Engine lines and patterns for any position or pasted game |
 | With a friend | A link, live moves, clocks. Uses [`services/match`](../../services/match) |
 

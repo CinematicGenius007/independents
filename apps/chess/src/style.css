@@ -118,6 +118,13 @@ svg { display: block; }
 .promote { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgb(23 22 31 / .5); }
 .promote button { width: 22%; border: 0; background: #fff; padding: 1%; }
 .promote button:hover, .promote button:focus-visible { background: var(--king); outline-offset: -4px; }
+.board > svg text { pointer-events: none; }
+.board > svg .sticker text { font-size: 32px; fill: #fff; }
+.sticker { transform-box: fill-box; transform-origin: 50% 100%; animation: say 2.4s both; }
+.sticker.stay { animation-name: say-stay; animation-duration: .3s; }
+@keyframes say { 0% { opacity: 0; transform: scale(.6); } 9% { opacity: 1; transform: scale(1.06); } 14%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes say-stay { from { opacity: 0; transform: scale(.6); } }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ghost { animation: gone .2s forwards; }
 @keyframes gone { to { opacity: 0; } }
 

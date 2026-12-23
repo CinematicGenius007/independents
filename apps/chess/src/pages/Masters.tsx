@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { painting } from '../art/paint.ts'
 import { loadMasters, person } from '../data.ts'
 import type { MasterGame } from '../data.ts'
-import { plies, uci } from '../game/line.ts'
+import { plies } from '../game/line.ts'
 import { MATES } from '../game/mates.ts'
+import { moment, moments } from '../game/moments.ts'
 import { motifs } from '../game/see.ts'
 import type { Motif } from '../game/see.ts'
 import { Link } from '../router.tsx'
@@ -21,7 +22,7 @@ export function Masters({ id }: { id: string }) {
   if (failed) return <main className="plain"><h1>The games did not load</h1><p>Check your connection.</p><button className="btn" onClick={again}>Try again</button></main>
   if (!m) return <main className="plain" aria-busy="true"><h1>Hanging the paintings</h1></main>
   const g = id ? (id[0] === 'm' ? m.mates[+id.slice(1)] : m.famous[+id]) : null
-  if (g) return <Replay key={id} g={g} ground={id[0] === 'm' ? undefined : groundOf(+id)} />
+  if (g) return <Replay key={id} id={id} g={g} ground={id[0] === 'm' ? undefined : groundOf(+id)} />
   return <Gallery famous={m.famous} mates={m.mates} />
 }
 function Gallery({ famous, mates }: { famous: MasterGame[]; mates: MasterGame[] }) {
@@ -47,7 +48,7 @@ function Gallery({ famous, mates }: { famous: MasterGame[]; mates: MasterGame[] 
   )
 }
 const WORTH: Partial<Record<Motif, string>> = { mate: 'Checkmate.', 'double-check': 'Double check.', 'discovered-check': 'A discovered check.', 'discovered-attack': 'It opens a line behind it.', fork: 'A fork.', pin: 'A pin.', skewer: 'A skewer.', sacrifice: 'A sacrifice.', promotion: 'A new piece.', removes: 'It takes a defender.', castles: 'The king goes to safety.' }
-function Replay({ g, ground }: { g: MasterGame; ground?: number }) {
+function Replay({ id, g, ground }: { id: string; g: MasterGame; ground?: number }) {
   const [at, setAt] = useState(0)
   const [auto, setAuto] = useState(false)
   const all = useMemo(() => plies(g.moves), [g])
@@ -61,10 +62,11 @@ function Replay({ g, ground }: { g: MasterGame; ground?: number }) {
   }, [auto, at, n, all])
   const now = all[at]
   const says = useMemo(() => (at ? motifs(all[at - 1].fen, now.move!.san).map(m => WORTH[m]).filter(Boolean).slice(0, 2).join(' ') : ''), [at, all, now])
+  const seen = useMemo(() => moments(all.slice(1).map(p => p.move), true), [all])
   const mate = MATES.find(m => m.id === g.mate)
-  const link = `/study?m=${all.slice(1).map(p => uci(p.move!)).join(',')}&at=${at}`
+  const link = `/study?master=${id}&at=${at}`
   return (
-    <Table above={<span>{person(hero === 'w' ? g.black : g.white)}</span>} below={<><span>{person(hero === 'w' ? g.white : g.black)}</span><span className="soft">{g.result === 0 ? 'Draw' : 'Won'}</span></>} board={<Board fen={now.fen} last={now.move} flip={hero === 'b'} />}>
+    <Table above={<span>{person(hero === 'w' ? g.black : g.white)}</span>} below={<><span>{person(hero === 'w' ? g.white : g.black)}</span><span className="soft">{g.result === 0 ? 'Draw' : 'Won'}</span></>} board={<Board fen={now.fen} last={now.move} say={moment(now.move, true)} flip={hero === 'b'} />}>
       <p className="soft"><Link to="/masters">All games</Link></p>
       <h1>{g.note ? g.title : `${person(g.white).split(' ').pop()} against ${person(g.black).split(' ').pop()}`}</h1>
       <p>{g.note || (mate ? `${mate.name}. ${mate.text}` : '')} <span className="soft">{person(g.white)} against {person(g.black)}, {g.event ? `${g.event}, ` : ''}{g.year}.</span></p>
@@ -72,7 +74,7 @@ function Replay({ g, ground }: { g: MasterGame; ground?: number }) {
       <p className="verdict" role="status">{at ? `${now.move!.san}. ${says}` : ''}</p>
       <Stepper at={at} n={n} set={v => { setAuto(false); setAt(v) }} />
       <div className="row"><button className="btn" onClick={() => { if (!auto && at >= n) setAt(0); setAuto(!auto) }}>{auto ? 'Pause' : 'Play it through'}</button><Link className="btn mist" to={link}>Study it</Link><button className="btn mist" onClick={() => savePicture(painting(g.moves, { hero, ground }), g.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}>Save the painting</button></div>
-      <Moves list={g.moves} at={at} onPick={v => { setAuto(false); setAt(v) }} />
+      <Moves list={g.moves} seen={seen} at={at} onPick={v => { setAuto(false); setAt(v) }} />
     </Table>
   )
 }

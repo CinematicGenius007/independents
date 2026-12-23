@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { loadOpenings, openingName } from '../data.ts'
 import { legal, plies as walk, turnOf } from '../game/line.ts'
+import { moment, moments } from '../game/moments.ts'
 import { CLOCKS, clockText, useClock } from '../net.ts'
 import { Link, go } from '../router.tsx'
 import { server } from '../server.ts'
@@ -105,8 +106,8 @@ export function OnlineTable({ code }: { code: string }) {
   const won = s.over && s.over.winner !== null && s.over.winner === s.you
   return (
     <Table above={title(other)} below={title(low)}
-      board={<Board fen={now.fen} flip={you === 'b'} last={now.move} moves={moves} onMove={m => { setMine(m); send({ t: 'move', m, n: s.moves.length }) }} />}>
-      <h1>{s.over ? (s.over.winner === null ? (s.over.why === 'called off' ? 'Called off' : 'A draw') : seated ? (won ? 'You won' : 'You lost') : `${s.over.winner ? 'Black' : 'White'} won`) : !full ? 'Waiting for the other player' : !seated ? 'You are watching' : turn ? 'Your move' : 'Their move'}</h1>
+      board={<Board fen={now.fen} flip={you === 'b'} last={now.move} say={moment(now.move, false)} moves={moves} onMove={m => { setMine(m); send({ t: 'move', m, n: s.moves.length }) }} />}>
+      <h1>{s.over ? (s.over.winner === null ? (s.over.why === 'called off' ? 'Called off' : 'A draw') : seated ? (won ? 'You won' : 'You lost') : `${s.over.winner ? 'Black' : 'White'} won`) : !full ? 'Waiting for the other player' : !seated ? 'You are watching' : turn ? now.move?.san.endsWith('+') ? 'You are in check' : 'Your move' : 'Their move'}</h1>
       {!online && <p className="notice" role="status">Connection lost. Trying again.</p>}
       {note && Date.now() - note.at < 6000 && <p className="notice" role="status">{note.why}</p>}
       {!full && !s.over && <><p>Send this link. The game starts when they open it.</p><p className="code">{s.code}</p><button className="btn" onClick={share}>{copied ? 'Copied' : 'Send the link'}</button></>}
@@ -116,7 +117,7 @@ export function OnlineTable({ code }: { code: string }) {
       {s.offer === s.you && !s.over && seated && <p>You offered a draw.</p>}
       <div className="foot stack">
         {openingName(book, plies.map(p => p.fen)) && <p className="soft">{openingName(book, plies.map(p => p.fen))}</p>}
-        <Moves list={plies.slice(1).map(p => p.move!.san)} />
+        <Moves list={plies.slice(1).map(p => p.move!.san)} seen={moments(plies.slice(1).map(p => p.move), false)} />
         {seated && full && <div className="row">{SAY.map((t, i) => <button key={t} className="chip" onClick={() => send({ t: 'say', i })}>{t}</button>)}</div>}
         {seated && full && !s.over && <div className="row"><button className="btn mist small" disabled={s.offer === s.you} onClick={() => send({ t: 'draw' })}>Offer a draw</button>
           <button className="btn mist small" onClick={() => { if (sure) send({ t: 'resign' }); else { setSure(true); setTimeout(() => setSure(false), 3000) } }}>{sure ? 'Tap again to resign' : 'Resign'}</button></div>}
