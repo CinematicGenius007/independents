@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "accounts",
+  "account_id": "7ba8903b01eb5ef9dde5d081179d3811",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 },
+  // Checking a passkey takes a few milliseconds. This stops a runaway loop from costing money.
+  "limits": { "cpu_ms": 500 },
+  "ratelimits": [
+    { "name": "AUTH", "namespace_id": "4201", "simple": { "limit": 60, "period": 60 } },
+    { "name": "DATA", "namespace_id": "4202", "simple": { "limit": 240, "period": 60 } }
+  ],
+  "triggers": { "crons": ["17 4 * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "accounts", "database_id": "4efa79ac-a091-4a7c-951b-151cbf994dbb", "migrations_dir": "migrations" }],
+  "routes": [{ "pattern": "accounts.cinematicgenius007.com", "custom_domain": true }]
+}
