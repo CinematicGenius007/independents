@@ -1,0 +1,17 @@
+node_modules/
+py/
+pylib/
+fonts/
+tex/
+rec/
+seq/
+fr/
+st2/
+assets.js
+*.json
+!package.json
+*.jpg
+*.png
+*.wav
+*.mp4
+__pycache__/

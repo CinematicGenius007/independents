@@ -23,6 +23,7 @@ there is one, is an extra that the app works without.
 
 The last two also have optional servers: [services/match](services/match) for playing a friend, and
 [services/accounts](services/accounts) for keeping progress on every device. Accounts use passkeys and are made for any app here.
+Their launch films are made in code too: [films](films).
 
 Design notes for the newer batch are in [docs/CONCEPTS.md](docs/CONCEPTS.md), including
 why each concept was chosen and what its playtests changed.
