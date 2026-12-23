@@ -3,8 +3,8 @@
 Small, self-contained browser applications. Each one lives in its own directory under
 `apps/`, installs its own dependencies, and runs on its own. There is no shared
 framework, no monorepo tooling, and no build orchestration — the only thing these
-projects have in common is a constraint: **everything runs in the browser**. No account
-service, no game server, no hosted database.
+projects have in common is a constraint: **everything runs in the browser**. A server, where
+there is one, is an extra that the app works without.
 
 | App | What it is |
 | --- | --- |
@@ -18,6 +18,11 @@ service, no game server, no hosted database.
 | [Ultimate Tic-Tac-Toe](apps/ultimate-ttt) | Tic-tac-toe nested inside tic-tac-toe |
 | [Hushword](apps/hushword) | Wordle, except every link carries its own colour code and its own redacted cells. No server; the whole case travels in the URL. |
 | [Nightboard](apps/nightboard) | Run an emergency department at night as the charge nurse: twelve hours, twenty-one beds, and you decide who gets one |
+| [Masterstroke](apps/chess) | Chess from the first move to advanced study: 79,166 puzzles, an engine, and every finished game becomes a painting. GPL-3.0 |
+| [Hopstitch](apps/checkers) | Checkers from the first jump to 6.4 million solved endings, on a board made of cloth |
+
+The last two also have optional servers: [services/match](services/match) for playing a friend, and
+[services/accounts](services/accounts) for keeping progress on every device. Accounts use passkeys and are made for any app here.
 
 Design notes for the newer batch are in [docs/CONCEPTS.md](docs/CONCEPTS.md), including
 why each concept was chosen and what its playtests changed.
